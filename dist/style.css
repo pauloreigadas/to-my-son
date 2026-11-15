@@ -3,3 +3,24 @@
 
 /* Reference-matched Pogg silhouette. */
 #actor{width:185px;height:270px;left:calc(50% - 92.5px);bottom:37px}.shadow{width:115px;left:calc(50% - 66px);bottom:40px}#bubble{top:22px}@media(max-width:600px){#actor{width:158px;height:230px;left:calc(50% - 79px);bottom:32px}#bubble{top:35px}.shadow{bottom:35px;width:100px;left:calc(50% - 57px)}}
+/* Action scenes and props share the character's scale on every screen. */
+#bubble{z-index:5;max-width:calc(100% - 28px);white-space:normal;text-align:center;font-size:17px}
+#actor{z-index:2;bottom:30px;width:164px;height:240px;left:calc(50% - 82px)}
+.shadow{bottom:32px}#sceneWash{position:absolute;inset:0;z-index:1;pointer-events:none;transition:background .3s}
+.scene[data-scene=night]{background:#48567e}.scene[data-scene=night] .landscape{filter:brightness(.6) saturate(.7)}.scene[data-scene=night] .scene-label,.scene[data-scene=night] .scene-bottom{color:#e6e7f5}
+.scene[data-scene=water] #sceneWash{background:linear-gradient(transparent 68%,#72c7d2cc 69%,#9fdfe6ee 100%)}
+.scene[data-scene=beach] #sceneWash{background:linear-gradient(transparent 60%,#f4dfa4 61%,#f8e6b7 100%)}
+.scene[data-scene=party] #sceneWash{background:radial-gradient(circle at 20% 40%,#f2b28499 0 4px,transparent 5px),radial-gradient(circle at 70% 25%,#9abbe799 0 5px,transparent 6px),radial-gradient(circle at 85% 60%,#d6b9e799 0 5px,transparent 6px)}
+.scene-label,.scene-bottom{z-index:4}#actor[data-playing=true] #pogg{animation:none}#leftArm{transform-origin:100px 170px}#leftLeg{transform-origin:104px 267px}#rightLeg{transform-origin:140px 267px}
+#effect{font-family:'DM Sans',sans-serif;font-size:30px;top:55px;right:-28px;color:#47538a;pointer-events:none}#actor[data-playing=false] #effect{display:none}
+#propAnchor{position:absolute;bottom:30px;left:calc(50% - 82px);width:164px;height:240px;z-index:3;pointer-events:none}
+#prop{position:absolute;display:block;font-size:48px;line-height:1.1;filter:drop-shadow(0 3px 2px #253c3820)}#prop:empty{display:none}
+#prop[data-placement=head]{left:32px;top:-18px;font-size:58px}#prop[data-placement=mouth]{left:68px;top:69px;font-size:32px}#prop[data-placement=hand]{left:125px;top:78px;font-size:36px}#prop[data-placement=front]{left:49px;top:130px;font-size:65px}#prop[data-placement=side]{left:150px;bottom:6px;font-size:76px}#prop[data-placement=floor]{left:125px;bottom:0;font-size:43px}#prop[data-placement=sky]{left:160px;top:0;font-size:58px}#prop[data-placement=wide]{left:5px;bottom:-8px;font-size:145px}
+.scene[data-action=hide] #prop{font-size:200px;left:-5px;top:10px}.scene[data-action=camp] #prop{left:110px;font-size:120px}.scene[data-action=phone] #prop{left:105px;top:27px}.scene[data-action=fly] #prop{bottom:110px;left:140px;font-size:60px}.scene[data-action=read] #prop{font-size:53px;top:128px}.scene[data-action=light] #prop{filter:drop-shadow(0 0 25px #ffe78b)}
+.scene[data-action=slide] #prop{left:80px;bottom:0;font-size:140px}.scene[data-action=climb] #prop{left:85px;bottom:0;font-size:160px}.scene[data-action=sit] #prop{left:60px;font-size:105px}.scene[data-action=sit] #propAnchor,.scene[data-action=slide] #propAnchor,.scene[data-action=climb] #propAnchor{z-index:1}
+.eyelids,.open-mouth{display:none}#actor[data-eyes=closed] .pupils,#actor[data-eyes=sleepy] .pupils,#actor[data-eyes=happy] .pupils{display:none}#actor[data-eyes=closed] .eyelids,#actor[data-eyes=sleepy] .eyelids,#actor[data-eyes=happy] .eyelids{display:block}#actor[data-mouth=open] .open-mouth{display:block}#actor[data-mouth=chew] .open-mouth{display:block;animation:chew .4s infinite}
+#swingSeat{display:none;position:absolute;left:40px;top:0;width:80px;height:185px;border-left:3px solid #958366;border-right:3px solid #958366;border-bottom:9px solid #875d3c;z-index:-1}.scene[data-action=swing] #swingSeat{display:block}
+.card[aria-pressed=true]{border-color:#60864f;background:#e1edcf;box-shadow:0 0 0 2px #60864f33}.word-list{line-height:2}.card:active{transform:translateY(0)}
+@keyframes chew{50%{transform:scaleY(.5);transform-origin:115px 125px}}
+@media(max-width:600px){#actor,#propAnchor{width:151px;height:220px;left:calc(50% - 75.5px);bottom:24px}#propAnchor{transform:scale(.92);transform-origin:bottom center}.shadow{bottom:26px}#bubble{top:35px;font-size:15px;padding:10px 14px}#effect{right:-17px;font-size:25px}.scene[data-action=camp] #prop{font-size:85px;left:130px}#prop[data-placement=side]{left:140px;font-size:63px}#prop[data-placement=sky]{left:140px;font-size:45px}}
+@media(prefers-reduced-motion:reduce){#sceneWash{transition:none}#actor[data-mouth=chew] .open-mouth{animation:none}.card:hover{transform:none}}
