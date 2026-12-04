@@ -168,12 +168,9 @@ body.v4-right.arcade .v4-fly{box-shadow:-12px 0 50px #000a}
  .v4 .controls>.v4-tabs button span{font-size:13px}
 }
 
-/* V4.3 classic / all actions switch */
-.v4 .v4-scope{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:2px 2px 6px}
-.v4 .v4-scope-l{font:800 12px 'DM Sans',sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#657e54}
-.v4 .v4-scope .v4-seg button{padding:9px 16px;font-size:13px;display:inline-flex;align-items:center;gap:6px}
-.v4 .v4-scope .v4-seg button em{font-style:normal;font-size:11px;padding:1px 7px;border-radius:999px;background:#0000001a}
-.v4 .v4-scope .v4-seg button[aria-pressed=true] em{background:#ffffff33}
-.arcade .v4-scope-l{color:#9aa6e8}
-.arcade .v4-scope .v4-seg button em{background:#ffffff14}
-.arcade .v4-scope .v4-seg button[aria-pressed=true] em{background:#06102a33}
+/* V4.3 classic / all switch: a rail button */
+/* a soft fade when the card set changes */
+@keyframes v4swap{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.v4-swap{animation:v4swap .28s ease-out}
+@media(prefers-reduced-motion:reduce){.v4-swap{animation:none}}
+.v4-scope-row span{display:flex;flex-direction:column;gap:2px}.v4-scope-row small{font:600 11px 'DM Sans',sans-serif;opacity:.7;max-width:210px;line-height:1.3}

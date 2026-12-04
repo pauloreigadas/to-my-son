@@ -135,18 +135,19 @@
 
   /* ---- classic / all actions: the whole game (cards, daily goals, stickers, ranks, games, movies) uses the original V1 set or everything ---- */
   // v2.js reads pogg-v4-classic when the page loads and filters everything, so changing it reloads the page (like the language).
-  const classic = V.classicOnly;
-  const scope = el('div', 'v4-scope');
-  scope.innerHTML = `<span class="v4-scope-l">${T('scope.label')}</span><span class="v4-seg" role="group" aria-label="${T('scope.label')}" title="${T('scope.hint')}"><button type="button" data-scope="classic" aria-pressed="${classic}">🌱 ${T('scope.classic')} <em>${window.POGG_CLASSIC.size}</em></button><button type="button" data-scope="all" aria-pressed="${!classic}">✨ ${T('scope.all')} <em>${V.allPlayable.length}</em></button></span>`;
-  q('.v2-chips')?.before(scope);
-  const setting = el('label', 'v4-row v4-sw', `<span>${T('scope.setting')}</span><input id="v4Classic" type="checkbox" ${classic ? 'checked' : ''}><i aria-hidden="true"></i>`);
-  $('v4Calm').closest('label').after(setting);
-  const setScope = on => { if (on === classic) return; audio()?.ui('chip'); put('pogg-v4-classic', on ? '1' : '0'); location.reload(); };
-  scope.querySelectorAll('[data-scope]').forEach(b => b.onclick = () => setScope(b.dataset.scope === 'classic'));
-  $('v4Classic').onchange = e => setScope(e.target.checked);
-  // "N ways to play" and the help word list follow the set
-  $('actionCount').textContent = T('ui.ways', {n: V.playable.length});
-  $('wordList').textContent = V.playable.map(k => window.PoggI18n.word(k).toUpperCase()).join(' · ');
+  // The Classic / All switch lives at the top of the Settings drawer (flips live, no reload).
+  const setting = el('label', 'v4-row v4-sw v4-scope-row', `<span>${T('scope.setting')}<small>${T('scope.hint')}</small></span><input id="v4Classic" type="checkbox"><i aria-hidden="true"></i>`);
+  settings.prepend(setting);
+  const paintScope = () => {
+    $('v4Classic').checked = V.classicOnly;
+    // "N ways to play" and the help word list follow the set
+    $('actionCount').textContent = T('ui.ways', {n: V.playable.length});
+    $('wordList').textContent = V.playable.map(k => window.PoggI18n.word(k).toUpperCase()).join(' · ');
+  };
+  const flip = on => { audio()?.ui('chip'); const g = $('cards'); g.classList.remove('v4-swap'); void g.offsetWidth; g.classList.add('v4-swap'); V.setScope(on); };
+  $('v4Classic').onchange = e => flip(e.target.checked);
+  document.addEventListener('pogg:scope', paintScope);
+  paintScope();
 
   header.remove();
 })();

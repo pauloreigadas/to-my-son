@@ -104,7 +104,7 @@
   function gamesHub() {
     leaveGuess();
     const stats = store.get('pogg-v2-games', {});
-    const list = [{id: 'guess', icon: '🎯', title: t('guess.title'), desc: t('guess.desc'), start: guessHome}, ...(window.PoggGames?.list || [])];
+    const list = [{id: 'guess', icon: '🎯', title: t('guess.title'), desc: t('guess.desc'), start: guessHome}, ...(window.PoggGames?.list || [])].filter(g => !g.available || g.available());
     guessPanel.innerHTML = `<div class="v3-head"><b>🎮 ${t('ui.games')}</b><span>${t('games.sub')}</span></div>
       <div class="v3-hub">${list.map(g => `<button class="v3-gcard" type="button" data-g="${g.id}"><i aria-hidden="true">${g.icon}</i><b>${g.title}</b><small>${g.desc}</small><em>${g.id === 'guess' ? t('hub.classic') : stats[g.id]?.plays ? t('hub.best', {n: stats[g.id].best}) : `✦ ${t('ui.new')}`}</em></button>`).join('')}</div>`;
     guessPanel.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const g = list.find(x => x.id === b.dataset.g); g.start(); });
@@ -172,6 +172,9 @@
     guessPanel.innerHTML = `<div class="v3-head"><b>${medal}</b><span>${levels[G.level][0]}</span></div><div class="v3-final"><div class="big">${G.score}<small>/10</small></div><p>${COIN} ${t('guess.earned', {n: G.gained + bonus})}${bonus ? ' ' + t('guess.bonus', {n: bonus}) : ''}${isBest ? `<br>🎉 ${t('guess.newbest')}` : ''}</p></div><div class="v3-foot"><button class="go" id="gAgainBtn" type="button">${t('guess.again')}</button><button class="v3-ghost" id="gHome" type="button">${t('guess.level')}</button><button class="v3-ghost" id="gAll" type="button">← ${t('ui.allgames')}</button></div>`;
     $('gAgainBtn').onclick = () => startGuess(G.level); $('gHome').onclick = guessHome; $('gAll').onclick = gamesHub;
   }
+
+  // The Classic / All switch changed: refresh whatever list is showing (an unfinished game or movie list restarts cleanly).
+  document.addEventListener('pogg:scope', () => { if (current === 'guess') gamesHub(); else if (current === 'movie') movieRender(); });
 
   /* ================= 2. WARDROBE ================= */
   const art = {

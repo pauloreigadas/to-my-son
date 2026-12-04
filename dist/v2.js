@@ -5,8 +5,9 @@
   const A = window.POGG_ACTIONS;
   const allPlayable = Object.keys(A).filter(k => !A[k].hidden);
   // V4's Classic switch (stored in pogg-v4-classic) limits everything to the original actions; saved stickers/favourites are never dropped.
-  const classicOnly = /v4\.html$/.test(location.pathname) && (() => { try { return localStorage.getItem('pogg-v4-classic') === '1'; } catch { return false; } })();
-  const playable = classicOnly ? allPlayable.filter(k => window.POGG_CLASSIC.has(k)) : allPlayable;
+  let classicOnly = /v4\.html$/.test(location.pathname) && (() => { try { return localStorage.getItem('pogg-v4-classic') === '1'; } catch { return false; } })();
+  // `playable` is edited in place when the switch flips, so every module that holds it sees the current set.
+  const playable = classicOnly ? allPlayable.filter(k => window.POGG_CLASSIC.has(k)) : [...allPlayable];
   const scene = document.querySelector('.scene');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const store = {
@@ -32,7 +33,9 @@
   const T = (key, vars) => window.PoggI18n.t(key, vars);
   const resolve = raw => { const k = window.PoggI18n.resolveWord(raw); return k && Object.hasOwn(A, k) && !A[k].hidden ? k : null; };
 
-  const ranks = [0, 5, 12, 22, 34, 46, 58].map((from, i) => [Math.round(from * playable.length / allPlayable.length), T('rank.' + i)]);
+  const ranks = [];
+  const buildRanks = () => { ranks.length = 0; [0, 5, 12, 22, 34, 46, 58].forEach((from, i) => ranks.push([Math.round(from * playable.length / allPlayable.length), T('rank.' + i)])); };
+  buildRanks();
   const triedN = () => playable.filter(k => tried.has(k)).length; // stickers counted inside the current set
   const rankOf = n => { let i = 0; ranks.forEach(([t], j) => { if (n >= t) i = j; }); return i; };
   const theme = store.get('pogg-v2-theme', 'arcade');
@@ -48,13 +51,15 @@
   let favs = new Set(store.get('pogg-v2-fav', []).filter(k => allPlayable.includes(k)));
   const today = new Date().toISOString().slice(0, 10);
   const daily = {pick: [], done: []};
-  {
+  const buildDaily = () => {
     let seed = [...today].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
     const pool = [...playable];
+    daily.pick = []; daily.done = [];
     while (daily.pick.length < 3) { seed = (seed * 1664525 + 1013904223) >>> 0; daily.pick.push(pool.splice(seed % pool.length, 1)[0]); }
     const saved = store.get('pogg-v2-daily', {});
     if (saved.date === today) daily.done = saved.done.filter(k => daily.pick.includes(k));
-  }
+  };
+  buildDaily();
 
   /* ---------- backdrop sparkles, ambient particles, confetti ---------- */
   const sparkles = el('div', 'v2-sparkles'); sparkles.setAttribute('aria-hidden', 'true');
@@ -129,13 +134,18 @@
   }
   [['all', T('ui.all')], ['fav', '♥ ' + T('chip.fav')], ['new', '✦ ' + T('chip.new')], ['animals', '🐾 ' + T('chip.animals')], ['feelings', '💛 ' + T('chip.feelings')], ['babies', '👶 ' + T('chip.babies')], ['sports', '⚽ ' + T('chip.sports')], ['games', '🎮 ' + T('chip.games')], ['adventure', '🚀 ' + T('chip.adventure')], ['music', '🎸 ' + T('chip.music')], ['home', '🏠 ' + T('chip.home')]].forEach(([cat, text]) => {
     const b = el('button', 'v2-chip', text); b.type = 'button'; b.dataset.cat = cat;
-    // a category with nothing left in the current set is hidden
-    if (classicOnly && cat !== 'all' && cat !== 'fav' && !cards.some(c => playable.includes(c.dataset.action) && (cat === 'new' ? A[c.dataset.action].isNew : catOf[c.dataset.action] === cat))) b.classList.add('scope-off');
     b.onclick = () => { audio()?.ui('chip'); filter(cat); };
     bar.append(b);
   });
   $('cards').before(bar);
-  cards.forEach(c => { if (!playable.includes(c.dataset.action)) c.classList.add('scope-off'); });
+  // cards and category chips outside the current set (Classic switch) are hidden; a chip with nothing left goes too
+  const applyScopeUI = () => {
+    cards.forEach(c => c.classList.toggle('scope-off', !playable.includes(c.dataset.action)));
+    bar.querySelectorAll('.v2-chip').forEach(b => { const cat = b.dataset.cat; b.classList.toggle('scope-off', cat !== 'all' && cat !== 'fav' && !cards.some(c => playable.includes(c.dataset.action) && (cat === 'new' ? A[c.dataset.action].isNew : catOf[c.dataset.action] === cat))); });
+    const open = bar.querySelector(`[data-cat="${currentCat}"]`);
+    filter(open && !open.classList.contains('scope-off') ? currentCat : 'all');
+  };
+  applyScopeUI();
   // A small key for the card badges.
   const legend = el('div', 'v2-legend', `<span><i class="lg lg-ok">✓</i> ${window.PoggI18n.t('legend.ok')}</span><span><i class="lg lg-mute">🔇</i> ${window.PoggI18n.t('ui.nosound')}</span><span><i class="lg lg-new">✦ ${window.PoggI18n.t('ui.new')}</i> ${window.PoggI18n.t('legend.new')}</span><span><i class="lg lg-fav">♡</i> ${window.PoggI18n.t('legend.fav')}</span>`);
   legend.setAttribute('aria-label', window.PoggI18n.t('legend.label'));
@@ -297,6 +307,16 @@
   copy();
   paint();
   $('pictureTab').click();
+  // Flip the Classic / All set without reloading: edit `playable` in place, rebuild what depends on it, tell the other modules.
+  function setScope(on) {
+    if (on === classicOnly) return;
+    classicOnly = on;
+    try { localStorage.setItem('pogg-v4-classic', on ? '1' : '0'); } catch {}
+    playable.length = 0; playable.push(...(on ? allPlayable.filter(k => window.POGG_CLASSIC.has(k)) : allPlayable));
+    buildRanks(); buildDaily(); applyScopeUI(); paint();
+    if (book.open) book.close();
+    document.dispatchEvent(new CustomEvent('pogg:scope', {detail: {classic: on}}));
+  }
   // Small public API for the V3 layer.
-  window.PoggV2 = {setCalm, actions: A, playable, allPlayable, classicOnly, groups, catOf, resolve, basePlay, confetti, say, tried, audio, store, el};
+  window.PoggV2 = {setCalm, actions: A, playable, allPlayable, get classicOnly() { return classicOnly; }, setScope, groups, catOf, resolve, basePlay, confetti, say, tried, audio, store, el};
 })();

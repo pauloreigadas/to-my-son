@@ -79,7 +79,7 @@
   };
   ask();
  }
- if (FK.every(k => playable.includes(k))) register({id: 'feel', icon: '🕵️', title: t('g.feel.title'), desc: t('g.feel.desc'), start: detectiveMenu});
+ register({id: 'feel', available: () => FK.every(k => playable.includes(k)), icon: '🕵️', title: t('g.feel.title'), desc: t('g.feel.desc'), start: detectiveMenu});
 
  /* ================= 2. COPY POGG ================= */
  function copyMenu() {
@@ -180,16 +180,17 @@
  register({id: 'dress', icon: '🎩', title: t('g.dress.title'), desc: t('g.dress.desc'), start: dressMenu});
 
  /* ================= 5. MY DAY ================= */
- const days = [
+ const allDays = [
   {id: 'morning', icon: '🌅', name: t('day.morning'), steps: ['yawn', 'brush', 'eat', 'drive', 'bell']},
   {id: 'bedtime', icon: '🌙', name: t('day.bedtime'), steps: ['bath', 'brush', 'read', 'yawn', 'sleep']},
   {id: 'baby', icon: '👶', name: t('day.baby'), steps: ['stroller', 'bottle', 'baby', 'babysleep']},
   {id: 'party', icon: '🎉', name: t('day.party'), steps: ['wave', 'party', 'dance', 'eat', 'yawn']}
- ].filter(d => d.steps.every(k => playable.includes(k)));
+ ];
+ const getDays = () => allDays.filter(d => d.steps.every(k => playable.includes(k))); // routines whose actions are all in the current set
  function dayMenu() {
   stop();
-  panel.innerHTML = head(TY, t('g.day.sub')) + `<div class="v3-levels">${days.map(d => `<button class="v3-level" data-d="${d.id}" type="button"><strong>${d.icon} ${d.name}</strong><small>${t('g.day.steps', {n: d.steps.length})}</small></button>`).join('')}</div>`; wire();
-  panel.querySelectorAll('[data-d]').forEach(b => b.onclick = () => dayGame(days.find(d => d.id === b.dataset.d)));
+  panel.innerHTML = head(TY, t('g.day.sub')) + `<div class="v3-levels">${getDays().map(d => `<button class="v3-level" data-d="${d.id}" type="button"><strong>${d.icon} ${d.name}</strong><small>${t('g.day.steps', {n: d.steps.length})}</small></button>`).join('')}</div>`; wire();
+  panel.querySelectorAll('[data-d]').forEach(b => b.onclick = () => dayGame(getDays().find(d => d.id === b.dataset.d)));
  }
  function dayGame(d) {
   let pos = 0; const items = shuffle(d.steps);
@@ -199,7 +200,7 @@
    if (b.dataset.k === d.steps[pos]) {
     const slot = $(`gmS${pos}`); slot.classList.add('on'); slot.innerHTML = `<em>${pos + 1}</em>${A[b.dataset.k].icon}<small>${W(b.dataset.k)}</small>`; b.disabled = true; b.classList.add('used'); basePlay(b.dataset.k); pos++; $('gmMsg').textContent = '';
     if (pos === d.steps.length) { addCoins(6); confetti(40); audio()?.ui('win'); X.record('day', 1); 
-     const nextDay = days[(days.indexOf(d) + 1) % days.length];
+     const list = getDays(), nextDay = list[(list.indexOf(d) + 1) % list.length] || d;
      panel.querySelector('.v3-foot').innerHTML = `<span id="gmMsg"><span class="v3-result ok">✅ ${t('g.day.well')} +6 ${COIN}</span></span><button class="go" id="gmNextDay" type="button">${t('g.day.next', {icon: nextDay.icon, name: nextDay.name})} ▶</button><button class="v3-ghost" id="gmAllDays" type="button">${t('g.day.all')}</button><button class="v3-ghost" id="gmRs" type="button">↺ ${t('g.day.again')}</button>`;
      $('gmNextDay').onclick = () => dayGame(nextDay); $('gmAllDays').onclick = dayMenu; $('gmRs').onclick = () => dayGame(d); }
    } else { b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 500); $('gmMsg').textContent = t('g.day.oops'); audio()?.ui('fav'); }
