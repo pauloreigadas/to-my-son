@@ -858,5 +858,10 @@ window.POGG_I18N.fr = {
  "scope.classic": "Classiques",
  "scope.all": "Toutes",
  "scope.hint": "Classiques : seulement les actions d’origine de la V1. Toutes : avec les nouvelles.",
- "scope.setting": "Actions classiques seulement"
+ "scope.setting": "Actions classiques seulement",
+ // tab gags
+ "gag.spell": "ABC… on épelle !",
+ "gag.picture": "Ouistiti !",
+ "gag.games": "C’est parti pour jouer !",
+ "gag.movie": "Lumière, caméra… Pogg !"
 };

@@ -174,3 +174,11 @@ body.v4-right.arcade .v4-fly{box-shadow:-12px 0 50px #000a}
 .v4-swap{animation:v4swap .28s ease-out}
 @media(prefers-reduced-motion:reduce){.v4-swap{animation:none}}
 .v4-scope-row span{display:flex;flex-direction:column;gap:2px}.v4-scope-row small{font:600 11px 'DM Sans',sans-serif;opacity:.7;max-width:210px;line-height:1.3}
+
+/* V4.4 tab gags */
+.v4 .scene{container-type:size}
+.v4-gag{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:7}
+.v4-gag-i{position:absolute;font-size:calc(34px*var(--k,1));line-height:1;will-change:transform,opacity}
+.v4-gag-l{font:900 calc(34px*var(--k,1)) 'Fredoka','DM Sans',sans-serif;color:#fff;text-shadow:0 2px 0 #395d43,0 0 10px #a3e635;-webkit-text-stroke:2px #395d43;paint-order:stroke fill}
+.v4-gag-flash{position:absolute;inset:0;background:#fff}
+.v4-gag-spot{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 62%,#fff5c800 0,#fff5c800 22%,#0b1030aa 70%)}

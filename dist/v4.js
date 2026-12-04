@@ -149,5 +149,62 @@
   document.addEventListener('pogg:scope', paintScope);
   paintScope();
 
+  /* ---- a little show for each tab: Pogg reacts when you switch (spelling, pictures, games, movies) ---- */
+  const scene2 = q('.scene'), actor2 = $('actor'), bubble2 = $('bubble');
+  const gagLayer = el('div', 'v4-gag'); gagLayer.setAttribute('aria-hidden', 'true'); scene2.append(gagLayer);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const rand = (a, b) => a + Math.random() * (b - a);
+  // an emoji or letter that animates across the stage: from/to are percent positions of the scene
+  const gagFly = (text, from, to, o = {}) => {
+    const n = el('span', 'v4-gag-i' + (o.cls ? ' ' + o.cls : ''), text);
+    n.style.left = from[0] + '%'; n.style.top = from[1] + '%'; if (o.size) n.style.fontSize = `calc(${o.size}px*var(--k,1))`;
+    gagLayer.append(n);
+    const dx = to[0] - from[0], dy = to[1] - from[1];
+    const a = n.animate([{transform: 'translate(-50%,-50%) scale(.2) rotate(0deg)', opacity: 0}, {transform: 'translate(-50%,-50%) scale(1.15) rotate(' + (o.rot || 0) / 2 + 'deg)', opacity: 1, offset: .25}, {transform: `translate(calc(-50% + ${dx}cqw), calc(-50% + ${dy}cqh)) scale(1) rotate(${o.rot || 0}deg)`, opacity: o.keep ? 1 : 0}], {duration: o.dur || 1400, delay: o.delay || 0, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both'});
+    a.onfinish = () => n.remove();
+  };
+  const shake = (frames, dur) => actor2.animate(frames, {duration: dur, easing: 'ease-in-out'});
+  const gags = {
+    spelling() {
+      shake([{transform: 'rotate(0)'}, {transform: 'rotate(-5deg) translateY(-2%)'}, {transform: 'rotate(5deg)'}, {transform: 'rotate(-3deg)'}, {transform: 'rotate(0)'}], 1300);
+      const letters = window.PoggI18n.normalize(window.PoggI18n.word(V.playable[Math.floor(Math.random() * V.playable.length)])).toUpperCase().split('').slice(0, 6);
+      letters.forEach((ch, i) => gagFly(ch, [38 + i * 5, 34], [rand(22, 78), rand(6, 22)], {dur: 1700, delay: i * 130, rot: rand(-40, 40), size: 34, cls: 'v4-gag-l'}));
+      audio()?.ui('spell');
+    },
+    picture() {
+      shake([{transform: 'scale(1) rotate(0)'}, {transform: 'scale(1.05) rotate(-4deg)'}, {transform: 'scale(1.05) rotate(-4deg)', offset: .6}, {transform: 'scale(1) rotate(0)'}], 1300);
+      gagFly('📸', [20, 42], [20, 42], {dur: 1500, size: 46, keep: false});
+      setTimeout(() => { const f = el('div', 'v4-gag-flash'); gagLayer.append(f); f.animate([{opacity: 0}, {opacity: .95}, {opacity: 0}], {duration: 420, easing: 'ease-out'}).onfinish = () => f.remove(); audio()?.ui('shutter'); gagFly('🖼️', [50, 50], [50, 16], {dur: 1200, size: 40}); }, 650);
+    },
+    games() {
+      shake([{transform: 'translateY(0) rotate(0)'}, {transform: 'translateY(-14%) rotate(-8deg)'}, {transform: 'translateY(0) rotate(0)'}, {transform: 'translateY(-10%) rotate(8deg)'}, {transform: 'translateY(0) rotate(0)'}], 1100);
+      gagFly('🎮', [50, 36], [50, 14], {dur: 1500, size: 50, rot: 360});
+      ['⭐', '✨', '⭐', '✨', '⭐'].forEach((s, i) => gagFly(s, [50, 40], [50 + Math.cos(i * 1.25) * 36, 40 + Math.sin(i * 1.25) * 28], {dur: 1100, delay: 120 + i * 70, size: 26}));
+      audio()?.ui('gameon');
+    },
+    movie() {
+      shake([{transform: 'translateY(0) scaleY(1)'}, {transform: 'translateY(0) scaleY(1)', offset: .4}, {transform: 'translateY(6%) scaleY(.93)', offset: .62}, {transform: 'translateY(0) scaleY(1)'}], 1500);
+      const spot = el('div', 'v4-gag-spot'); gagLayer.append(spot); spot.animate([{opacity: 0}, {opacity: 1, offset: .2}, {opacity: 1, offset: .8}, {opacity: 0}], {duration: 1900}).onfinish = () => spot.remove();
+      gagFly('🎬', [50, -4], [50, 20], {dur: 1300, size: 56, keep: false});
+      setTimeout(() => audio()?.ui('clapper'), 520);
+    }
+  };
+  const tabs = {spellingTab: 'spelling', pictureTab: 'picture', guessTab: 'games', movieTab: 'movie'};
+  const tabLine = {spelling: 'gag.spell', picture: 'gag.picture', games: 'gag.games', movie: 'gag.movie'};
+  let lastTab = 'pictureTab';
+  Object.keys(tabs).forEach(id => $(id)?.addEventListener('click', () => {
+    if (id === lastTab) return;
+    lastTab = id;
+    // never talk over a running action, a game round or a movie
+    if (scene2.dataset.action || document.body.classList.contains('guessing') || document.body.classList.contains('movie-play')) return;
+    const kind = tabs[id], was = bubble2.textContent;
+    const line = window.PoggCharacters ? window.PoggCharacters.message(T(tabLine[kind])) : T(tabLine[kind]);
+    bubble2.textContent = line;
+    setTimeout(() => { if (bubble2.textContent === line) bubble2.textContent = was; }, 2600);
+    if (reduce.matches) return;
+    if (document.body.classList.contains('calm')) { audio()?.ui('chip'); return; }
+    gags[kind]();
+  }));
+
   header.remove();
 })();

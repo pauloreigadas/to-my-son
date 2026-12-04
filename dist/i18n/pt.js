@@ -858,5 +858,10 @@ window.POGG_I18N.pt = {
  "scope.classic": "Clássicas",
  "scope.all": "Todas",
  "scope.hint": "Clássicas: só as ações originais da V1. Todas: com as novas.",
- "scope.setting": "Só ações clássicas"
+ "scope.setting": "Só ações clássicas",
+ // tab gags
+ "gag.spell": "ABC… vamos soletrar!",
+ "gag.picture": "Sorria!",
+ "gag.games": "Vamos jogar!",
+ "gag.movie": "Luz, câmera… Pogg!"
 };

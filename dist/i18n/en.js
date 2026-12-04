@@ -858,5 +858,10 @@ window.POGG_I18N.en = {
  "scope.classic": "Classic",
  "scope.all": "All",
  "scope.hint": "Classic shows only the original V1 actions. All adds the newer ones.",
- "scope.setting": "Classic actions only"
+ "scope.setting": "Classic actions only",
+ // tab gags
+ "gag.spell": "ABC… let’s spell!",
+ "gag.picture": "Say cheese!",
+ "gag.games": "Game on!",
+ "gag.movie": "Lights, camera… Pogg!"
 };
