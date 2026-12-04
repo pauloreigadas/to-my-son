@@ -1,0 +1,11 @@
+.vnav{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:#00000008;border:1px solid #dbdfd3;margin-right:4px}
+.vnav a{padding:7px 13px;border-radius:999px;font:800 12px 'DM Sans',sans-serif;letter-spacing:.6px;text-decoration:none;color:#41604b;transition:background .15s}
+.vnav a:hover{background:#00000010}
+.vnav a[aria-current=page]{background:#395d43;color:#fff;box-shadow:0 3px 10px #395d4340}
+.arcade .vnav{background:#ffffff0d;border-color:#2e3a7a}.arcade .vnav a{color:#c4ccff}.arcade .vnav a:hover{background:#ffffff14}
+.arcade .vnav a[aria-current=page]{background:linear-gradient(135deg,#22d3ee,#6366f1);color:#06102a;box-shadow:0 0 14px #22d3ee66}
+@media(max-width:600px){.vnav a{padding:6px 9px}}
+
+.vnav a small{display:none;margin-left:6px;font-weight:700;opacity:.75;letter-spacing:0}
+@media(min-width:1180px){.header-actions .vnav a small{display:inline}}
+.vnav a[aria-current=page]::after{content:"";}

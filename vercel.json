@@ -1,0 +1,7 @@
+{
+  "framework": null,
+  "buildCommand": "",
+  "installCommand": "",
+  "outputDirectory": "dist",
+  "redirects": [{ "source": "/", "destination": "/v4.html", "permanent": false }]
+}

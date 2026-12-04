@@ -1,10 +1,27 @@
 const $ = id => document.getElementById(id);
 const actions = window.POGG_ACTIONS;
 const motions = window.POGG_MOTIONS;
-const actionKeys = Object.keys(actions);
+const actionKeys = Object.keys(actions).filter(key => !actions[key].hidden);
 const scene = document.querySelector('.scene');
-const aliases = {hop:'jump', hopping:'jump', jumping:'jump', sliding:'slide', dancing:'dance', waving:'wave', sleeping:'sleep', running:'run', hello:'wave'};
+// Typed words (any language) are resolved by PoggI18n.resolveWord; display words come from PoggI18n.word.
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+// Silent scenes (crying, babies...) are marked clearly so nobody waits for a sound.
+const isQuiet = key => Boolean(key && window.PoggAudio?.isQuiet?.(key));
+const quietMark = document.createElement('div');
+quietMark.id = 'quietMark'; quietMark.hidden = true; quietMark.setAttribute('role', 'status');
+quietMark.innerHTML = `<span aria-hidden="true">🔇</span> ${window.PoggI18n.t('ui.nosound')}`;
+scene.append(quietMark);
+function moodText(key) {
+  if (window.PoggAudio.muted) return window.PoggI18n.t('ui.mood.off');
+  if (!key) return window.PoggI18n.t('ui.mood.idle');
+  return isQuiet(key) ? '🔇 ' + window.PoggI18n.t('ui.nosound.long') : '♪ ' + window.PoggAudio.musicFor(key);
+}
+function showQuiet(key) {
+  const quiet = isQuiet(key);
+  quietMark.hidden = !quiet;
+  scene.dataset.quiet = quiet ? 'true' : '';
+  $('musicMood').classList.toggle('quiet', quiet);
+}
 let timer;
 let active = [];
 let lastAction = '';
@@ -18,6 +35,10 @@ function animate(element, frames, duration, extra = {}) {
   active.push(element.animate(frames, {duration, easing:'ease-in-out', fill:'both', ...extra}));
 }
 function reset() {
+  window.PoggBackgrounds?.clear();
+  window.PoggScenes?.stop();
+  window.PoggAudio?.stop();
+  $('musicMood').textContent=moodText('');showQuiet('');
   clearTimeout(timer);
   active.forEach(animation => animation.cancel());
   active = [];
@@ -28,33 +49,44 @@ function reset() {
   $('actor').removeAttribute('data-mouth');
   $('prop').textContent = '';
   $('effect').textContent = '';
-  $('pogg').setAttribute('aria-label', 'Pogg, a tall lime-green creature with big oval eyes and a toothy smile');
+  $('pogg').setAttribute('aria-label', window.PoggCharacters.description());
   document.querySelectorAll('.card').forEach(card => card.setAttribute('aria-pressed', 'false'));
 }
 function play(word) {
   const raw = word.trim().toLowerCase();
-  const key = Object.hasOwn(aliases, raw) ? aliases[raw] : raw;
+  const key = window.PoggI18n.resolveWord(raw) ?? raw;
   reset();
-  if (!Object.hasOwn(actions, key)) {
-    $('bubble').textContent = raw ? 'Try WAVE, HAT, or a picture!' : 'Type a word to get started!';
+  const unknown = !Object.hasOwn(actions, key);
+  if (unknown && !raw) {
+    $('bubble').textContent = window.PoggI18n.t('ui.start');
     return;
   }
-  const action = actions[key];
+  // Words the game does not know yet get a thinking scene instead of an error.
+  const id = unknown ? 'think' : key;
+  const action = actions[id];
   const motion = motions[action.motion];
-  const duration = 3200;
-  lastAction = key;
-  $('word').value = key.toUpperCase();
-  $('bubble').textContent = action.message;
-  $('pogg').setAttribute('aria-label', `Pogg: ${action.message}`);
+  const premium = window.PoggScenes?.has(id);
+  const duration = premium ? window.PoggScenes.durations[id] : 3200;
+  lastAction = id;
+  $('musicMood').textContent=moodText(id);showQuiet(id);
+  const message = window.PoggCharacters.message(unknown ? window.PoggI18n.t('ui.think', {word: raw.toUpperCase()}) : window.PoggI18n.t('msg.' + id));
+  $('bubble').textContent = message;
+  $('pogg').setAttribute('aria-label', `${window.PoggCharacters.current.name}: ${message}`);
   scene.dataset.scene = action.scene;
-  scene.dataset.action = key;
+  scene.dataset.action = id;
+  window.PoggBackgrounds?.show(id);
   $('actor').dataset.playing = 'true';
   $('actor').dataset.eyes = motion.eyes || '';
   $('actor').dataset.mouth = motion.mouth || '';
   $('prop').dataset.placement = action.placement;
   $('prop').textContent = action.prop;
   $('effect').textContent = action.effect;
-  document.querySelector(`[data-action="${key}"]`).setAttribute('aria-pressed', 'true');
+  document.querySelector(`[data-action="${id}"]`)?.setAttribute('aria-pressed', 'true');
+  if (premium) {
+    $('prop').textContent = '';
+    $('effect').textContent = '';
+    window.PoggScenes.play(id, reducedMotion.matches);
+  } else {
   animate($('actor'), motion.actor || [{transform:'translateY(0)'},{transform:'translateY(-3px)'},{transform:'translateY(0)'}], duration);
   animate($('rightArm'), motion.right, duration);
   animate($('leftArm'), motion.left, duration);
@@ -69,9 +101,10 @@ function play(word) {
     animate($('leftLeg'), left, legDuration, {iterations:count});
     animate($('rightLeg'), right, legDuration, {iterations:count});
   }
+  }
   timer = setTimeout(() => {
     reset();
-    $('bubble').textContent = 'That was fun! What’s next?';
+    $('bubble').textContent = unknown ? window.PoggI18n.t('ui.unknown') : window.PoggI18n.t('ui.fun');
   }, duration + 250);
 }
 function mode(picture) {
@@ -82,24 +115,52 @@ function mode(picture) {
 }
 $('spellingTab').onclick = () => mode(false);
 $('pictureTab').onclick = () => mode(true);
-$('form').onsubmit = event => { event.preventDefault(); play($('word').value); };
+$('form').onsubmit = event => {
+  event.preventDefault();
+  const typed = $('word').value;
+  $('word').value = '';
+  play(typed);
+};
+// The empty box suggests a different example word every few seconds.
+let hintTimer;
+function rotateExample() {
+  const pick = actionKeys[Math.floor(Math.random() * actionKeys.length)];
+  $('word').placeholder = window.PoggI18n.t('ui.typetry', {word: window.PoggI18n.word(pick).toUpperCase()});
+}
+rotateExample();
+hintTimer = setInterval(() => { if (!document.hidden && !$('word').value) rotateExample(); }, 3500);
 $('random').onclick = () => {
   const choices = actionKeys.filter(key => key !== lastAction);
   play(choices[Math.floor(Math.random() * choices.length)]);
 };
 document.querySelectorAll('[data-word]').forEach(button => button.onclick = () => play(button.dataset.word));
-Object.entries(actions).forEach(([word, action]) => {
+Object.entries(actions).filter(([, action]) => !action.hidden).forEach(([word, action]) => {
   const button = document.createElement('button');
   button.className = 'card';
   button.dataset.action = word;
-  button.setAttribute('aria-label', word);
+  button.setAttribute('aria-label', window.PoggI18n.word(word));
   button.setAttribute('aria-pressed', 'false');
   const icon = document.createElement('span');
   icon.setAttribute('aria-hidden', 'true');
   icon.textContent = action.icon;
   const label = document.createElement('b');
-  label.textContent = word.toUpperCase();
+  label.textContent = window.PoggI18n.word(word).toUpperCase();
   button.append(icon, label);
+  if (isQuiet(word)) {
+    button.classList.add('is-quiet');
+    const mute = document.createElement('i');
+    mute.className = 'quiet-badge'; mute.textContent = '🔇'; mute.setAttribute('aria-hidden', 'true');
+    button.append(mute);
+    button.setAttribute('aria-label', window.PoggI18n.t('ui.silent', {word: window.PoggI18n.word(word)}));
+  }
+  if (action.isNew) {
+    button.classList.add('is-new');
+    const badge = document.createElement('i');
+    badge.className = 'new-badge';
+    badge.textContent = window.PoggI18n.t('ui.new');
+    button.append(badge);
+    button.setAttribute('aria-label', window.PoggI18n.t('ui.newaction', {word: window.PoggI18n.word(word)}));
+  }
   button.onclick = () => play(word);
   $('cards').append(button);
 });
@@ -119,6 +180,24 @@ $('instructions').onclick = event => {
     if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) event.target.close();
   }
 };
-$('actionCount').textContent = `${actionKeys.length} ways to play`;
-$('wordList').textContent = actionKeys.map(word => word.toUpperCase()).join(' · ');
-reducedMotion.addEventListener('change', () => { reset(); $('bubble').textContent = 'Ready for another action?'; });
+$('actionCount').textContent = window.PoggI18n.t('ui.ways', {n: actionKeys.length});
+$('wordList').textContent = actionKeys.map(word => window.PoggI18n.word(word).toUpperCase()).join(' · ');
+reducedMotion.addEventListener('change', () => { reset(); $('bubble').textContent = window.PoggI18n.t('ui.again'); });
+
+const soundButton = $('soundToggle');
+function updateSoundButton() {
+  const on = !window.PoggAudio.muted;
+  soundButton.textContent = on ? window.PoggI18n.t('ui.sound.on') : window.PoggI18n.t('ui.mood.off');
+  soundButton.setAttribute('aria-pressed', String(on));
+  $('musicMood').textContent=moodText(on?scene.dataset.action:'');
+  soundButton.setAttribute('aria-label', on ? window.PoggI18n.t('ui.sound.turnoff') : window.PoggI18n.t('ui.sound.turnon'));
+}
+soundButton.onclick = () => { window.PoggAudio.setMuted(!window.PoggAudio.muted); updateSoundButton(); };
+updateSoundButton();
+document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
+
+// Remember the chosen friend so switching versions (V1-V4) or reloading does not ask again.
+let savedFriend = null;
+try { savedFriend = JSON.parse(localStorage.getItem('pogg-v2-character') || 'null'); } catch {}
+if (savedFriend && window.PoggCharacters.catalog.some(c => c.id === savedFriend)) window.PoggCharacters.apply(savedFriend);
+else window.PoggCharacters.open(true);

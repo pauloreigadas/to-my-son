@@ -1,0 +1,30 @@
+/* Expression layer (see emotions.js). The base mouth and brows are hidden while a feeling is shown. */
+#actor[data-face] .pf-hide,#actor[data-face] .open-mouth{display:none!important}
+#pfFace{pointer-events:none}
+#pfFace .pf-tear{animation:pfTear 1.7s ease-in infinite;opacity:0}
+#pfFace .pf-sweat{animation:pfSweat 2.2s ease-in-out infinite}
+#pfFace .pf-spark{transform-box:fill-box;transform-origin:center;animation:pfSpark 1.8s ease-in-out infinite}
+#pfFace .pf-wail{transform-box:fill-box;transform-origin:50% 0;animation:pfWail .7s ease-in-out infinite alternate}
+@keyframes pfTear{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translateY(46px)}}
+@keyframes pfSweat{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+@keyframes pfSpark{0%,100%{transform:scale(.6);opacity:.6}50%{transform:scale(1.1);opacity:1}}
+@keyframes pfWail{from{transform:scaleY(.9)}to{transform:scaleY(1.06)}}
+#actor[data-face=shy] .pupils{translate:-5px 7px}
+#actor[data-face=sad] .pupils,#actor[data-face=cry] .pupils{translate:0 5px}
+#actor[data-face=worried] .pupils{translate:-3px -2px}
+#actor[data-face=scared] .pupils,#actor[data-face=surprised] .pupils{scale:.78}
+#actor[data-face=love] .pupils{opacity:0}
+@media(prefers-reduced-motion:reduce){#pfFace .pf-tear,#pfFace .pf-sweat,#pfFace .pf-spark,#pfFace .pf-wail{animation:none}#pfFace .pf-tear{opacity:.9}}
+.baby-tear{animation:pfTear 1.7s ease-in infinite;opacity:0}
+@media(prefers-reduced-motion:reduce){.baby-tear{animation:none;opacity:.9}}
+
+/* Silent scenes: a clear mark on the card, in the scene, and on the music chip */
+.card.is-quiet{outline:2px dashed #9fb2c4;outline-offset:-4px}
+#quietMark{position:absolute;top:14px;right:14px;z-index:13;display:flex;gap:6px;align-items:center;padding:7px 14px;border-radius:999px;background:#eef2f6f2;border:2px solid #9fb2c4;color:#33424f;font:800 12px 'DM Sans',sans-serif;letter-spacing:.6px;text-transform:uppercase;box-shadow:0 4px 14px #0003;pointer-events:none}
+#quietMark[hidden]{display:none}
+#musicMood.quiet{color:#33424f!important;background:#eef2f6!important;font-weight:800}
+.arcade .arcade .card.is-quiet{outline-color:#6c7cc9}
+.v4 #quietMark{top:auto;right:auto;left:50%;bottom:62px;transform:translateX(-50%)}
+.v4 #musicMood.quiet{color:#33424f!important;background:#eef2f6!important}
+.card .quiet-badge{position:absolute;bottom:7px;left:8px;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;line-height:1;background:#e8edf2;color:#41505e;box-shadow:0 2px 6px #0003,0 0 0 2px #ffffff88;pointer-events:none}
+.arcade .card .quiet-badge{background:#2a3470;box-shadow:0 0 0 2px #0c1023}

@@ -1,0 +1,302 @@
+/* Pogg V2 extras: categories, favourites, daily goals, sticker book, story mode,
+   ambient particles, celebrations and sound settings. Wraps the V1 engine; never edits it. */
+(() => {
+  const $ = id => document.getElementById(id);
+  const A = window.POGG_ACTIONS;
+  const allPlayable = Object.keys(A).filter(k => !A[k].hidden);
+  // V4's Classic switch (stored in pogg-v4-classic) limits everything to the original actions; saved stickers/favourites are never dropped.
+  const classicOnly = /v4\.html$/.test(location.pathname) && (() => { try { return localStorage.getItem('pogg-v4-classic') === '1'; } catch { return false; } })();
+  const playable = classicOnly ? allPlayable.filter(k => window.POGG_CLASSIC.has(k)) : allPlayable;
+  const scene = document.querySelector('.scene');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  };
+  const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html !== undefined) n.innerHTML = html; return n; };
+  const audio = () => window.PoggAudio;
+  const groups = {
+    sports: 'run jump ball swim cycle skate hoops bat karate climb slide swing walk',
+    games: 'game build chess telescope draw read phone light',
+    adventure: 'dino hero rocket treasure fish kite camp fly sail holiday drive hide moon',
+    music: 'guitar drums piano sing dance party clap bell laugh magic',
+    animals: 'dog cat bunny pig monkey duck horse parrot',
+    babies: 'baby stroller babycry babysleep bottle rattle crawl babylaugh',
+    feelings: 'happy sad cry angry scared surprised excited proud shy worried calm frustrated love silly breathe',
+    home: 'wave hat eat cook sleep yawn sit stand brush bath drink sneeze shiver grow shout'
+  };
+  const catOf = {};
+  Object.entries(groups).forEach(([cat, words]) => words.split(' ').forEach(w => catOf[w] = cat));
+  const emit = (name, detail) => document.dispatchEvent(new CustomEvent(name, {detail}));
+  const W = k => window.PoggI18n.word(k);
+  const T = (key, vars) => window.PoggI18n.t(key, vars);
+  const resolve = raw => { const k = window.PoggI18n.resolveWord(raw); return k && Object.hasOwn(A, k) && !A[k].hidden ? k : null; };
+
+  const ranks = [0, 5, 12, 22, 34, 46, 58].map((from, i) => [Math.round(from * playable.length / allPlayable.length), T('rank.' + i)]);
+  const triedN = () => playable.filter(k => tried.has(k)).length; // stickers counted inside the current set
+  const rankOf = n => { let i = 0; ranks.forEach(([t], j) => { if (n >= t) i = j; }); return i; };
+  const theme = store.get('pogg-v2-theme', 'arcade');
+  document.body.classList.add('v2');
+  // Calm mode: fewer effects (no particles, confetti, hops or drifting backdrops) for sensory comfort.
+  let calm = !!store.get('pogg-v2-calm', false);
+  const setCalm = on => { calm = !!on; document.body.classList.toggle('calm', calm); store.set('pogg-v2-calm', calm); const a = document.getElementById('v2Calm'), b = document.getElementById('v4Calm'); if (a) a.checked = calm; if (b) b.checked = calm; };
+  document.body.classList.toggle('calm', calm);
+  document.body.classList.toggle('arcade', theme === 'arcade');
+
+  /* ---------- state ---------- */
+  let tried = new Set(store.get('pogg-v2-tried', []).filter(k => allPlayable.includes(k)));
+  let favs = new Set(store.get('pogg-v2-fav', []).filter(k => allPlayable.includes(k)));
+  const today = new Date().toISOString().slice(0, 10);
+  const daily = {pick: [], done: []};
+  {
+    let seed = [...today].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+    const pool = [...playable];
+    while (daily.pick.length < 3) { seed = (seed * 1664525 + 1013904223) >>> 0; daily.pick.push(pool.splice(seed % pool.length, 1)[0]); }
+    const saved = store.get('pogg-v2-daily', {});
+    if (saved.date === today) daily.done = saved.done.filter(k => daily.pick.includes(k));
+  }
+
+  /* ---------- backdrop sparkles, ambient particles, confetti ---------- */
+  const sparkles = el('div', 'v2-sparkles'); sparkles.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 14; i++) {
+    const s = el('i', '', '✦');
+    s.style.cssText = `left:${(i * 73) % 100}%;top:${(i * 41) % 100}%;font-size:${10 + (i % 4) * 5}px;animation-delay:${(i % 7) * .9}s`;
+    sparkles.append(s);
+  }
+  document.body.prepend(sparkles);
+
+  const fx = el('div', 'v2-fx'); fx.setAttribute('aria-hidden', 'true');
+  scene.append(fx);
+  const ambienceOf = id => {
+    if (!id) return 'idle';
+    const own = window.PoggAdventures?.[id]?.ambience;
+    return own || {wave: 'park', hat: 'room', eat: 'room', draw: 'room', bell: 'park', stand: 'room', cook: 'room', drive: 'wind', clap: 'music', swim: 'water'}[id] || 'park';
+  };
+  const kinds = {
+    idle: ['🌼', 'p-float', 6], park: ['🍃', 'p-drift', 9], room: ['✦', 'p-dust', 10], music: ['♪', 'p-rise', 8],
+    wind: ['〰', 'p-gust', 9], sea: ['🫧', 'p-rise', 9], water: ['🫧', 'p-rise', 10], fire: ['•', 'p-ember', 12], night: ['✦', 'p-firefly', 14]
+  };
+  function ambient(id) {
+    fx.textContent = '';
+    if (reduced.matches) return;
+    const [glyph, cls, n] = kinds[ambienceOf(id)] || kinds.park;
+    for (let i = 0; i < n; i++) {
+      const p = el('i', 'p ' + cls, ambienceOf(id) === 'music' ? (i % 2 ? '♫' : '♪') : glyph);
+      p.style.cssText = `left:${(i * 37 + 11) % 96}%;top:${(i * 23 + 8) % 80}%;font-size:${11 + (i % 4) * 4}px;animation-delay:${-(i % 6) * 1.1}s;animation-duration:${4 + (i % 5) * 1.3}s`;
+      fx.append(p);
+    }
+  }
+  const colors = ['#ff6b8b', '#ffd35c', '#5ec2a0', '#6aa8ff', '#b07cff', '#ff9a5c'];
+  function confetti(count = 36) {
+    if (reduced.matches || calm) return;
+    const layer = el('div', 'v2-confetti'); layer.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < count; i++) {
+      const c = el('i');
+      const dx = (Math.random() - .5) * 520, dy = -120 - Math.random() * 180;
+      c.style.cssText = `left:50%;top:62%;background:${colors[i % colors.length]};--dx:${dx}px;--dy:${dy}px;--r:${Math.random() * 720 - 360}deg;animation-delay:${Math.random() * .15}s;${i % 3 ? '' : 'border-radius:50%'}`;
+      layer.append(c);
+    }
+    scene.append(layer);
+    setTimeout(() => layer.remove(), 2400);
+  }
+  function hop() {
+    if (reduced.matches || calm) return;
+    $('actor').animate([{transform: 'translateY(0)'}, {transform: 'translateY(-22px) scale(1.03,.98)'}, {transform: 'translateY(0)'}, {transform: 'translateY(-10px)'}, {transform: 'translateY(0)'}], {duration: 700, easing: 'ease-out'});
+  }
+  let bgTimer;
+  function bgEnter() { scene.classList.remove('v2-enter'); void scene.offsetWidth; scene.classList.add('v2-enter'); clearTimeout(bgTimer); }
+  new MutationObserver(() => { ambient(scene.dataset.action); bgEnter(); }).observe(scene, {attributes: true, attributeFilter: ['data-action']});
+  ambient('');
+
+  /* ---------- toast ---------- */
+  const toast = el('div', 'v2-toast'); toast.setAttribute('role', 'status'); document.body.append(toast);
+  let toastTimer;
+  const say = text => { toast.textContent = text; toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 2800); };
+
+  /* ---------- picture cards: chips, favourites ---------- */
+  const cards = [...document.querySelectorAll('#cards .card')];
+  const bar = el('div', 'v2-chips'); bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', T('ui.categories'));
+  let currentCat = 'all';
+  function filter(cat) {
+    currentCat = cat;
+    bar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cat === cat)));
+    cards.forEach(card => {
+      const key = card.dataset.action;
+      const show = playable.includes(key) && (cat === 'all' || (cat === 'new' ? A[key].isNew : cat === 'fav' ? favs.has(key) : catOf[key] === cat));
+      card.style.display = show ? '' : 'none';
+    });
+    $('cards').scrollTo({left: 0});
+  }
+  [['all', T('ui.all')], ['fav', '♥ ' + T('chip.fav')], ['new', '✦ ' + T('chip.new')], ['animals', '🐾 ' + T('chip.animals')], ['feelings', '💛 ' + T('chip.feelings')], ['babies', '👶 ' + T('chip.babies')], ['sports', '⚽ ' + T('chip.sports')], ['games', '🎮 ' + T('chip.games')], ['adventure', '🚀 ' + T('chip.adventure')], ['music', '🎸 ' + T('chip.music')], ['home', '🏠 ' + T('chip.home')]].forEach(([cat, text]) => {
+    const b = el('button', 'v2-chip', text); b.type = 'button'; b.dataset.cat = cat;
+    // a category with nothing left in the current set is hidden
+    if (classicOnly && cat !== 'all' && cat !== 'fav' && !cards.some(c => playable.includes(c.dataset.action) && (cat === 'new' ? A[c.dataset.action].isNew : catOf[c.dataset.action] === cat))) b.classList.add('scope-off');
+    b.onclick = () => { audio()?.ui('chip'); filter(cat); };
+    bar.append(b);
+  });
+  $('cards').before(bar);
+  cards.forEach(c => { if (!playable.includes(c.dataset.action)) c.classList.add('scope-off'); });
+  // A small key for the card badges.
+  const legend = el('div', 'v2-legend', `<span><i class="lg lg-ok">✓</i> ${window.PoggI18n.t('legend.ok')}</span><span><i class="lg lg-mute">🔇</i> ${window.PoggI18n.t('ui.nosound')}</span><span><i class="lg lg-new">✦ ${window.PoggI18n.t('ui.new')}</i> ${window.PoggI18n.t('legend.new')}</span><span><i class="lg lg-fav">♡</i> ${window.PoggI18n.t('legend.fav')}</span>`);
+  legend.setAttribute('aria-label', window.PoggI18n.t('legend.label'));
+  bar.after(legend);
+  cards.forEach(card => {
+    const key = card.dataset.action;
+    const heart = el('span', 'fav', '♡'); heart.setAttribute('role', 'button'); heart.tabIndex = 0;
+    const paintHeart = () => { const on = favs.has(key); heart.textContent = on ? '♥' : '♡'; heart.classList.toggle('on', on); heart.setAttribute('aria-pressed', String(on)); heart.setAttribute('aria-label', T(on ? 'fav.remove' : 'fav.add', {word: W(key)})); };
+    const toggle = e => {
+      e.stopPropagation(); e.preventDefault();
+      favs.has(key) ? favs.delete(key) : favs.add(key);
+      store.set('pogg-v2-fav', [...favs]); paintHeart(); audio()?.ui('fav');
+      if (currentCat === 'fav') filter('fav');
+    };
+    heart.onclick = toggle;
+    heart.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') toggle(e); };
+    paintHeart(); card.append(heart);
+  });
+  filter('all');
+
+  /* ---------- progress strip + daily goals ---------- */
+  const stats = el('div', 'v2-stats-wrap');
+  stats.innerHTML = '<div class="v2-stats"><span class="star" aria-hidden="true">⭐</span><span id="v2Count"></span><span class="bar" aria-hidden="true"><i id="v2Fill"></i></span></div><div class="v2-daily" id="v2Daily"></div>';
+  document.querySelector('.modes').after(stats);
+  function paint() {
+    const r = rankOf(triedN()), lo = ranks[r][0], hi = ranks[r + 1] ? ranks[r + 1][0] : playable.length;
+    $('v2Count').innerHTML = `<span class="rank">${T('stats.rank', {n: r + 1, name: ranks[r][1]})}</span> <span class="xp">${T('stats.xp', {a: triedN(), b: playable.length})}</span>`;
+    $('v2Fill').style.width = `${Math.min(100, (triedN() - lo) / Math.max(1, hi - lo) * 100)}%`;
+    $('v2Fill').parentNode.title = ranks[r + 1] ? T('stats.more', {n: hi - triedN(), name: ranks[r + 1][1]}) : T('stats.max');
+    const eyebrow = document.querySelector('.eyebrow'); if (eyebrow) eyebrow.textContent = T('stats.level', {n: r + 1, name: ranks[r][1].toUpperCase()});
+    cards.forEach(c => { const done = tried.has(c.dataset.action); c.classList.toggle('tried', done); c.title = [done ? window.PoggI18n.t('legend.ok') : '', c.classList.contains('is-quiet') ? window.PoggI18n.t('ui.nosound') : ''].filter(Boolean).join(' · '); });
+    const streak = store.get('pogg-v2-streak', {n: 0}).n;
+    const d = $('v2Daily'); d.textContent = '';
+    d.append(el('span', 'lbl', '📅 ' + T('daily.lbl')));
+    daily.pick.forEach(k => {
+      const done = daily.done.includes(k);
+      const b = el('button', 'v2-task' + (done ? ' done' : ''), `${A[k].icon} ${W(k).toUpperCase()}${done ? ' ✓' : ''}`);
+      b.type = 'button'; b.onclick = () => play(k); d.append(b);
+    });
+    if (streak > 1) d.append(el('span', 'streak', `🔥 ${T('daily.streak', {n: streak})}`));
+  }
+
+  /* ---------- sticker book ---------- */
+  const book = el('dialog', 'v2-book');
+  book.setAttribute('aria-labelledby', 'v2BookTitle');
+  const bookBtn = el('button', 'help v2-bookbtn', `📒 <span>${T('ui.stickers')}</span>`); bookBtn.type = 'button';
+  function openBook() {
+    book.innerHTML = `<button class="v2-close" aria-label="${T('book.close')}">×</button><h2 id="v2BookTitle">${T('book.title')}</h2><p>${T('book.count', {a: triedN(), b: playable.length})}</p><div class="v2-stickers"></div>`;
+    const grid = book.querySelector('.v2-stickers');
+    playable.forEach(k => {
+      const got = tried.has(k), b = el('button', 'v2-sticker' + (got ? ' got' : ''), `<span>${got ? A[k].icon : '❓'}</span><b>${got ? W(k).toUpperCase() : '???'}</b>${got && A[k].isNew ? '<i>✦</i>' : ''}`);
+      b.type = 'button'; b.disabled = !got; b.onclick = () => { book.close(); play(k); }; grid.append(b);
+    });
+    book.querySelector('.v2-close').onclick = () => book.close();
+    book.showModal();
+  }
+  bookBtn.onclick = openBook;
+  book.onclick = e => { if (e.target === book) book.close(); };
+  document.body.append(book);
+
+  /* ---------- sound settings ---------- */
+  const set = store.get('pogg-v2-sound', {vol: .6, music: true});
+  audio()?.setVolume(set.vol); audio()?.setMusic(set.music);
+  const gear = el('button', 'help v2-gear', '⚙'); gear.type = 'button'; gear.setAttribute('aria-label', T('set.aria')); gear.setAttribute('aria-expanded', 'false');
+  const pop = el('div', 'v2-pop', `<label>${T('set.volume')} <input id="v2Vol" type="range" min="0" max="1" step=".05" value="${set.vol}"></label><label class="row"><input id="v2Music" type="checkbox" ${set.music ? 'checked' : ''}> ${T('set.music')}</label><label class="row"><input id="v2Arcade" type="checkbox" ${theme === 'arcade' ? 'checked' : ''}> ${T('set.arcade')}</label><label class="row"><input id="v2Calm" type="checkbox" ${calm ? 'checked' : ''}> ${T('set.calm')}</label>`);
+  pop.hidden = true;
+  gear.onclick = e => { e.stopPropagation(); pop.hidden = !pop.hidden; gear.setAttribute('aria-expanded', String(!pop.hidden)); };
+  document.addEventListener('click', e => { if (!pop.hidden && !pop.contains(e.target)) { pop.hidden = true; gear.setAttribute('aria-expanded', 'false'); } });
+  pop.querySelector('#v2Vol').oninput = e => { set.vol = +e.target.value; audio()?.setVolume(set.vol); store.set('pogg-v2-sound', set); };
+  pop.querySelector('#v2Vol').onchange = () => audio()?.ui('tap');
+  pop.querySelector('#v2Arcade').onchange = e => { document.body.classList.toggle('arcade', e.target.checked); store.set('pogg-v2-theme', e.target.checked ? 'arcade' : 'bright'); };
+  pop.querySelector('#v2Calm').onchange = e => setCalm(e.target.checked);
+  pop.querySelector('#v2Music').onchange = e => { set.music = e.target.checked; audio()?.setMusic(set.music); store.set('pogg-v2-sound', set); };
+  const actionsBar = document.querySelector('.header-actions');
+  actionsBar.insertBefore(bookBtn, $('characterButton'));
+  actionsBar.append(gear); actionsBar.style.position = 'relative'; actionsBar.append(pop);
+
+  /* ---------- story mode + play hook ---------- */
+  const story = el('div', 'v2-story'); story.hidden = true; story.setAttribute('aria-live', 'polite');
+  scene.after(story);
+  let token = 0, seqTimer, endTimer;
+  const basePlay = window.play;
+  const duration = id => (window.PoggScenes?.durations[id] || 3200) + 450;
+  function reward(id, first) {
+    hop();
+    if (first) { confetti(28); if (!audio()?.isQuiet?.(id)) audio()?.ui('chime'); }
+    let message = first ? `✨ ${T('sticker.new', {word: W(id).toUpperCase()})}` : '';
+    if (triedN() === playable.length && first) { message = '🏆 ' + T('sticker.all'); confetti(90); audio()?.ui('win'); }
+    else if (first && triedN() % 10 === 0) { message = '🌟 ' + T('sticker.ten', {n: triedN()}); confetti(60); }
+    const before = daily.done.length;
+    if (daily.pick.includes(id) && !daily.done.includes(id)) daily.done.push(id);
+    if (daily.done.length === 3 && before < 3) {
+      const s = store.get('pogg-v2-streak', {n: 0, last: ''});
+      const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+      store.set('pogg-v2-streak', {n: s.last === y ? s.n + 1 : s.last === today ? s.n : 1, last: today});
+      emit('pogg:daily'); message = '📅 ' + T('daily.done'); confetti(80); setTimeout(() => audio()?.ui('win'), 500);
+    }
+    store.set('pogg-v2-daily', {date: today, done: daily.done});
+    if (message) say(message);
+    paint();
+  }
+  const lvl = el('div', 'v2-lvlup'); lvl.setAttribute('aria-live', 'polite'); document.body.append(lvl);
+  function levelUp(name, n) {
+    lvl.innerHTML = `<small>${T('rank.up')}</small><b>${T('stats.rank', {n, name: name.toUpperCase()})}</b>`; lvl.classList.add('show');
+    confetti(90); audio()?.ui('win'); setTimeout(() => lvl.classList.remove('show'), 2600);
+  }
+  function run(id, raw) {
+    basePlay(raw);
+    const first = !tried.has(id);
+    const rankBefore = rankOf(triedN());
+    if (first) { tried.add(id); store.set('pogg-v2-tried', [...tried]); emit('pogg:sticker', id); }
+    paint();
+    const mine = token;
+    clearTimeout(endTimer);
+    endTimer = setTimeout(() => { if (mine === token) { reward(id, first); if (rankOf(triedN()) > rankBefore) levelUp(ranks[rankOf(triedN())][1], rankOf(triedN()) + 1); } }, duration(id) - 150);
+  }
+  window.play = function (word) {
+    token++; clearTimeout(seqTimer); clearTimeout(endTimer); story.hidden = true;
+    const steps = String(word).toLowerCase().split(/[\s,;+]+|\b(?:then|and|et|puis|depois|e)\b/).filter(Boolean).map(resolve);
+    const known = steps.filter(Boolean);
+    if (steps.length > 1 && known.length === steps.length) {
+      const queue = known.slice(0, 6), mine = token;
+      const showStory = i => { story.hidden = false; story.innerHTML = `<b>${T('story.title')}</b> ` + queue.map((k, j) => `<span class="${j < i ? 'past' : j === i ? 'now' : ''}">${A[k].icon} ${W(k).toUpperCase()}</span>`).join('<em>→</em>'); };
+      const step = i => {
+        if (mine !== token) return;
+        if (i >= queue.length) { story.hidden = true; confetti(60); audio()?.ui('win'); say('🎬 ' + T('story.done')); return; }
+        showStory(i); basePlay(queue[i]);
+        if (!tried.has(queue[i])) { tried.add(queue[i]); store.set('pogg-v2-tried', [...tried]); emit('pogg:sticker', queue[i]); }
+        if (daily.pick.includes(queue[i]) && !daily.done.includes(queue[i])) { daily.done.push(queue[i]); store.set('pogg-v2-daily', {date: today, done: daily.done}); }
+        paint();
+        seqTimer = setTimeout(() => step(i + 1), duration(queue[i]));
+      };
+      step(0);
+      return;
+    }
+    const id = steps.length === 1 ? steps[0] : null;
+    if (id) run(id, word); else basePlay(word);
+  };
+  $('random').onclick = () => {
+    const fresh = playable.filter(k => !tried.has(k)), pool = fresh.length ? fresh : playable;
+    window.play(pool[Math.floor(Math.random() * pool.length)]);
+  };
+  document.addEventListener('keydown', e => { if (e.key === '/' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); $('pictureTab').getAttribute('aria-pressed') === 'true' && $('spellingTab').click(); $('word').focus(); } });
+  const tip = el('p', 'v2-tip', T('tip.story', {ex: ['skate', 'jump', 'hoops'].map(k => W(k).toUpperCase()).join(' ')}));
+  $('hint').after(tip);
+
+  // Older-kid copy: bolder headline and a challenge-style subtitle, kept in sync with the chosen character.
+  const hero = $('heroTitle'), sub = document.querySelector('.intro p');
+  let busy = false;
+  function copy() {
+    if (busy) return; busy = true;
+    const name = window.PoggCharacters?.current?.name || 'Pogg';
+    const t = T('hero.next', {name});
+    if (hero.textContent !== t) hero.textContent = t;
+    if (sub) sub.textContent = T('hero.sub');
+    busy = false;
+  }
+  new MutationObserver(copy).observe(hero, {childList: true, characterData: true, subtree: true});
+  copy();
+  paint();
+  $('pictureTab').click();
+  // Small public API for the V3 layer.
+  window.PoggV2 = {setCalm, actions: A, playable, allPlayable, classicOnly, groups, catOf, resolve, basePlay, confetti, say, tried, audio, store, el};
+})();

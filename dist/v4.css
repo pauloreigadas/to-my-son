@@ -1,0 +1,179 @@
+/* Pogg V4: icon rail + slide-out drawers + a full-height stage. Bright and arcade themes. */
+body.v4{margin:0}
+.v4-shell{display:grid;grid-template-columns:88px minmax(0,1fr);min-height:100vh}
+body.v4-right .v4-shell{grid-template-columns:minmax(0,1fr) 88px}
+body.v4-right .v4-rail{order:2;border-right:0;border-left:1px solid #e3e7d8}
+
+/* ---------- rail ---------- */
+.v4-rail{position:sticky;top:0;height:100vh;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:12px 8px 14px;background:#fffdf6f0;border-right:1px solid #e3e7d8;scrollbar-width:none;z-index:30}
+.v4-rail::-webkit-scrollbar{display:none}
+.v4-rail .logo{font-size:0!important;letter-spacing:0;text-align:center;padding:2px 0 6px;display:block}
+.v4-rail .logo::before{content:"p";font:600 38px Fredoka,sans-serif;color:inherit;line-height:1}
+.v4-rail .logo>span,.v4-rail .logo>em{display:none}
+.v4-sep{width:60%;margin:6px auto;border:0;border-top:1px solid #e3e7d8;opacity:.9}
+.v4-rb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;padding:10px 2px 8px;border-radius:16px;border:0;background:none;font-size:21px;line-height:1;position:relative;color:inherit;cursor:pointer;transition:background .15s,transform .15s}
+.v4-rb span{margin:0!important;font:700 10px/1.15 'DM Sans',sans-serif;text-align:center;letter-spacing:.2px;max-width:76px}
+.v4-rb i{font-style:normal}
+.v4-rb:hover{background:#00000009}
+.v4-rb.on{background:#e7eedc;box-shadow:inset 0 0 0 2px #3f7a52}
+.v4-groups{display:flex;flex-direction:column;gap:6px}
+.v4-bottom{margin-top:auto;padding-top:10px;border-top:1px solid #e3e7d8}
+.arcade .v4-bottom{border-top-color:#2e3a7a}
+.v4-badge{position:absolute;top:3px;right:5px;min-width:18px;padding:1px 5px;border-radius:999px;background:#ffd35c;color:#5a3b00;font:800 9px 'DM Sans',sans-serif;font-style:normal;line-height:1.5;text-align:center}
+.v4-badge.ok{background:#4ade80;color:#052e16}
+.v4-badge[hidden]{display:none}
+
+/* ---------- drawer ---------- */
+.v4-fly{position:fixed;top:0;bottom:0;left:88px;width:318px;z-index:25;background:#fffdf6;border-right:1px solid #e3e7d8;box-shadow:12px 0 40px #1f2d1a22;transform:translateX(-24px);opacity:0;visibility:hidden;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .18s,visibility 0s .22s;display:flex;flex-direction:column}
+body.v4-right .v4-fly{left:auto;right:88px;border-right:0;border-left:1px solid #e3e7d8;box-shadow:-12px 0 40px #1f2d1a22;transform:translateX(24px)}
+.v4-fly.open{transform:none;opacity:1;visibility:visible;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .18s}
+.v4-panel{display:flex;flex-direction:column;min-height:0;flex:1}
+.v4-panel[hidden]{display:none}
+.v4-ph{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 10px}
+.v4-ph b{font:600 20px Fredoka,sans-serif}
+.v4-px{width:34px;height:34px;border-radius:50%;border:1px solid #dbdfd3;background:#fff;font-size:20px;line-height:1}
+.v4-pb{display:grid;gap:12px;padding:6px 18px 24px;overflow-y:auto;align-content:start}
+.v4-pb .help{width:100%;display:flex;align-items:center;gap:8px;justify-content:flex-start;text-align:left;border-radius:14px;padding:13px 14px}
+.v4-pb .help span,.v4-pb .v3-wardbtn span,.v4-pb .v3-who span,.v4-pb .v2-bookbtn span{display:inline!important}
+.v4-pb .help span.switch-label{opacity:.6}
+.v4-hello{text-align:left;padding:12px 14px;border-radius:16px;border:1px solid #e3e7d8;background:#ffffff90}
+.v4-hello .eyebrow{display:none}
+.v4-hello h1{font-size:17px!important;line-height:1.25;margin:0 0 4px!important;letter-spacing:.2px;text-transform:none}
+.v4-hello p{font-size:12px!important;margin:0;line-height:1.4}
+.v4-pb .v3-coins{justify-self:start}
+.v4-pb .v2-stats{margin:0;width:100%;border-radius:16px;flex-wrap:wrap;gap:8px 10px;padding:12px 14px;box-shadow:none}
+.v4-pb .v2-stats .bar{flex:1 1 100%;order:3}
+.v4-pb .v2-daily{justify-content:flex-start}
+.v4-versions{display:grid;gap:10px}
+.v4-ver{display:grid;gap:3px;padding:14px 16px;border-radius:16px;border:1px solid #e3e7d8;background:#fff;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}
+.v4-ver:hover{transform:translateX(3px);box-shadow:0 8px 20px #1f2d1a1c}
+.v4-ver b{font:600 16px Fredoka,sans-serif}.v4-ver small{font-size:12px;opacity:.7;line-height:1.35}
+.v4-ver[aria-current=page]{border-color:#3f7a52;box-shadow:0 0 0 3px #3f7a5233}
+.v4-ver[aria-current=page] b::after{content:" • you are here";font:700 11px 'DM Sans',sans-serif;color:#3f7a52}
+.v4-settings{display:grid;gap:14px;padding:14px;border-radius:16px;border:1px solid #e3e7d8;background:#ffffff90}
+.v4-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font:700 13px 'DM Sans',sans-serif;cursor:pointer}
+.v4-row input[type=range]{width:120px;padding:0;border:0;background:none;box-shadow:none;accent-color:#3f7a52;text-transform:none;height:20px}
+.v4-sw{position:relative}
+.v4-sw input{position:absolute;opacity:0;width:44px;height:24px;right:0;margin:0;padding:0;cursor:pointer;border:0;background:none;min-width:0;flex:none}
+.v4-sw i{flex:none;width:44px;height:24px;border-radius:999px;background:#cfd6c4;position:relative;transition:background .2s}
+.v4-sw i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0003;transition:transform .2s}
+.v4-sw input:checked+i{background:#3f7a52}.v4-sw input:checked+i::after{transform:translateX(20px)}
+.v4-sw input:focus-visible+i{outline:3px solid #8a5cf066;outline-offset:2px}
+.v4-seg{display:inline-flex;border-radius:999px;border:1px solid #d3d9c6;overflow:hidden}
+.v4-seg button{padding:6px 12px;border:0;background:none;font:800 12px 'DM Sans',sans-serif}
+.v4-seg button[aria-pressed=true]{background:#395d43;color:#fff}
+
+/* ---------- arcade ---------- */
+.arcade .v4-rail,.arcade .v4-fly{background:#0c1023f2;border-color:#2e3a7a;color:#e8ecff}
+.arcade .v4-fly{box-shadow:12px 0 50px #000a}
+body.v4-right.arcade .v4-fly{box-shadow:-12px 0 50px #000a}
+.arcade .v4-sep{border-color:#2e3a7a}
+.arcade .v4-rail .logo{color:#fff;text-shadow:0 0 18px #22d3ee88}
+.arcade .v4-rb:hover{background:#ffffff12}
+.arcade .v4-rb.on{background:#22d3ee1f;box-shadow:inset 0 0 0 2px #22d3ee,0 0 16px #22d3ee44}
+.arcade .v4-px{background:#ffffff12;border-color:#2e3a7a;color:#fff}
+.arcade .v4-ph b{color:#fff}
+.arcade .v4-hello,.arcade .v4-settings,.arcade .v4-ver{background:#ffffff0a;border-color:#2e3a7a;color:#e8ecff}
+.arcade .v4-ver:hover{border-color:#22d3ee;box-shadow:0 0 18px #22d3ee33}
+.arcade .v4-ver[aria-current=page]{border-color:#a3e635;box-shadow:0 0 0 3px #a3e63533}
+.arcade .v4-ver[aria-current=page] b::after{color:#a3e635}
+.arcade .v4-row{color:#e8ecff}.arcade .v4-sw i{background:#2a3470}.arcade .v4-sw input:checked+i{background:linear-gradient(135deg,#22d3ee,#6366f1)}
+.arcade .v4-seg{border-color:#2e3a7a}.arcade .v4-seg button{color:#c4ccff}.arcade .v4-seg button[aria-pressed=true]{background:linear-gradient(135deg,#22d3ee,#6366f1);color:#06102a}
+.arcade .v4-row input[type=range]{accent-color:#22d3ee}
+.arcade .v4-hello h1{filter:none}
+
+/* ---------- stage: no header bar, big Pogg, big controls ---------- */
+.v4 footer{display:none}
+.v4 main{max-width:none;width:100%;margin:0;padding:12px 16px;box-sizing:border-box;min-height:100vh;display:flex;flex-direction:column}
+.v4 .game{flex:1;display:flex;flex-direction:column;position:relative;border-radius:22px}
+.v4 .scene{flex:1 1 auto;height:auto;min-height:340px}
+.v4 .action-bar{position:absolute;top:14px;right:16px;left:auto;z-index:12;display:flex;gap:8px;align-items:center;background:none!important;border:0!important;padding:0!important;pointer-events:none}
+.v4 .action-ready{display:none}
+.v4 #actionWord{display:inline-block;padding:7px 14px!important;border-radius:999px!important;background:#0c1023d9!important;color:#fff!important;font:600 14px Fredoka,sans-serif!important;letter-spacing:2px!important}
+.v4 #actionWord[hidden]{display:none}
+.v4 #musicMood{padding:7px 14px;border-radius:999px;background:#0c1023b3;color:#a5f3fc!important;font-size:11px;max-width:none}
+@media(min-width:901px){
+ .v4 #actor{width:calc(200px*var(--k,1));height:calc(208px*var(--k,1));left:calc(50% - 100px*var(--k,1));bottom:calc(42px*var(--k,1))}
+ .v4 #worldStage,.v4 #propAnchor{width:calc(164px*var(--k,1));height:calc(240px*var(--k,1));left:calc(50% - 82px*var(--k,1));bottom:calc(30px*var(--k,1))}
+ .v4 .shadow{width:calc(160px*var(--k,1));height:calc(24px*var(--k,1));left:calc(50% - 80px*var(--k,1));bottom:calc(54px*var(--k,1))}
+ .v4 .controls{padding:18px 26px 16px;min-height:0}
+ .v4 .card{flex:0 0 138px;padding:18px 8px;border-radius:20px}
+ .v4 .card span{font-size:46px;margin-bottom:9px}
+ .v4 .card b{font-size:13px;letter-spacing:1.3px}
+ .v4 #cards{gap:14px;padding:14px 6px}
+ .v4 .v2-chip{padding:9px 18px;font-size:13px}
+ .v4 .picture-head label{font-size:17px}
+ .v4 #prev,.v4 #next{width:44px;height:44px;font-size:18px}
+ .v4 #word{font-size:24px;padding:18px 22px}
+ .v4 .go{font-size:22px;padding:15px 36px}
+ .v4 .random{font-size:26px;padding:14px 26px}
+ .v4 .v3-choice{padding:24px 10px;font-size:18px}
+ .v4 .v3-level{padding:20px 22px}
+ .v4 .v3-picker button{font-size:30px;padding:12px 2px}
+}
+
+/* ---------- phones and narrow windows: bottom tab bar + bottom sheets ---------- */
+@media(max-width:900px){
+ .v4-shell,body.v4-right .v4-shell{grid-template-columns:minmax(0,1fr);padding-bottom:74px}
+ .v4-rail,body.v4-right .v4-rail{position:fixed;top:auto;left:0;right:0;bottom:0;height:70px;flex-direction:row;align-items:center;gap:2px;padding:6px 8px;overflow-x:auto;overflow-y:hidden;border:0;border-top:1px solid #e3e7d8;order:0;box-shadow:0 -8px 24px #0002}
+ .arcade .v4-rail{border-top-color:#2e3a7a}
+ .v4-rail .logo,.v4-sep{display:none}
+ .v4-groups,.v4-bottom{flex-direction:row;width:auto;gap:2px;flex:none;margin:0;padding:0;border:0}
+ .v4-rb{width:64px;padding:6px 2px;font-size:19px;flex:none}
+ .v4-rb span{font-size:9px;max-width:60px}
+ .v4-fly,body.v4-right .v4-fly{top:auto;left:0;right:0;bottom:70px;width:auto;max-height:72vh;border:0;border-top:1px solid #e3e7d8;border-radius:22px 22px 0 0;transform:translateY(30px);box-shadow:0 -14px 40px #0004}
+ .v4-fly.open{transform:none}
+ .v4 main{padding:10px;min-height:0}
+ .v4 .scene{flex:none;height:370px}
+}
+@media(prefers-reduced-motion:reduce){.v4-fly,.v4-fly.open{transition:none}}
+
+/* the play modes as tabs on the bottom panel */
+.v4 .controls>.v4-tabs{display:flex;flex-direction:row;gap:6px;width:100%;margin:0 0 14px;padding:5px;border-radius:18px;background:#0000000a;border:1px solid #e3e7d8;overflow-x:auto;scrollbar-width:none;justify-content:flex-start}
+.v4 .controls>.v4-tabs::-webkit-scrollbar{display:none}
+.v4 .controls>.v4-tabs button{flex:1 1 0;min-width:max-content;display:flex;align-items:center;justify-content:center;gap:9px;padding:12px 18px;border-radius:14px;font-size:17px;white-space:nowrap}
+.v4 .controls>.v4-tabs button span{margin:0;font-size:14px;font-weight:800;letter-spacing:.2px}
+.arcade.v4 .controls>.v4-tabs{background:#ffffff0a;border-color:#2e3a7a}
+@media(max-width:900px){.v4 .controls>.v4-tabs button{flex:0 0 auto;padding:10px 14px}.v4 .controls>.v4-tabs button span{font-size:13px}}
+
+/* ---------- V4 split: Pogg's panel | controls panel (desktop) ---------- */
+@media(min-width:901px){
+ .v4 main{height:100vh;min-height:0;padding:12px;box-sizing:border-box}
+ .v4 .game{flex:1;min-height:0;display:grid;grid-template-columns:clamp(340px,31vw,470px) minmax(0,1fr);gap:14px;background:none!important;border:0!important;box-shadow:none!important;border-radius:0;overflow:visible}
+ .v4 .scene{grid-column:1;height:100%;min-height:0;flex:none;border-radius:24px;border:1px solid #e0e5d8;box-shadow:0 10px 30px #334d2718;overflow:hidden}
+ .arcade.v4 .scene{border-color:#2e3a7a;box-shadow:0 0 0 3px #0c1023,0 0 0 5px #22d3ee44,0 0 50px #6366f133}
+ .v4 .controls{grid-column:2;height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden;border-radius:24px;border:1px solid #e0e5d8;background:#fffefa;padding:16px 20px;box-shadow:0 10px 30px #334d2718}
+ .arcade.v4 .controls{background:linear-gradient(#10163a,#0d1230);border-color:#2e3a7a;box-shadow:0 0 0 3px #0c1023,0 0 0 5px #22d3ee33,0 0 50px #6366f122}
+ .v4 .controls>.v4-tabs{flex:none;margin-bottom:12px}
+ .v4 .controls>#spelling,.v4 .controls>#pictures,.v4 .controls>.v3-panel{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+ .v4 .controls>#pictures{display:flex;flex-direction:column;overflow:hidden}
+ .v4 .controls>#pictures[hidden],.v4 .controls>#spelling[hidden],.v4 .controls>.v3-panel[hidden]{display:none}
+ .v4 #pictures .picture-head>div,.v4 #pictures .swipe,.v4 .scene-bottom{display:none}
+ .v4 #pictures .picture-head{flex:none}
+ .v4 .v2-chips{flex:none;flex-wrap:wrap;overflow:visible;padding:6px 2px 10px}
+ .v4 #cards{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px;overflow-y:auto;overflow-x:hidden;scroll-snap-type:none;padding:6px 4px 14px;align-content:start;scrollbar-width:thin}
+ .v4 .card{flex:none;width:auto;padding:16px 6px;min-height:118px}
+ .v4 #cards{grid-auto-rows:max-content}
+ .v4 #bubble{white-space:normal;width:max-content;max-width:86%;text-align:center;top:56px;font-size:17px;line-height:1.35;padding:11px 16px}
+ .v4 .scene .action-bar{position:absolute;left:0;right:0;top:auto;bottom:14px;justify-content:center;flex-wrap:wrap;padding:0 12px!important}
+}
+
+/* 50/50 split: Pogg's panel and the controls panel share the width equally */
+@media(min-width:901px){
+ .v4 .game{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@media(min-width:901px){
+ .v4 .controls>.v4-tabs{flex-wrap:nowrap}
+ .v4 .controls>.v4-tabs button{padding:11px 10px;gap:7px;font-size:16px}
+ .v4 .controls>.v4-tabs button span{font-size:13px}
+}
+
+/* V4.3 classic / all actions switch */
+.v4 .v4-scope{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:2px 2px 6px}
+.v4 .v4-scope-l{font:800 12px 'DM Sans',sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#657e54}
+.v4 .v4-scope .v4-seg button{padding:9px 16px;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.v4 .v4-scope .v4-seg button em{font-style:normal;font-size:11px;padding:1px 7px;border-radius:999px;background:#0000001a}
+.v4 .v4-scope .v4-seg button[aria-pressed=true] em{background:#ffffff33}
+.arcade .v4-scope-l{color:#9aa6e8}
+.arcade .v4-scope .v4-seg button em{background:#ffffff14}
+.arcade .v4-scope .v4-seg button[aria-pressed=true] em{background:#06102a33}

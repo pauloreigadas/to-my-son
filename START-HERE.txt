@@ -1,0 +1,36 @@
+POGG
+
+Double-click START.html to play. No server or installation needed.
+Keep START.html and the dist folder together.
+
+The first ten actions have articulated animations and synchronized sounds:
+wave, hat, eat, draw, bell, stand, cook, drive, clap, swim.
+All 67 actions remain available.
+
+Choose an action to start sound. Use Sound on / Sound off at the top to mute.
+Spelling mode: type an action, then GO! or Enter.
+Picture mode: select a picture; swipe or use arrows for more.
+
+The first ten actions now have matching illustrated settings, including a kitchen, road, art room, theater, and swimming pool.
+
+Choose Pogg, Milo the dog, Luna the rabbit, Pip the pig, or Ziggy the monkey when the app opens.
+Use the character button at the top to switch friends anytime. All 67 actions use the selected friend.
+
+All 67 actions now have articulated animation, illustrated locations, synchronized sound effects and gentle background ambience. Use Sound off to mute both effects and ambience.
+
+Pogg V2 (new look, categories, discovery tracker): double-click START-V2.html, or open dist/v2.html. Classic Pogg stays in START.html.
+V2 extras: stickers, favourites, daily challenge, story mode (type SKATE JUMP HOOPS), volume and music settings.
+
+Pogg V3: double-click START-V3.html. New: Guess the Move game, Wardrobe (earn coins, unlock hats/glasses/neckwear), Movie maker (save and share), Players (separate progress per player). Every view has a V1 / V2 / V3 switcher in the header.
+
+Pogg V4: double-click START-V4.html. App-style layout with a sidebar (version switch, player, play modes, daily challenge, collection and settings) and Pogg in the main panel. The sidebar can sit on the left or right (Settings > Sidebar side) and becomes a slide-out menu on phones.
+V4 sidebar: click a section title to fold it, click « to shrink the sidebar to icons (or press [ ).
+V4 menu: a slim icon rail on the side (play modes always visible); Player, My stuff, Daily, Settings and Versions open as drawers. Choose Settings > Menu side to put it on the right. On phones it becomes a bottom tab bar.
+V4 layout: the four play modes are tabs above the pictures; the side rail holds Me (player info), Stickers, Wardrobe, Daily, and Settings / Versions at the bottom.
+Feelings: 15 new actions that show feelings on the face (happy, sad, crying, angry, scared, surprised, excited, proud, shy, worried, calm, frustrated, love, silly) plus Breathe. In V3/V4 pick a feeling in Picture mode (the 💛 Feelings filter) or type it in Spelling mode to see a card with each feeling with simple ideas of what helps, and to check in. Crying is silent. Calm mode (Settings) reduces effects.
+V4 layout: Pogg has his own tall panel that never changes size; the actions, tabs and games are in the panel beside it.
+Babies: 8 quiet actions (baby, stroller, baby crying, baby sleeping, bottle, rattle, crawling, baby laughing). Use the Babies filter in Picture mode. They make no sound at all.
+Store: buy accessories with coins (V3/V4). Buy once, then wear or take off anything in My wardrobe. 28 items.
+Games (V3/V4): open the Games tab. Guess the move, Feelings Detective, Copy Pogg, Memory Match, Dress Pogg like..., My Day, Spell It. Winning earns coins for the Store.
+Languages: choose English, Français or Português (Brasil) with the language menu (V1: top bar; V2/V3: the gear menu; V4: Settings). Words are translated too: type SAUTER or PULAR as well as JUMP. The page reloads when you change language; your progress is kept.
+V4 Classic / All: above the picture categories (and in Settings) switch between Classic (the 44 original actions) and All (90). It applies to everything: pictures, RANDOM, daily goals, stickers and ranks, the games and the movie maker. The page reloads when you switch; nothing you collected is lost.
