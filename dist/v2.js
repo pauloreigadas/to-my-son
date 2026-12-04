@@ -5,7 +5,7 @@
   const A = window.POGG_ACTIONS;
   const allPlayable = Object.keys(A).filter(k => !A[k].hidden);
   // V4's Classic switch (stored in pogg-v4-classic) limits everything to the original actions; saved stickers/favourites are never dropped.
-  let classicOnly = /v4\.html$/.test(location.pathname) && (() => { try { return localStorage.getItem('pogg-v4-classic') === '1'; } catch { return false; } })();
+  let classicOnly = /v4\.html$/.test(location.pathname) && (() => { try { return localStorage.getItem('pogg-v4-classic') !== '0'; } catch { return true; } })(); // V4 starts in Classic unless the player chose All
   // `playable` is edited in place when the switch flips, so every module that holds it sees the current set.
   const playable = classicOnly ? allPlayable.filter(k => window.POGG_CLASSIC.has(k)) : [...allPlayable];
   const scene = document.querySelector('.scene');

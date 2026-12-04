@@ -34,3 +34,4 @@ Store: buy accessories with coins (V3/V4). Buy once, then wear or take off anyth
 Games (V3/V4): open the Games tab. Guess the move, Feelings Detective, Copy Pogg, Memory Match, Dress Pogg like..., My Day, Spell It. Winning earns coins for the Store.
 Languages: choose English, Français or Português (Brasil) with the language menu (V1: top bar; V2/V3: the gear menu; V4: Settings). Words are translated too: type SAUTER or PULAR as well as JUMP. The page reloads when you change language; your progress is kept.
 V4 Classic / All: the switch at the top of Settings switches between Classic (the 44 original actions) and All (90). It applies to everything: pictures, RANDOM, daily goals, stickers and ranks, the games and the movie maker. It switches instantly; nothing you collected is lost.
+V4 starts in Classic (the 44 original actions). Open Settings and turn off "Classic actions only" to see all 90.

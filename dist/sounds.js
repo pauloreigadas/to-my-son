@@ -92,11 +92,11 @@ window.PoggAudio = (() => {
  case 'purr':purr(t,.95);break;
  case 'rustle':noise(t,.4,.19,2200);break;
  case 'crackle':for(let i=0;i<7;i++)noise(t+i*.075,.025,.14,800+i*300);break;
- case 'bikebell':melody(t,[1600,2100,1600],.08,.15);break;
- case 'pedal':for(let i=0;i<5;i++)noise(t+i*.08,.025,.06,1600);break;
+ case 'bikebell':[0,.17].forEach(d=>[[1250,.16],[2310,.07],[3250,.025]].forEach(([f,v])=>tone(t+d,f,.5,v)));break;
+ case 'pedal':for(let i=0;i<6;i++){noise(t+i*.075,.02,.06,1200);tone(t+i*.075,900-i*40,.012,.03,'sine');}noise(t,.45,.025,500);break;
  case 'brr':vowel(t,200,190,.4,.2,'u','o',{vib:14,depth:.05});break;
- case 'page':noise(t,.38,.13,1600);noise(t+.16,.19,.065,1000);break;
- case 'boing':tone(t,145,.25,.13,'sine',340);noise(t,.18,.055,700);break;
+ case 'page':noise(t,.38,.13,1250);noise(t+.16,.19,.065,820);break;
+ case 'boing':tone(t,150,.14,.14,'sine',420);tone(t+.13,420,.16,.12,'sine',250);tone(t+.26,250,.2,.1,'sine',360);noise(t,.18,.04,700);break;
  case 'land':tone(t,120,.15,.25,'sine',45);noise(t,.11,.14,350);break;
  case 'peek':melody(t,[440,880],.13,.2);break;
  case 'yawn':vowel(t,290,170,.85,.17,'a','o',{vib:3,depth:.012,h:1});noise(t,.9,.04,500);break;
@@ -115,19 +115,19 @@ window.PoggAudio = (() => {
  case 'seagull':vowel(t,1100,760,.22,.14,'i','a',{fixed:true});vowel(t+.3,950,650,.3,.14,'i','a',{fixed:true});break;
  case 'bubble':[320,530,410,720].forEach((f,i)=>tone(t+i*.13,f,.11,.09,'sine',f*.65));break;
  case 'click':noise(t,.025,.22,2200);break;
- case 'ring':for(let i=0;i<4;i++){tone(t+i*.12,660,.09,.13,'triangle');tone(t+i*.12,880,.09,.08);}break;
- case 'whee':tone(t,340,.55,.14,'triangle',720);break;
- case 'creak':tone(t,180,.22,.075,'triangle',250);break;
+ case 'ring':for(let i=0;i<10;i++)tone(t+i*.045,i%2?560:440,.055,.11,'triangle');break;
+ case 'whee':vowel(t,380,820,.5,.17,'i','i',{vib:7,depth:.03});tone(t,340,.5,.05,'sine',720);break;
+ case 'creak':tone(t,170,.18,.07,'triangle',260);tone(t+.2,255,.2,.06,'triangle',185);noise(t,.38,.02,800);break;
  case 'grip':noise(t,.12,.15,950);break;
- case 'brush':for(let i=0;i<6;i++)noise(t+i*.085,.07,.13,2900);break;
+ case 'brush':for(let i=0;i<6;i++)noise(t+i*.085,.07,.13,2300+(i%2)*400);break;
  case 'bell':[[760,.26],[1523,.07],[2115,.02]].forEach(([f,v])=>tone(t,f,1.1,v));break;
- case 'clap':noise(t,.16,.38,1000);noise(t+.018,.1,.17,1900);tone(t,170,.055,.12);break;
- case 'crunch':for(let i=0;i<4;i++)noise(t+i*.035,.065,.25,900+i*330);break;
+ case 'clap':{const j=.92+Math.random()*.16;noise(t,.14,.34,900*j);noise(t+.012,.07,.13,1600*j);tone(t,175*j,.05,.12);noise(t+.07,.12,.05,700);break;}
+ case 'crunch':for(let i=0;i<4;i++){noise(t+i*.04,.07,.22,700+i*260);tone(t+i*.04,130-i*12,.05,.07,'sine',70);}break;
  case 'scribble':for(let i=0;i<3;i++)noise(t+i*.09,.07,.18,2800);break;
  case 'sparkle':[659,880,1047].forEach((f,i)=>tone(t+i*.09,f,.32,.2));break;
- case 'sizzle':noise(t,.72,.13,2400);for(let i=0;i<6;i++)noise(t+i*.08,.025,.16,2200);break;
- case 'engine':tone(t,70,.85,.19,'triangle',115);noise(t,.7,.08,180);break;
- case 'horn':tone(t,370,.18,.22,'triangle');tone(t,466,.18,.16,'triangle');tone(t+.23,370,.18,.2,'triangle');break;
+ case 'sizzle':noise(t,.72,.1,1800);for(let i=0;i<7;i++)noise(t+i*.09+Math.random()*.03,.025,.13,1500+Math.random()*1100);break;
+ case 'engine':for(let i=0;i<7;i++){const at=t+i*.115;tone(at,78+i*7,.1,.14,'sine',58+i*4);noise(at,.07,.07,260+i*40);}tone(t+.8,120,.2,.1,'sine',190);break;
+ case 'horn':[0,.24].forEach(d=>{tone(t+d,392,.15,.17,'triangle',410);tone(t+d,494,.15,.13,'triangle',510);tone(t+d,784,.12,.03,'sine');});break;
  case 'splash':noise(t,.48,.25,700);[450,650,350].forEach((f,i)=>tone(t+i*.06,f,.13,.16,'sine',f*.45));break;
  case 'rise':tone(t,220,.45,.16,'sine',510);break;
  case 'step':{const weight=.92+Math.random()*.16;tone(t,95,.15,.17*weight,'sine',48);noise(t+.012,.14,.11*weight,380);break;}
@@ -191,7 +191,7 @@ window.PoggAudio = (() => {
  // Scenes that stay completely silent on purpose (no effects, music or ambience).
  const tx=key=>window.PoggI18n?window.PoggI18n.t(key):key;
  const quiet=new Set(['cry','baby','stroller','babycry','babysleep','bottle','rattle','crawl','babylaugh']);
- const levels={"wave":1.28,"hat":1.66,"eat":1.64,"draw":0.83,"bell":0.25,"stand":1.14,"cook":1.34,"drive":0.65,"clap":1.07,"swim":0.72,"run":0.97,"laugh":1.89,"moon":0.72,"dance":0.81,"fly":0.8,"sneeze":1.65,"ball":0.97,"piano":0.26,"dog":1.24,"cat":0.36,"camp":1.09,"cycle":1.43,"shiver":0.92,"read":1.99,"jump":1.02,"walk":1.21,"hide":1.14,"yawn":1.29,"grow":0.69,"sit":2.15,"shout":1.58,"sing":0.37,"sleep":1.65,"party":0.78,"sail":0.93,"drink":1.86,"holiday":0.81,"bath":0.9,"light":0.88,"phone":1.12,"slide":1.12,"swing":1.91,"climb":1.51,"brush":0.83,"skate":1.0,"hoops":0.84,"game":1.03,"build":1.2,"dino":0.61,"hero":0.59,"karate":0.95,"fish":0.85,"rocket":0.76,"magic":0.68,"treasure":1.14,"guitar":0.46,"drums":0.7,"kite":1.21,"bat":1.17,"chess":0.67,"telescope":0.68,"think":0.63,"bunny":2.26,"pig":0.88,"monkey":0.91,"duck":0.93,"horse":0.59,"parrot":0.82,"happy":1.23,"sad":1.35,"angry":0.91,"scared":0.93,"surprised":1.03,"excited":0.96,"proud":0.72,"shy":1.01,"worried":0.73,"calm":1.04,"frustrated":1.2,"love":0.7,"silly":1.38,"breathe":1.17};
+ const levels={"wave":1.28,"hat":1.66,"eat":1.64,"draw":0.89,"bell":0.25,"stand":1.14,"cook":1.45,"drive":0.84,"clap":1.21,"swim":0.72,"run":0.97,"laugh":1.89,"moon":0.72,"dance":0.81,"fly":0.8,"sneeze":1.65,"ball":0.97,"piano":0.26,"dog":1.24,"cat":0.36,"camp":1.09,"cycle":0.79,"shiver":0.92,"read":1.99,"jump":0.94,"walk":1.21,"hide":1.14,"yawn":1.29,"grow":0.69,"sit":2.15,"shout":1.58,"sing":0.37,"sleep":1.65,"party":0.78,"sail":0.93,"drink":1.86,"holiday":0.81,"bath":0.9,"light":0.88,"phone":1.12,"slide":1.12,"swing":1.91,"climb":1.51,"brush":0.83,"skate":1.0,"hoops":0.84,"game":1.03,"build":1.2,"dino":0.61,"hero":0.59,"karate":0.95,"fish":0.85,"rocket":0.76,"magic":0.68,"treasure":1.14,"guitar":0.46,"drums":0.7,"kite":1.21,"bat":1.17,"chess":0.67,"telescope":0.68,"think":0.63,"bunny":2.26,"pig":0.88,"monkey":0.91,"duck":0.93,"horse":0.59,"parrot":0.82,"happy":1.23,"sad":1.35,"angry":0.91,"scared":0.93,"surprised":1.03,"excited":0.96,"proud":0.72,"shy":1.01,"worried":0.73,"calm":1.04,"frustrated":1.2,"love":0.7,"silly":1.38,"breathe":1.17};
  // Original, short musical phrases chosen for each action's pace and setting.
  const musicThemes={
  garden:{beat:.62,notes:[60,64,67,69,67,64,62,60],volume:.026},
