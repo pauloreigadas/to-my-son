@@ -863,5 +863,5 @@ window.POGG_I18N.fr = {
  "gag.spell": "ABC… on épelle !",
  "gag.picture": "Ouistiti !",
  "gag.games": "C’est parti pour jouer !",
- "gag.movie": "Lumière, caméra… Pogg !"
+ "gag.movie": "Lumière, caméra… Pogg !",
 };

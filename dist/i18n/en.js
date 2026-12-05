@@ -863,5 +863,5 @@ window.POGG_I18N.en = {
  "gag.spell": "ABC… let’s spell!",
  "gag.picture": "Say cheese!",
  "gag.games": "Game on!",
- "gag.movie": "Lights, camera… Pogg!"
+ "gag.movie": "Lights, camera… Pogg!",
 };

@@ -88,3 +88,11 @@ console.log('PASS: all eight baby actions are silent.');
  assert.equal(list.length,44);for(const k of list)assert(acts[k]&&!acts[k].hidden,k+' must be a playable action');
  console.log('PASS: classic set has 44 original playable actions.');
 }
+
+{ // every recorded effect named in sounds.js exists in sfx.js (the base64 bundle), and is a WAV
+ const w={};vm.runInNewContext(fs.readFileSync(root+'sfx.js','utf8'),{window:w});
+ const names=JSON.parse(fs.readFileSync(root+'sounds.js','utf8').match(/const SFX=(\{[^}]*\})/)[1]);
+ for(const list of Object.values(names))for(const n of list){assert(w.POGG_SFX[n],n+' missing from sfx.js');assert.equal(Buffer.from(w.POGG_SFX[n],'base64').slice(0,4).toString(),'RIFF',n+' is not a WAV');}
+ assert(fs.existsSync(root+'sfx/LICENSE.txt'),'sfx/LICENSE.txt (CC0 credits) must stay');
+ console.log('PASS: all recorded effects are bundled in sfx.js with their CC0 credits.');
+}

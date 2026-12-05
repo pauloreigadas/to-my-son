@@ -25,6 +25,16 @@ window.PoggAudio = (() => {
  if(type==='sine'){o.connect(g)}else{const soft=ctx.createBiquadFilter();soft.type='lowpass';soft.frequency.value=Math.max(300,Math.min(2600,Math.max(f,to)*2.2));soft.Q.value=.2;o.connect(soft);soft.connect(g);g.connect(activeOutput||bus);o.start(t);track(o,g,t+d+.02,soft);return}
  g.connect(activeOutput||bus);o.start(t);track(o,g,t+d+.02)}
  function noise(t,d=.15,v=.3,f=1500){const n=ctx.createBufferSource(),g=ctx.createGain(),filter=ctx.createBiquadFilter();const b=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*d),ctx.sampleRate),data=b.getChannelData(0);let previous=0;for(let i=0;i<data.length;i++){previous=.62*previous+.38*(Math.random()*2-1);data[i]=previous*1.7;}n.buffer=b;filter.type='bandpass';filter.frequency.value=f;filter.Q.value=.45;envelope(g,t,d,v*.72,.02);n.connect(filter);filter.connect(g);g.connect(activeOutput||bus);n.start(t);track(n,g,t+d+.01,filter)}
+
+ // Real recorded effects (CC0, see sfx/LICENSE.txt). They load in the background; until they are ready, or if loading fails,
+ // every cue falls back to its synthesized version.
+ const SFX={"step": ["step0", "step1", "step2", "step3", "step4"], "land": ["land0", "land1", "land2"], "seat": ["seat0", "seat1"], "bell": ["bell0", "bell1", "bell2"], "creak": ["creak0", "creak1", "creak2"], "page": ["page0", "page1", "page2"], "rustle": ["rustle0", "rustle1", "rustle2"], "click": ["click0"], "tap": ["tap0", "tap1"], "tick": ["tick0", "tick1"], "pluck": ["pluck0", "pluck1"], "confirm": ["confirm0", "confirm1"]},sfxBuf={};
+ function setSfx(name,buffer){sfxBuf[name]=buffer}
+ function loadSfx(){try{const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext,data=window.POGG_SFX;if(!Offline||!data)return;const dec=new Offline(1,1,24000);
+ Object.entries(data).forEach(([name,b64])=>{try{const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const p=dec.decodeAudioData(u.buffer);if(p?.then)p.then(buf=>{sfxBuf[name]=buf}).catch(()=>{});}catch{}});}catch{}}
+ function sample(kind,t,gain=.2,rate=1,jitter=.05){const ready=(SFX[kind]||[]).filter(n=>sfxBuf[n]);if(!ready.length||!ctx)return false;
+ const buf=sfxBuf[ready[Math.floor(Math.random()*ready.length)]],src=ctx.createBufferSource(),g=ctx.createGain(),r=rate*(1+(Math.random()*2-1)*jitter);
+ src.buffer=buf;src.playbackRate.value=r;g.gain.value=gain*(.92+Math.random()*.16);src.connect(g);g.connect(activeOutput||bus);src.start(t);track(src,g,t+buf.duration/r+.03);return true;}
  function piano(t,f){[[1,.23,1.15],[2,.065,.65],[3,.023,.38],[4,.008,.22]].forEach(([ratio,v,d])=>tone(t,f*ratio,d,v));noise(t,.028,.035,1100);}
  function melody(t,notes,step=.13,volume=.16,type='sine'){notes.forEach((f,i)=>tone(t+i*step,f,step*1.8,volume,type));}
  function voice(t,notes,step=.12){
@@ -47,6 +57,21 @@ window.PoggAudio = (() => {
  const extra={disconnect(){[lfo,lfoGain,mix,...parts].forEach(n=>{try{n.disconnect()}catch{}})}};
  track(src,out,t+d+.03,extra);track(lfo,lfoGain,t+d+.03);
  }
+
+ // Pogg's own voice: a soft, round "coo" built from a few sine harmonics with a gentle pitch scoop, slow vibrato, a little
+ // random drift and a breath of air. It is smoother and warmer than the buzzy formant voice (vowel) used for singing and animals.
+ function coo(t,f0,f1,d,v=.2,o={}){
+ const k=(o.fixed?1:pitch)*(1+(Math.random()-.5)*.05);f0*=k;f1*=k;
+ const out=ctx.createGain(),lp=ctx.createBiquadFilter(),lfo=ctx.createOscillator(),depth=ctx.createGain(),parts=[lp,lfo,depth];
+ lp.type='lowpass';lp.frequency.value=o.bright||2000;lp.Q.value=.6;lp.connect(out);
+ lfo.frequency.value=o.vib||5.2;depth.gain.value=Math.min(f0,f1)*(o.depth??.012);lfo.connect(depth);
+ [[1,1],[2,.34],[3,.12],[.5,.1]].forEach(([r,w])=>{
+ const osc=ctx.createOscillator(),g=ctx.createGain();osc.type='sine';
+ osc.frequency.setValueAtTime(f0*r*(o.scoop===0?1:.88),t);osc.frequency.linearRampToValueAtTime(f0*r,t+Math.min(.05,d*.3));osc.frequency.linearRampToValueAtTime(f1*r,t+d);
+ depth.connect(osc.frequency);g.gain.value=w;osc.connect(g);g.connect(lp);osc.start(t);parts.push(g);track(osc,out,t+d+.03,{disconnect(){[...parts].forEach(n=>{try{n.disconnect()}catch{}})}});});
+ envelope(out,t,d,v*.62,Math.min(.025,d*.3));out.connect(activeOutput||bus);lfo.start(t);track(lfo,depth,t+d+.03);
+ if(o.air!==0)noise(t,Math.min(d,.18),.03*v/.2,2400);
+ }
  const sing=(t,notes,chord=[],beat=.32)=>{
  let at=t;
  notes.forEach(([f,beats],i)=>{
@@ -65,7 +90,7 @@ window.PoggAudio = (() => {
  case 'luna':vowel(t,1250,1750,.07,.14*soft,'i','i',{fixed:true,vib:0});vowel(t+.11,1350,1900,.07,.14*soft,'i','i',{fixed:true,vib:0});break;
  case 'pip':vowel(t,165,118,.15,.26*soft,'m','o',{fixed:true,q:3,depth:.04});vowel(t+.19,155,108,.18,.26*soft,'m','o',{fixed:true,q:3,depth:.04});noise(t,.3,.03*soft,900);break;
  case 'ziggy':for(let i=0;i<4;i++)vowel(t+i*.12,480+(i%2)*140,540,.09,.2*soft,i%2?'a':'u','o',{fixed:true,vib:11});break;
- default:vowel(t,320,520,.1,.16*soft,'o','o',{fixed:true});tone(t+.08,880,.09,.06*soft);}}
+ default:coo(t,300,540,.1,.15*soft,{fixed:true});tone(t+.08,880,.09,.05*soft);}}
  function purr(t,d){
  const n=ctx.createBufferSource(),f=ctx.createBiquadFilter(),am=ctx.createGain(),env=ctx.createGain(),lfo=ctx.createOscillator(),depth=ctx.createGain();
  const b=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*d),ctx.sampleRate),data=b.getChannelData(0);let last=0;for(let i=0;i<data.length;i++){last=.96*last+.04*(Math.random()*2-1);data[i]=last*9}
@@ -76,13 +101,13 @@ window.PoggAudio = (() => {
  tone(t,58,d,.08,'sine',52);
  }
  function cue(type,t){switch(type){
- case 'giggle':for(let i=0;i<4;i++)vowel(t+i*.1,560+(i%2)*60,640,.055,.18,'i','e',{h:1});break;
+ case 'giggle':for(let i=0;i<4;i++)coo(t+i*.1,520+(i%2)*70,610,.065,.15,{bright:2600,vib:9,depth:.02});break;
  case 'wonder':melody(t,[523,659,784,1047],.18,.12);break;
  case 'beat':tone(t,100,.17,.23,'sine',45);noise(t+.17,.08,.1,2300);tone(t+.32,220,.16,.1,'triangle');break;
  case 'inhale':noise(t,.3,.12,650);tone(t,230,.25,.06,'sine',350);break;
- case 'sneeze':noise(t,.32,.22,1100);vowel(t+.02,420,230,.1,.2,'a','e');break;
+ case 'sneeze':noise(t,.32,.22,1100);coo(t+.02,430,230,.12,.19);break;
  case 'kick':noise(t,.09,.34,420);tone(t,145,.15,.3,'sine',45);break;
- case 'cheer':vowel(t,330,470,.07,.22,'e','a');vowel(t+.08,470,380,.15,.24,'a','a');melody(t+.12,[523,659,784],.1,.06);signature(t+.3,.8);break;
+ case 'cheer':coo(t,330,520,.08,.21);coo(t+.09,520,420,.17,.23);melody(t+.12,[523,659,784],.1,.06);signature(t+.3,.8);break;
  case 'piano1':piano(t,261.63);break;
  case 'piano2':piano(t,329.63);break;
  case 'piano3':piano(t,392);break;
@@ -90,20 +115,20 @@ window.PoggAudio = (() => {
  case 'bark':vowel(t,520,330,.1,.28,'a','o',{fixed:true,q:4});noise(t,.05,.07,1800);vowel(t+.18,600,380,.1,.26,'a','o',{fixed:true,q:4});break;
  case 'meow':vowel(t,500,760,.16,.22,'e','e',{fixed:true,vib:5,depth:.012});vowel(t+.15,760,420,.32,.22,'a','o',{fixed:true,vib:5,depth:.012});break;
  case 'purr':purr(t,.95);break;
- case 'rustle':noise(t,.4,.19,2200);break;
+ case 'rustle':if(sample('rustle',t,.2))break;noise(t,.4,.19,2200);break;
  case 'crackle':for(let i=0;i<7;i++)noise(t+i*.075,.025,.14,800+i*300);break;
  case 'bikebell':[0,.17].forEach(d=>[[1250,.16],[2310,.07],[3250,.025]].forEach(([f,v])=>tone(t+d,f,.5,v)));break;
  case 'pedal':for(let i=0;i<6;i++){noise(t+i*.075,.02,.06,1200);tone(t+i*.075,900-i*40,.012,.03,'sine');}noise(t,.45,.025,500);break;
- case 'brr':vowel(t,200,190,.4,.2,'u','o',{vib:14,depth:.05});break;
- case 'page':noise(t,.38,.13,1250);noise(t+.16,.19,.065,820);break;
+ case 'brr':coo(t,205,190,.4,.17,{vib:14,depth:.05,bright:900});break;
+ case 'page':if(sample('page',t,.22))break;noise(t,.38,.13,1250);noise(t+.16,.19,.065,820);break;
  case 'boing':tone(t,150,.14,.14,'sine',420);tone(t+.13,420,.16,.12,'sine',250);tone(t+.26,250,.2,.1,'sine',360);noise(t,.18,.04,700);break;
- case 'land':tone(t,120,.15,.25,'sine',45);noise(t,.11,.14,350);break;
+ case 'land':if(sample('land',t,.34))break;tone(t,120,.15,.25,'sine',45);noise(t,.11,.14,350);break;
  case 'peek':melody(t,[440,880],.13,.2);break;
- case 'yawn':vowel(t,290,170,.85,.17,'a','o',{vib:3,depth:.012,h:1});noise(t,.9,.04,500);break;
+ case 'yawn':coo(t,300,170,.85,.15,{vib:3,depth:.01,bright:1300});noise(t,.9,.04,500);break;
  case 'exhale':noise(t,.65,.09,650);break;
- case 'seat':tone(t,145,.16,.13,'triangle',85);noise(t,.13,.08,360);break;
- case 'hey':vowel(t,300,360,.06,.22,'e','e',{h:1});vowel(t+.07,360,290,.12,.22,'a','e');break;
- case 'echo':vowel(t,230,260,.1,.1,'o','a');vowel(t+.16,230,200,.18,.07,'o','a');break;
+ case 'seat':if(sample('seat',t,.3))break;tone(t,145,.16,.13,'triangle',85);noise(t,.13,.08,360);break;
+ case 'hey':coo(t,350,450,.07,.2);coo(t+.08,460,320,.14,.21);break;
+ case 'echo':coo(t,235,265,.1,.1,{air:0});coo(t+.16,235,205,.18,.07,{air:0});break;
  case 'vocal1':sing(t,[[262,.5],[330,.5],[392,1.3]],[131,196,262]);break;
  case 'vocal2':sing(t,[[440,.5],[392,.5],[349,1.3]],[175,220,262]);break;
  case 'vocal4':sing(t,[[392,.6],[330,.6],[262,2.4]],[131,165,196,262]);break;
@@ -111,16 +136,16 @@ window.PoggAudio = (() => {
  case 'snore':noise(t,.85,.12,300);tone(t+.08,78,.7,.045,'sine',94);break;
  case 'party':melody(t,[392,523,659,784],.09,.18,'triangle');break;
  case 'sip':noise(t,.32,.1,650);tone(t+.12,310,.14,.04,'sine',190);break;
- case 'ahh':vowel(t,250,200,.22,.2,'a','o',{h:1});break;
+ case 'ahh':coo(t,260,205,.3,.17);break;
  case 'seagull':vowel(t,1100,760,.22,.14,'i','a',{fixed:true});vowel(t+.3,950,650,.3,.14,'i','a',{fixed:true});break;
  case 'bubble':[320,530,410,720].forEach((f,i)=>tone(t+i*.13,f,.11,.09,'sine',f*.65));break;
- case 'click':noise(t,.025,.22,2200);break;
+ case 'click':if(sample('click',t,.2))break;noise(t,.025,.22,2200);break;
  case 'ring':for(let i=0;i<10;i++)tone(t+i*.045,i%2?560:440,.055,.11,'triangle');break;
- case 'whee':vowel(t,380,820,.5,.17,'i','i',{vib:7,depth:.03});tone(t,340,.5,.05,'sine',720);break;
- case 'creak':tone(t,170,.18,.07,'triangle',260);tone(t+.2,255,.2,.06,'triangle',185);noise(t,.38,.02,800);break;
+ case 'whee':coo(t,380,820,.5,.15,{vib:7,depth:.03,bright:2600});break;
+ case 'creak':if(sample('creak',t,.14,1,.1))break;tone(t,170,.18,.07,'triangle',260);tone(t+.2,255,.2,.06,'triangle',185);noise(t,.38,.02,800);break;
  case 'grip':noise(t,.12,.15,950);break;
  case 'brush':for(let i=0;i<6;i++)noise(t+i*.085,.07,.13,2300+(i%2)*400);break;
- case 'bell':[[760,.26],[1523,.07],[2115,.02]].forEach(([f,v])=>tone(t,f,1.1,v));break;
+ case 'bell':if(sample('bell',t,.22,1,.03))break;[[760,.26],[1523,.07],[2115,.02]].forEach(([f,v])=>tone(t,f,1.1,v));break;
  case 'clap':{const j=.92+Math.random()*.16;noise(t,.14,.34,900*j);noise(t+.012,.07,.13,1600*j);tone(t,175*j,.05,.12);noise(t+.07,.12,.05,700);break;}
  case 'crunch':for(let i=0;i<4;i++){noise(t+i*.04,.07,.22,700+i*260);tone(t+i*.04,130-i*12,.05,.07,'sine',70);}break;
  case 'scribble':for(let i=0;i<3;i++)noise(t+i*.09,.07,.18,2800);break;
@@ -130,7 +155,7 @@ window.PoggAudio = (() => {
  case 'horn':[0,.24].forEach(d=>{tone(t+d,392,.15,.17,'triangle',410);tone(t+d,494,.15,.13,'triangle',510);tone(t+d,784,.12,.03,'sine');});break;
  case 'splash':noise(t,.48,.25,700);[450,650,350].forEach((f,i)=>tone(t+i*.06,f,.13,.16,'sine',f*.45));break;
  case 'rise':tone(t,220,.45,.16,'sine',510);break;
- case 'step':{const weight=.92+Math.random()*.16;tone(t,95,.15,.17*weight,'sine',48);noise(t+.012,.14,.11*weight,380);break;}
+ case 'step':{if(sample('step',t,.26,1,.08))break;const weight=.92+Math.random()*.16;tone(t,95,.15,.17*weight,'sine',48);noise(t+.012,.14,.11*weight,380);break;}
  case 'pop':tone(t,550,.12,.22,'sine',150);break;
  case 'swish':noise(t,.25,.2,1700);break;
  case 'oink':vowel(t,165,118,.15,.26,'m','o',{fixed:true,q:3,depth:.04,vib:9});vowel(t+.19,155,108,.18,.26,'m','o',{fixed:true,q:3,depth:.04,vib:9});noise(t,.3,.03,900);break;
@@ -144,7 +169,7 @@ window.PoggAudio = (() => {
  case 'grr':vowel(t,105,78,.7,.26,'o','a',{fixed:true,depth:.05,q:3,vib:13});noise(t,.7,.1,300);break;
  case 'gasp':noise(t,.22,.2,1500);vowel(t+.03,330,520,.18,.18,'a','a',{fixed:true});break;
  case 'ugh':vowel(t,230,150,.5,.22,'a','o',{fixed:true,depth:.03,vib:6});break;
- case 'hello':vowel(t,330,400,.07,.2,'e','e',{h:1});vowel(t+.09,400,310,.13,.2,'o','o');signature(t+.36,.7);break;
+ case 'hello':coo(t,330,420,.09,.19);coo(t+.1,420,330,.17,.19);signature(t+.36,.7);break;
  case 'roll':noise(t,.7,.14,420);noise(t+.1,.5,.06,1300);break;
  case 'roar':vowel(t,125,80,.9,.3,'o','a',{fixed:true,depth:.045,q:3,vib:7});noise(t,.8,.09,260);break;
  case 'beep':melody(t,[880,1175],.07,.11,'triangle');break;
@@ -153,7 +178,7 @@ window.PoggAudio = (() => {
  case 'whoosh':noise(t,1.1,.24,500);tone(t,70,1.1,.14,'sine',220);break;
  case 'thud':tone(t,120,.14,.3,'sine',48);noise(t,.07,.16,500);break;
  case 'crack':noise(t,.07,.3,2600);tone(t,210,.06,.2,'triangle',90);break;
- case 'hiyah':vowel(t,420,340,.14,.28,'a','e');noise(t,.08,.1,1600);break;
+ case 'hiyah':coo(t,430,340,.15,.25);noise(t,.08,.1,1600);break;
  case 'dribble':tone(t,170,.12,.3,'sine',65);break;
  case 'snare':noise(t,.13,.28,2600);tone(t,190,.08,.12,'triangle',120);break;
  case 'drumkick':tone(t,130,.17,.34,'sine',42);break;
@@ -165,7 +190,7 @@ window.PoggAudio = (() => {
  case 'coin':melody(t,[1568,2093,2637],.06,.1);break;
  case 'whack':noise(t,.05,.36,1500);tone(t,310,.09,.3,'triangle',110);break;
  case 'tick':tone(t,520,.05,.2,'triangle',380);noise(t,.03,.08,1800);break;
- case 'hmm':vowel(t,210,250,.2,.2,'m','m');vowel(t+.24,250,215,.26,.2,'m','m');break;
+ case 'hmm':coo(t,215,255,.2,.18,{bright:900,air:0});coo(t+.24,255,220,.26,.18,{bright:900,air:0});break;
  case 'gears':for(let i=0;i<6;i++)tone(t+i*.09,330+i%2*60,.05,.07,'triangle');break;
  }}
  const environments={wave:'park',hat:'room',eat:'room',draw:'room',bell:'park',stand:'room',cook:'kitchen',drive:'road',clap:'room',swim:'water'};
@@ -191,7 +216,7 @@ window.PoggAudio = (() => {
  // Scenes that stay completely silent on purpose (no effects, music or ambience).
  const tx=key=>window.PoggI18n?window.PoggI18n.t(key):key;
  const quiet=new Set(['cry','baby','stroller','babycry','babysleep','bottle','rattle','crawl','babylaugh']);
- const levels={"wave":1.28,"hat":1.66,"eat":1.64,"draw":0.89,"bell":0.25,"stand":1.14,"cook":1.45,"drive":0.84,"clap":1.21,"swim":0.72,"run":0.97,"laugh":1.89,"moon":0.72,"dance":0.81,"fly":0.8,"sneeze":1.65,"ball":0.97,"piano":0.26,"dog":1.24,"cat":0.36,"camp":1.09,"cycle":0.79,"shiver":0.92,"read":1.99,"jump":0.94,"walk":1.21,"hide":1.14,"yawn":1.29,"grow":0.69,"sit":2.15,"shout":1.58,"sing":0.37,"sleep":1.65,"party":0.78,"sail":0.93,"drink":1.86,"holiday":0.81,"bath":0.9,"light":0.88,"phone":1.12,"slide":1.12,"swing":1.91,"climb":1.51,"brush":0.83,"skate":1.0,"hoops":0.84,"game":1.03,"build":1.2,"dino":0.61,"hero":0.59,"karate":0.95,"fish":0.85,"rocket":0.76,"magic":0.68,"treasure":1.14,"guitar":0.46,"drums":0.7,"kite":1.21,"bat":1.17,"chess":0.67,"telescope":0.68,"think":0.63,"bunny":2.26,"pig":0.88,"monkey":0.91,"duck":0.93,"horse":0.59,"parrot":0.82,"happy":1.23,"sad":1.35,"angry":0.91,"scared":0.93,"surprised":1.03,"excited":0.96,"proud":0.72,"shy":1.01,"worried":0.73,"calm":1.04,"frustrated":1.2,"love":0.7,"silly":1.38,"breathe":1.17};
+ const levels={"wave":1.19,"hat":1.66,"eat":1.64,"draw":0.89,"bell":1.6,"stand":1.24,"cook":1.45,"drive":0.84,"clap":1.21,"swim":0.72,"run":1.69,"laugh":1.48,"moon":0.72,"dance":0.81,"fly":0.8,"sneeze":1.65,"ball":0.97,"piano":0.24,"dog":1.24,"cat":0.36,"camp":1.09,"cycle":0.79,"shiver":1.06,"read":2.68,"jump":0.94,"walk":1.94,"hide":1.14,"yawn":1.29,"grow":0.69,"sit":1.81,"shout":1.58,"sing":0.37,"sleep":1.65,"party":0.78,"sail":0.93,"drink":1.86,"holiday":0.81,"bath":0.9,"light":0.88,"phone":1.12,"slide":1.12,"swing":1.57,"climb":2.01,"brush":0.83,"skate":1.0,"hoops":0.84,"game":1.03,"build":1.2,"dino":0.67,"hero":0.59,"karate":0.95,"fish":0.85,"rocket":0.76,"magic":0.68,"treasure":1.06,"guitar":0.46,"drums":0.7,"kite":1.21,"bat":1.17,"chess":0.89,"telescope":0.68,"think":0.85,"bunny":2.42,"pig":0.88,"monkey":0.91,"duck":0.93,"horse":0.59,"parrot":0.82,"happy":1.15,"sad":1.35,"angry":0.91,"scared":1.41,"surprised":1.03,"excited":0.96,"proud":0.72,"shy":1.43,"worried":1.18,"calm":1.04,"frustrated":1.2,"love":0.7,"silly":1.16,"breathe":1.17};
  // Original, short musical phrases chosen for each action's pace and setting.
  const musicThemes={
  garden:{beat:.62,notes:[60,64,67,69,67,64,62,60],volume:.026},
@@ -240,7 +265,8 @@ window.PoggAudio = (() => {
  function setVolume(v){volume=Math.max(0,Math.min(1,v))*.7;if(master&&!muted)master.gain.setTargetAtTime(volume,ctx.currentTime,.02);}
  function setMusic(on){musicOn=!!on;if(!on&&musicBus)musicBus.gain.setTargetAtTime(0,ctx.currentTime,.05);}
  // Short interface sounds (taps, chimes, fanfare) that do not touch the running scene.
- function ui(kind){if(muted||!init())return;const go=()=>{const t=ctx.currentTime+.01,previous=activeOutput,g=ctx.createGain();g.connect(master);activeOutput=g;try{switch(kind){case 'tap':tone(t,660,.07,.12,'triangle',880);break;case 'chip':noise(t,.06,.07,2400);break;case 'chime':melody(t,[784,988,1319],.09,.14,'triangle');break;case 'fav':melody(t,[880,1175],.07,.12);break;case 'win':melody(t,[523,659,784,1047,1319],.09,.15,'triangle');break;case 'spell':melody(t,[523,587,659,698],.07,.11);noise(t,.05,.05,1800);break;case 'shutter':noise(t,.025,.24,2400);noise(t+.07,.035,.2,1700);tone(t+.12,1319,.08,.05);break;case 'gameon':melody(t,[392,523,659,784,1047],.06,.13,'triangle');tone(t+.34,1319,.18,.08);break;case 'clapper':noise(t,.14,.3,900);noise(t+.012,.07,.12,1600);tone(t,175,.05,.1);tone(t+.2,523,.1,.08);break;}}finally{activeOutput=previous;setTimeout(()=>g.disconnect(),1800)}};if(ctx.state==='suspended')ctx.resume().then(go).catch(()=>{});else go()}
+ function ui(kind){if(muted||!init())return;const go=()=>{const t=ctx.currentTime+.01,previous=activeOutput,g=ctx.createGain();g.connect(master);activeOutput=g;try{switch(kind){case 'tap':if(sample('tap',t,.2)){break}tone(t,660,.07,.12,'triangle',880);break;case 'chip':if(sample('tick',t,.2)){break}noise(t,.06,.07,2400);break;case 'chime':if(sample('confirm',t,.2)){break}melody(t,[784,988,1319],.09,.14,'triangle');break;case 'fav':if(sample('pluck',t,.18)){break}melody(t,[880,1175],.07,.12);break;case 'win':melody(t,[523,659,784,1047,1319],.09,.15,'triangle');break;case 'spell':melody(t,[523,587,659,698],.07,.11);noise(t,.05,.05,1800);break;case 'shutter':noise(t,.025,.24,2400);noise(t+.07,.035,.2,1700);tone(t+.12,1319,.08,.05);break;case 'gameon':melody(t,[392,523,659,784,1047],.06,.13,'triangle');tone(t+.34,1319,.18,.08);break;case 'clapper':noise(t,.14,.3,900);noise(t+.012,.07,.12,1600);tone(t,175,.05,.1);tone(t+.2,523,.1,.08);break;}}finally{activeOutput=previous;setTimeout(()=>g.disconnect(),1800)}};if(ctx.state==='suspended')ctx.resume().then(go).catch(()=>{});else go()}
  function setCharacter(id){who=pitches[id]?id:'pogg';pitch=pitches[who];}
- return {isQuiet:action=>quiet.has(action),play,stop,setMuted,setCharacter,setVolume,setMusic,ui,musicFor:action=>quiet.has(action)?tx('music.quiet'):musicThemes[musicAssignments[action]]?tx('music.'+musicAssignments[action]):'',get muted(){return muted},get available(){return !!(window.AudioContext||window.webkitAudioContext)}};
+ setTimeout(loadSfx,500);
+ return {isQuiet:action=>quiet.has(action),setSfx,get sfxReady(){return Object.keys(sfxBuf).length},play,stop,setMuted,setCharacter,setVolume,setMusic,ui,musicFor:action=>quiet.has(action)?tx('music.quiet'):musicThemes[musicAssignments[action]]?tx('music.'+musicAssignments[action]):'',get muted(){return muted},getVolume:()=>volume,get available(){return !!(window.AudioContext||window.webkitAudioContext)}};
 })();
