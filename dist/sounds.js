@@ -156,6 +156,10 @@ window.PoggAudio = (() => {
  case 'splash':noise(t,.48,.25,700);[450,650,350].forEach((f,i)=>tone(t+i*.06,f,.13,.16,'sine',f*.45));break;
  case 'rise':tone(t,220,.45,.16,'sine',510);break;
  case 'step':{if(sample('step',t,.26,1,.08))break;const weight=.92+Math.random()*.16;tone(t,95,.15,.17*weight,'sine',48);noise(t+.012,.14,.11*weight,380);break;}
+ case 'clash':[[1400,.2],[2300,.1],[3100,.05]].forEach(([f,v])=>tone(t,f,.32,v));noise(t,.05,.12,3000);break;
+ case 'boom':tone(t,72,.55,.3,'sine',32);noise(t,.38,.22,260);noise(t+.02,.12,.12,1200);break;
+ case 'splat':noise(t,.12,.25,900);tone(t,160,.14,.18,'sine',70);break;
+ case 'fizz':for(let i=0;i<8;i++)tone(t+i*.06,500+Math.random()*700,.07,.05,'sine',900);noise(t,.5,.05,3000);break;
  case 'pop':tone(t,550,.12,.22,'sine',150);break;
  case 'swish':noise(t,.25,.2,1700);break;
  case 'oink':vowel(t,165,118,.15,.26,'m','o',{fixed:true,q:3,depth:.04,vib:9});vowel(t+.19,155,108,.18,.26,'m','o',{fixed:true,q:3,depth:.04,vib:9});noise(t,.3,.03,900);break;
@@ -216,7 +220,7 @@ window.PoggAudio = (() => {
  // Scenes that stay completely silent on purpose (no effects, music or ambience).
  const tx=key=>window.PoggI18n?window.PoggI18n.t(key):key;
  const quiet=new Set(['cry','baby','stroller','babycry','babysleep','bottle','rattle','crawl','babylaugh']);
- const levels={"wave":1.19,"hat":1.66,"eat":1.64,"draw":0.89,"bell":1.6,"stand":1.24,"cook":1.45,"drive":0.84,"clap":1.21,"swim":0.72,"run":1.69,"laugh":1.48,"moon":0.72,"dance":0.81,"fly":0.8,"sneeze":1.65,"ball":0.97,"piano":0.24,"dog":1.24,"cat":0.36,"camp":1.09,"cycle":0.79,"shiver":1.06,"read":2.68,"jump":0.94,"walk":1.94,"hide":1.14,"yawn":1.29,"grow":0.69,"sit":1.81,"shout":1.58,"sing":0.37,"sleep":1.65,"party":0.78,"sail":0.93,"drink":1.86,"holiday":0.81,"bath":0.9,"light":0.88,"phone":1.12,"slide":1.12,"swing":1.57,"climb":2.01,"brush":0.83,"skate":1.0,"hoops":0.84,"game":1.03,"build":1.2,"dino":0.67,"hero":0.59,"karate":0.95,"fish":0.85,"rocket":0.76,"magic":0.68,"treasure":1.06,"guitar":0.46,"drums":0.7,"kite":1.21,"bat":1.17,"chess":0.89,"telescope":0.68,"think":0.85,"bunny":2.42,"pig":0.88,"monkey":0.91,"duck":0.93,"horse":0.59,"parrot":0.82,"happy":1.15,"sad":1.35,"angry":0.91,"scared":1.41,"surprised":1.03,"excited":0.96,"proud":0.72,"shy":1.43,"worried":1.18,"calm":1.04,"frustrated":1.2,"love":0.7,"silly":1.16,"breathe":1.17};
+ const levels={"wave":1.19,"hat":1.66,"eat":1.64,"draw":0.81,"bell":1.6,"stand":1.24,"cook":1.45,"drive":0.84,"clap":1.21,"swim":0.72,"run":1.85,"laugh":1.48,"moon":0.72,"dance":0.81,"fly":0.8,"sneeze":1.65,"ball":1.05,"piano":0.24,"dog":1.24,"cat":0.39,"camp":1.09,"cycle":0.79,"shiver":1.06,"read":2.68,"jump":0.94,"walk":1.94,"hide":1.14,"yawn":1.29,"grow":0.69,"sit":1.81,"shout":1.58,"sing":0.37,"sleep":1.65,"party":0.78,"sail":0.93,"drink":1.86,"holiday":0.81,"bath":0.9,"light":0.88,"phone":1.12,"slide":1.12,"swing":1.57,"climb":2.01,"brush":0.83,"skate":1.0,"hoops":0.84,"game":1.03,"build":1.2,"dino":0.67,"hero":0.59,"karate":0.95,"fish":0.85,"rocket":0.76,"magic":0.68,"treasure":1.06,"guitar":0.46,"drums":0.7,"kite":1.21,"bat":1.17,"chess":0.89,"telescope":0.68,"think":0.85,"bunny":2.42,"pig":0.88,"monkey":0.91,"duck":0.93,"horse":0.59,"parrot":0.82,"happy":1.15,"sad":1.35,"angry":0.91,"scared":1.41,"surprised":1.03,"excited":0.9,"proud":0.72,"shy":1.43,"worried":1.18,"calm":1.04,"frustrated":1.2,"love":0.7,"silly":1.16,"breathe":1.17,"astronaut":0.71,"alien":0.91,"ufo":0.7,"juggle":1.1,"clown":0.9,"unicycle":1.32,"sword":0.8,"plank":0.68,"cannon":0.54,"cape":0.6,"laser":1.08,"flex":0.77,"vine":0.6,"roar":0.62,"gorilla":0.6,"snowball":0.76,"ski":0.6,"potion":1.51,"broom":0.51,"dragon":0.82,"robodance":1.1,"disco":0.55,"breakdance":0.48,"pizza":0.59,"icecream":1.24,"pie":0.74,"banana":0.59,"faces":1.32,"balloon":1.46};
  // Original, short musical phrases chosen for each action's pace and setting.
  const musicThemes={
  garden:{beat:.62,notes:[60,64,67,69,67,64,62,60],volume:.026},
@@ -239,6 +243,16 @@ window.PoggAudio = (() => {
  assign('winter','shiver');assign('play','happy excited proud silly');assign('garden','surprised love');assign('dream','sad shy worried calm breathe');assign('harmony','angry scared frustrated');assign('harmony','piano sing guitar drums');
  assign('play','skate hoops bat game');assign('adventure','dino hero karate rocket treasure kite');
  assign('cozy','build chess think');assign('garden','bunny pig duck horse');assign('adventure','monkey parrot');assign('water','fish');assign('dream','magic telescope');
+ assign('play','banana faces balloon');
+ assign('cozy','pizza icecream pie');
+ assign('play','robodance disco breakdance');
+ assign('dream','potion broom dragon');
+ assign('winter','snowball ski snowman');
+ assign('adventure','vine roar gorilla');
+ assign('adventure','cape laser flex');
+ assign('water','sword plank cannon');
+ assign('play','juggle clown unicycle');
+ assign('dream','astronaut alien ufo');
  const frequency=midi=>440*Math.pow(2,(midi-69)/12);
  function pad(t,f,d,v){const oscillator=ctx.createOscillator(),gain=ctx.createGain();oscillator.type='sine';oscillator.frequency.value=f;
  gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(v,t+Math.min(.65,d*.25));gain.gain.setValueAtTime(v,t+d*.65);gain.gain.linearRampToValueAtTime(0,t+d);

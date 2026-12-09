@@ -107,3 +107,5 @@
 .lang-block.lang-block{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;text-align:left}.lang-block>span{align-self:flex-start}
 .lang-block .lang-seg{display:flex}.lang-block .lang-seg button{flex:1;justify-content:center;flex-direction:column;gap:2px;padding:8px 6px;border-radius:14px}
 .lang-block .lang-seg{border-radius:18px}
+
+.scope-off{display:none!important}

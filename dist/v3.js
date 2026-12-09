@@ -241,6 +241,26 @@
   let tab = 'wardrobe', filterSlot = 'all';
   const slotIcon = {hat: '🎩', glasses: '🕶️', neck: '🎀'};
   const allItems = () => Object.keys(art).flatMap(slot => Object.entries(art[slot]).map(([id, [, icon, price]]) => ({slot, id, name: t(`item.${slot}.${id}`), icon, price, key: `${slot}:${id}`})));
+  const PB = window.PoggBundles;
+  // One card per bundle: icon, name, three watch-first actions, and the price (or Owned).
+  function bundleCards() {
+    if (!PB.list.length) return `<p class="v3-empty">${t('bundle.none')}</p>`;
+    return PB.list.map(b => {
+      const has = PB.has(b.id), afford = coins >= b.price;
+      return `<div class="v3-bundle${has ? ' bought' : ''}"><div class="bh"><i aria-hidden="true">${b.icon}</i><div><b>${t(`bundle.${b.id}.name`)}</b><small>${t(`bundle.${b.id}.desc`)}</small></div></div>
+        <div class="ba">${b.actions.map(k => `<button type="button" data-bprev="${k}" title="${t('bundle.watch')}: ${W(k)}"><span>${A[k].icon}</span><small>${W(k)}</small></button>`).join('')}</div>
+        ${has ? `<em class="ok">✔ ${t('bundle.owned')}</em>` : `<button type="button" class="buy${afford ? '' : ' no'}" data-bbuy="${b.id}">${COIN} ${b.price}</button>${afford ? '' : `<small class="need">${t('store.need', {n: b.price - coins})}</small>`}`}</div>`;
+    }).join('');
+  }
+  // Charge the coins, record ownership, unlock the actions everywhere. 'ok' | 'owned' | 'poor'
+  function buyBundle(id) {
+    const b = PB.list.find(x => x.id === id);
+    if (!b || PB.has(id)) return 'owned';
+    if (coins < b.price) return 'poor';
+    addCoins(-b.price); PB.add(id); V.refreshPlayable();
+    audio()?.ui('chime'); confetti(40); say(`🎁 ${t('bundle.unlocked', {names: b.actions.map(k => W(k).toUpperCase()).join(', ')})}`);
+    return 'ok';
+  }
   function shop(which) {
     if (which) { tab = which; }
     preview = tab === 'store' ? preview : null; dress();
@@ -248,7 +268,8 @@
     const list = (tab === 'store' ? items : mine).filter(i => filterSlot === 'all' || i.slot === filterSlot);
     const chips = ['all', ...Object.keys(art)].map(k => `<button type="button" class="v3-fchip" data-slot="${k}" aria-pressed="${filterSlot === k}">${k === 'all' ? t('ui.all') : slotName[k]}</button>`).join('');
     let cards;
-    if (tab === 'store') {
+    if (tab === 'bundles') { cards = bundleCards(); }
+    else if (tab === 'store') {
       cards = list.map(i => {
         const has = owned.has(i.key), tryOn = preview && preview.slot === i.slot && preview.id === i.id, afford = coins >= i.price;
         return `<div class="v3-prod${has ? ' bought' : ''}${tryOn ? ' trying' : ''}"><button type="button" class="art" data-try="${i.key}" aria-label="${t('store.tryon', {name: i.name})}" title="${t('store.tryit')}"><span>${i.icon}</span></button><b>${i.name}</b>
@@ -260,10 +281,10 @@
       }).join('') || `<div class="v3-empty">${mine.length ? t('store.nothing') : t('store.empty') + '<br>' + t('store.visit')}<br><button class="go" type="button" id="goStore">🛍️ ${t('store.open')}</button></div>`;
     }
     ward.innerHTML = `<button class="v2-close" aria-label="${t('ui.close')}">×</button>
-      <div class="v3-shophead"><h2>${tab === 'store' ? '🛍️ ' + t('store.title') : '👕 ' + t('store.ward')}</h2><button class="v3-wallet" id="walletBtn" type="button" title="${t('store.howto')}">${COIN}<b>${coins}</b> ${t('coins.word')}</button></div>
-      <div class="v3-tabs" role="tablist"><button type="button" role="tab" data-tab="store" aria-selected="${tab === 'store'}">🛍️ ${t('store.title')}</button><button type="button" role="tab" data-tab="wardrobe" aria-selected="${tab === 'wardrobe'}">👕 ${t('store.ward')} <small>${mine.length}/${items.length}</small></button></div>
-      <p class="v3-shophint">${tab === 'store' ? t('store.hint.store') : t('store.hint.ward')}</p>
-      <div class="v3-fchips">${chips}</div><div class="v3-grid">${cards}</div>
+      <div class="v3-shophead"><h2>${tab === 'bundles' ? '🎁 ' + t('store.tab.bundles') : tab === 'store' ? '🛍️ ' + t('store.title') : '👕 ' + t('store.ward')}</h2><button class="v3-wallet" id="walletBtn" type="button" title="${t('store.howto')}">${COIN}<b>${coins}</b> ${t('coins.word')}</button></div>
+      <div class="v3-tabs" role="tablist"><button type="button" role="tab" data-tab="store" aria-selected="${tab === 'store'}">🛍️ ${t('store.title')}</button><button type="button" role="tab" data-tab="bundles" aria-selected="${tab === 'bundles'}">🎁 ${t('store.tab.bundles')}</button><button type="button" role="tab" data-tab="wardrobe" aria-selected="${tab === 'wardrobe'}">👕 ${t('store.ward')} <small>${mine.length}/${items.length}</small></button></div>
+      <p class="v3-shophint">${tab === 'bundles' ? t('bundle.hint') : tab === 'store' ? t('store.hint.store') : t('store.hint.ward')}</p>
+      ${tab === 'bundles' ? '' : `<div class="v3-fchips">${chips}</div>`}<div class="${tab === 'bundles' ? 'v3-bundles' : 'v3-grid'}">${cards}</div>
       ${tab === 'wardrobe' && mine.length ? `<div class="v3-foot"><button class="v3-ghost" id="wClear" type="button">${t('store.clear')}</button></div>` : ''}`;
     ward.querySelector('.v2-close').onclick = () => ward.close();
     ward.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { filterSlot = 'all'; shop(b.dataset.tab); });
@@ -277,6 +298,12 @@
       addCoins(-price); owned.add(b.dataset.buy); store.set('pogg-v2-owned', [...owned]);
       worn[slot] = id; store.set('pogg-v2-outfit', worn); preview = null; dress();
       audio()?.ui('chime'); confetti(24); say(`🛍️ ${t('store.boughtmsg', {name})}`); shop();
+    });
+    ward.querySelectorAll('[data-bprev]').forEach(b => b.onclick = () => { V.basePlay(b.dataset.bprev); });
+    ward.querySelectorAll('[data-bbuy]').forEach(b => b.onclick = () => {
+      const r = buyBundle(b.dataset.bbuy);
+      if (r === 'poor') { const bd = PB.list.find(x => x.id === b.dataset.bbuy); say(t('store.needmsg', {n: bd.price - coins, name: t(`bundle.${bd.id}.name`)})); audio()?.ui('fav'); }
+      shop();
     });
     ward.querySelectorAll('[data-wear]').forEach(b => b.onclick = () => {
       const [slot, id] = b.dataset.wear.split(':'); worn[slot] = worn[slot] === id ? undefined : id; store.set('pogg-v2-outfit', worn); dress(); shop();
@@ -391,7 +418,7 @@
 
   /* ---------- small API for games.js ---------- */
   window.PoggV3 = {
-    panel: guessPanel, hub: gamesHub, addCoins, shuffle, FEEL, art, scene, COIN, coinsInfo: () => coinsInfo(),
+    panel: guessPanel, hub: gamesHub, addCoins, buyBundle, shuffle, FEEL, art, scene, COIN, coinsInfo: () => coinsInfo(),
     setTemp: o => { temp = o; dress(); },
     record(id, score, better = (a, b) => a > b) { const st = store.get('pogg-v2-games', {}); const cur = st[id] || {plays: 0, best: null}; cur.plays++; if (cur.best === null || better(score, cur.best)) cur.best = score; st[id] = cur; store.set('pogg-v2-games', st); return cur; }
   };

@@ -1,7 +1,10 @@
 const $ = id => document.getElementById(id);
 const actions = window.POGG_ACTIONS;
 const motions = window.POGG_MOTIONS;
-const actionKeys = Object.keys(actions).filter(key => !actions[key].hidden);
+const allKeys = Object.keys(actions).filter(key => !actions[key].hidden);
+// Bundle actions bought in the Store (V2+) are only available once owned; V1 simply shows the owned ones.
+const isOpen = key => !window.PoggBundles || window.PoggBundles.unlocked(key);
+const actionKeys = allKeys.filter(isOpen);
 const scene = document.querySelector('.scene');
 // Typed words (any language) are resolved by PoggI18n.resolveWord; display words come from PoggI18n.word.
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -56,7 +59,7 @@ function play(word) {
   const raw = word.trim().toLowerCase();
   const key = window.PoggI18n.resolveWord(raw) ?? raw;
   reset();
-  const unknown = !Object.hasOwn(actions, key);
+  const unknown = !Object.hasOwn(actions, key) || !isOpen(key);
   if (unknown && !raw) {
     $('bubble').textContent = window.PoggI18n.t('ui.start');
     return;
@@ -138,6 +141,7 @@ Object.entries(actions).filter(([, action]) => !action.hidden).forEach(([word, a
   const button = document.createElement('button');
   button.className = 'card';
   button.dataset.action = word;
+  if (!isOpen(word)) button.classList.add('scope-off'); // locked bundle action: hidden until bought
   button.setAttribute('aria-label', window.PoggI18n.word(word));
   button.setAttribute('aria-pressed', 'false');
   const icon = document.createElement('span');

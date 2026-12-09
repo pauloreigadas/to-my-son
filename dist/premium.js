@@ -69,7 +69,7 @@ window.PoggScenes = (() => {
  pivot=pose.pivot||null;
  actor.dataset.eyes=a>.4?(pose.eyes||''):'';actor.dataset.mouth=a>.4?(pose.mouth||''):'';
  if(pose.legs)legAngles=pose.legs.map(angle=>angle*a);
- for(const [id,transform]of Object.entries(pose.fx||{})){scenery.querySelector('#'+id)?.setAttribute('transform',transform);}
+ for(const [id,transform]of Object.entries(pose.fx||{})){(scenery.querySelector('#'+id)||back.querySelector('#'+id))?.setAttribute('transform',transform);}
  }
  // Settle unweighted rotations and scales as well as wrist targets before returning to idle.
  const settle=ease(p/.12)*(1-ease((p-.86)/.14));

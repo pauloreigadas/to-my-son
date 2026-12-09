@@ -3,11 +3,18 @@
 (() => {
   const $ = id => document.getElementById(id);
   const A = window.POGG_ACTIONS;
-  const allPlayable = Object.keys(A).filter(k => !A[k].hidden);
+  const PB = window.PoggBundles;
+  const knownKeys = Object.keys(A).filter(k => !A[k].hidden);                  // every action that exists
+  const freeKeys = knownKeys.filter(k => !A[k].bundle);                          // never locked
+  const bundleKeys = knownKeys.filter(k => A[k].bundle);                         // sold in Store bundles
+  const ownedKeys = () => bundleKeys.filter(k => PB.unlocked(k));
+  const allPlayable = [...freeKeys, ...ownedKeys()];                            // edited in place when a bundle is bought
   // V4's Classic switch (stored in pogg-v4-classic) limits everything to the original actions; saved stickers/favourites are never dropped.
   let classicOnly = /v4\.html$/.test(location.pathname) && (() => { try { return localStorage.getItem('pogg-v4-classic') !== '0'; } catch { return true; } })(); // V4 starts in Classic unless the player chose All
   // `playable` is edited in place when the switch flips, so every module that holds it sees the current set.
-  const playable = classicOnly ? allPlayable.filter(k => window.POGG_CLASSIC.has(k)) : [...allPlayable];
+  // Classic limits the free actions; actions from bundles the player owns are available in Classic and All alike.
+  const inSet = k => !classicOnly || window.POGG_CLASSIC.has(k) || !!A[k].bundle;
+  const playable = allPlayable.filter(inSet);
   const scene = document.querySelector('.scene');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const store = {
@@ -24,6 +31,7 @@
     animals: 'dog cat bunny pig monkey duck horse parrot',
     babies: 'baby stroller babycry babysleep bottle rattle crawl babylaugh',
     feelings: 'happy sad cry angry scared surprised excited proud shy worried calm frustrated love silly breathe',
+    bundles: 'astronaut alien ufo juggle clown unicycle sword plank cannon cape laser flex vine roar gorilla snowball ski snowman potion broom dragon robodance disco breakdance pizza icecream pie banana faces balloon',
     home: 'wave hat eat cook sleep yawn sit stand brush bath drink sneeze shiver grow shout'
   };
   const catOf = {};
@@ -31,10 +39,12 @@
   const emit = (name, detail) => document.dispatchEvent(new CustomEvent(name, {detail}));
   const W = k => window.PoggI18n.word(k);
   const T = (key, vars) => window.PoggI18n.t(key, vars);
-  const resolve = raw => { const k = window.PoggI18n.resolveWord(raw); return k && Object.hasOwn(A, k) && !A[k].hidden ? k : null; };
+  const resolve = raw => { const k = window.PoggI18n.resolveWord(raw); return k && Object.hasOwn(A, k) && !A[k].hidden && PB.unlocked(k) ? k : null; };
+  // A word that names a bundle action the player has not bought yet (never plays, never breaks).
+  const lockedWord = raw => String(raw).toLowerCase().split(/[\s,;+]+|\b(?:then|and|et|puis|depois|e)\b/).filter(Boolean).map(w => window.PoggI18n.resolveWord(w)).find(k => k && A[k] && A[k].bundle && !PB.unlocked(k));
 
   const ranks = [];
-  const buildRanks = () => { ranks.length = 0; [0, 5, 12, 22, 34, 46, 58].forEach((from, i) => ranks.push([Math.round(from * playable.length / allPlayable.length), T('rank.' + i)])); };
+  const buildRanks = () => { ranks.length = 0; [0, 5, 12, 22, 34, 46, 58].forEach((from, i) => ranks.push([Math.round(from * freeKeys.filter(inSet).length / freeKeys.length), T('rank.' + i)])); }; // scaled by the free actions, so buying a bundle never lowers a rank
   buildRanks();
   const triedN = () => playable.filter(k => tried.has(k)).length; // stickers counted inside the current set
   const rankOf = n => { let i = 0; ranks.forEach(([t], j) => { if (n >= t) i = j; }); return i; };
@@ -47,8 +57,8 @@
   document.body.classList.toggle('arcade', theme === 'arcade');
 
   /* ---------- state ---------- */
-  let tried = new Set(store.get('pogg-v2-tried', []).filter(k => allPlayable.includes(k)));
-  let favs = new Set(store.get('pogg-v2-fav', []).filter(k => allPlayable.includes(k)));
+  let tried = new Set(store.get('pogg-v2-tried', []).filter(k => knownKeys.includes(k)));
+  let favs = new Set(store.get('pogg-v2-fav', []).filter(k => knownKeys.includes(k)));
   const today = new Date().toISOString().slice(0, 10);
   const daily = {pick: [], done: []};
   const buildDaily = () => {
@@ -132,7 +142,7 @@
     });
     $('cards').scrollTo({left: 0});
   }
-  [['all', T('ui.all')], ['fav', '♥ ' + T('chip.fav')], ['new', '✦ ' + T('chip.new')], ['animals', '🐾 ' + T('chip.animals')], ['feelings', '💛 ' + T('chip.feelings')], ['babies', '👶 ' + T('chip.babies')], ['sports', '⚽ ' + T('chip.sports')], ['games', '🎮 ' + T('chip.games')], ['adventure', '🚀 ' + T('chip.adventure')], ['music', '🎸 ' + T('chip.music')], ['home', '🏠 ' + T('chip.home')]].forEach(([cat, text]) => {
+  [['all', T('ui.all')], ['fav', '♥ ' + T('chip.fav')], ['new', '✦ ' + T('chip.new')], ['animals', '🐾 ' + T('chip.animals')], ['feelings', '💛 ' + T('chip.feelings')], ['babies', '👶 ' + T('chip.babies')], ['sports', '⚽ ' + T('chip.sports')], ['games', '🎮 ' + T('chip.games')], ['adventure', '🚀 ' + T('chip.adventure')], ['music', '🎸 ' + T('chip.music')], ['home', '🏠 ' + T('chip.home')], ['bundles', '🎁 ' + T('chip.bundles')]].forEach(([cat, text]) => {
     const b = el('button', 'v2-chip', text); b.type = 'button'; b.dataset.cat = cat;
     b.onclick = () => { audio()?.ui('chip'); filter(cat); };
     bar.append(b);
@@ -264,6 +274,8 @@
   }
   window.play = function (word) {
     token++; clearTimeout(seqTimer); clearTimeout(endTimer); story.hidden = true;
+    const lockedHit = lockedWord(word);
+    if (lockedHit) { say('🔒 ' + T('bundle.locked', {word: W(lockedHit).toUpperCase()})); return; }
     const steps = String(word).toLowerCase().split(/[\s,;+]+|\b(?:then|and|et|puis|depois|e)\b/).filter(Boolean).map(resolve);
     const known = steps.filter(Boolean);
     if (steps.length > 1 && known.length === steps.length) {
@@ -312,11 +324,16 @@
     if (on === classicOnly) return;
     classicOnly = on;
     try { localStorage.setItem('pogg-v4-classic', on ? '1' : '0'); } catch {}
-    playable.length = 0; playable.push(...(on ? allPlayable.filter(k => window.POGG_CLASSIC.has(k)) : allPlayable));
+    refreshPlayable();
+  }
+  // Recompute the available actions in place (after the Classic/All switch or a Store purchase) and tell the other modules.
+  function refreshPlayable() {
+    allPlayable.length = 0; allPlayable.push(...freeKeys, ...ownedKeys());
+    playable.length = 0; playable.push(...allPlayable.filter(inSet));
     buildRanks(); buildDaily(); applyScopeUI(); paint();
     if (book.open) book.close();
-    document.dispatchEvent(new CustomEvent('pogg:scope', {detail: {classic: on}}));
+    document.dispatchEvent(new CustomEvent('pogg:scope', {detail: {classic: classicOnly}}));
   }
   // Small public API for the V3 layer.
-  window.PoggV2 = {setCalm, actions: A, playable, allPlayable, get classicOnly() { return classicOnly; }, setScope, groups, catOf, resolve, basePlay, confetti, say, tried, audio, store, el};
+  window.PoggV2 = {setCalm, actions: A, playable, allPlayable, get classicOnly() { return classicOnly; }, setScope, refreshPlayable, groups, catOf, resolve, basePlay, confetti, say, tried, audio, store, el};
 })();

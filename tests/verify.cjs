@@ -4,11 +4,11 @@ let sources=[],events=0,pending=[];
 const param=()=>({value:0,setValueAtTime(v,t){assert(Number.isFinite(v)&&Number.isFinite(t));events++},linearRampToValueAtTime(v,t){assert(Number.isFinite(v)&&Number.isFinite(t))},exponentialRampToValueAtTime(v,t){assert(v>0&&Number.isFinite(t))},setTargetAtTime(v,t){assert(Number.isFinite(v)&&Number.isFinite(t))},cancelScheduledValues(t){assert(Number.isFinite(t))}});
 class Node{constructor(){this.gain=param();this.frequency=param();this.Q=param();this.threshold=param();this.knee=param();this.ratio=param();this.stops=0}connect(){}disconnect(){}start(t){assert(Number.isFinite(t));sources.push(this)}stop(t){assert(Number.isFinite(t));this.stops++;this.stopTime=t}}
 class Context{constructor(){this.currentTime=0;this.sampleRate=8000;this.state='running';this.destination={}}createGain(){return new Node()}createDynamicsCompressor(){return new Node()}createOscillator(){return new Node()}createBufferSource(){return new Node()}createBiquadFilter(){return new Node()}createConvolver(){return new Node()}createBuffer(c,n){return {getChannelData:()=>new Float32Array(n)}}resume(){return Promise.resolve()}}
-const c={window:{AudioContext:Context},localStorage:{getItem:()=>null,setItem(){}},Math,Set,console,setTimeout:fn=>fn(),document:{getElementById(){}},performance:{now:()=>0},requestAnimationFrame(){},cancelAnimationFrame(){}};vm.createContext(c);c.window.PoggI18n={t:k=>k,word:k=>k}; /* text is tested in tests/i18n.cjs */ vm.runInContext(fs.readFileSync(root+'sounds.js','utf8'),c);vm.runInContext(fs.readFileSync(root+'adventures.js','utf8'),c);vm.runInContext(fs.readFileSync(root+'more-adventures.js','utf8'),c);vm.runInContext(fs.readFileSync(root+'animals.js','utf8'),c);vm.runInContext(fs.readFileSync(root+'emotions.js','utf8'),c);vm.runInContext(fs.readFileSync(root+'baby.js','utf8'),c);vm.runInContext(fs.readFileSync(root+'natural-motion.js','utf8'),c);vm.runInContext(fs.readFileSync(root+'premium.js','utf8'),c);
-const audio=c.window.PoggAudio,scenes=c.window.PoggScenes;const keys=Object.keys(scenes.durations);assert.equal(keys.length,91);
+const c={window:{AudioContext:Context},localStorage:{getItem:()=>null,setItem(){}},Math,Set,console,setTimeout:fn=>fn(),document:{getElementById(){}},performance:{now:()=>0},requestAnimationFrame(){},cancelAnimationFrame(){}};vm.createContext(c);c.window.PoggI18n={t:k=>k,word:k=>k}; /* text is tested in tests/i18n.cjs */ vm.runInContext(fs.readFileSync(root+'bundles.js','utf8'),c);vm.runInContext(fs.readFileSync(root+'sounds.js','utf8'),c);vm.runInContext(fs.readFileSync(root+'adventures.js','utf8'),c);vm.runInContext(fs.readFileSync(root+'more-adventures.js','utf8'),c);vm.runInContext(fs.readFileSync(root+'animals.js','utf8'),c);vm.runInContext(fs.readFileSync(root+'emotions.js','utf8'),c);vm.runInContext(fs.readFileSync(root+'baby.js','utf8'),c);vm.runInContext(fs.readFileSync(root+'bundle-adventures.js','utf8'),c);vm.runInContext(fs.readFileSync(root+'natural-motion.js','utf8'),c);vm.runInContext(fs.readFileSync(root+'premium.js','utf8'),c);
+const audio=c.window.PoggAudio,scenes=c.window.PoggScenes;const keys=Object.keys(scenes.durations);const BUNDLED=3*(c.window.POGG_BUNDLES||[]).length,TOTAL=91+BUNDLED;assert.equal(keys.length,TOTAL);
 for(const k of keys){const before=sources.length;audio.play(k,scenes.durations[k],scenes.cues[k]);if(audio.isQuiet(k))assert.equal(sources.length,before,k+' must stay silent');else assert(sources.length>before,k);for(const [at]of scenes.cues[k])assert(at>0&&at<1);audio.stop();assert(sources.slice(before).every(n=>n.stops===2&&n.stopTime===.065),k)}
 const before=sources.length;audio.setMuted(true);audio.play('bell',4800,scenes.cues.bell);assert.equal(before,sources.length);audio.setMuted(false);audio.play('bell',4800,scenes.cues.bell);assert(sources.length>before);audio.stop();assert(events>0);
-console.log('PASS: 91 sound schedules with ambience; finite node parameters; 65 ms fade-out cancellation; mute/unmute; exact 91-scene coverage (90 playable + hidden think).');
+console.log('PASS: '+TOTAL+' sound schedules with ambience; finite node parameters; 65 ms fade-out cancellation; mute/unmute; exact scene coverage (90 free + '+BUNDLED+' bundle actions + hidden think).');
 
 vm.runInContext(fs.readFileSync(root+'actions.js','utf8'),c);
 assert.deepEqual(Object.keys(c.window.POGG_ACTIONS).sort(),Object.keys(scenes.durations).sort());
@@ -22,7 +22,7 @@ for(const [key,def]of Object.entries(c.window.PoggAdventures)){
  for(const id of used)assert(def.stage.includes('id="'+id+'"'),key+': pose animates #'+id+' but the stage has no such element');
 }
 assert(c.window.POGG_ACTIONS.think.hidden,'think must be hidden from the picture cards');
-assert.equal(Object.values(c.window.POGG_ACTIONS).filter(x=>!x.hidden).length,90);
+assert.equal(Object.values(c.window.POGG_ACTIONS).filter(x=>!x.hidden).length,90+BUNDLED);
 for(const [k,v]of Object.entries(c.window.POGG_ACTIONS))assert(v.icon&&v.scene,k+' needs icon and scene (its message lives in i18n: tests/i18n.cjs)');
 console.log('PASS: every action has a scene; sampled choreography poses contain finite coordinates; all background assets exist.');
 
@@ -47,7 +47,7 @@ for(const key of keys)assert(audio.musicFor(key),key+' needs a soundtrack');
 const html=fs.readFileSync(root+'index.html','utf8');
 for(const id of ['actionWord','musicMood'])assert.equal(html.split('id="'+id+'"').length-1,1,id+' must exist once');
 assert(html.indexOf('id="actionWord"')<html.indexOf('class="scene"'),'Action label must be outside the scene');
-console.log('PASS: 91 soundtrack assignments and a separate action-label row.');
+console.log('PASS: '+TOTAL+' soundtrack assignments and a separate action-label row.');
 
 for(const who of ['pogg','milo','luna','pip','ziggy']){audio.setCharacter(who);for(const k of ['wave','laugh','dog','cat','shout','sing','yawn','sneeze','dino','karate','kite','think']){const b=sources.length;audio.play(k,scenes.durations[k],scenes.cues[k]);assert(sources.length>b,who+' '+k);audio.stop();}}
 audio.setCharacter('pogg');

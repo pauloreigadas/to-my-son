@@ -195,3 +195,17 @@ button.v3-wallet{display:inline-flex;align-items:center;gap:7px;border:0;cursor:
 .v4 .controls>.v4-tabs button.v4-wallet{flex:none;min-width:0;display:inline-flex;align-items:center;gap:6px;margin-left:4px;padding:9px 14px;background:linear-gradient(135deg,#fff3c4,#ffd35c);color:#5a3b00;font:900 15px 'DM Sans',sans-serif;box-shadow:0 3px 10px #e8b83c44}
 .v4-wallet .coin{width:22px;height:22px}.v4-wallet small{font:800 9px 'DM Sans',sans-serif;text-transform:uppercase;letter-spacing:.8px;opacity:.7}
 .v4-wallet{border:0}
+
+/* Store: action bundles */
+.v3-bundles{display:grid;gap:12px}
+.v3-bundle{display:grid;gap:10px;padding:14px;border-radius:20px;border:2px solid #fff;background:#fff;box-shadow:0 6px 16px #6a52c01a;color:#3b2f7a}
+.v3-bundle .bh{display:flex;gap:12px;align-items:center}.v3-bundle .bh i{font-style:normal;font-size:34px;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(145deg,#f3f0ff,#ffeef4)}
+.v3-bundle .bh b{display:block;font:800 16px 'DM Sans',sans-serif}.v3-bundle .bh small{display:block;font:600 12px 'DM Sans',sans-serif;opacity:.75;margin-top:2px}
+.v3-bundle .ba{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.v3-bundle .ba button{display:grid;justify-items:center;gap:2px;padding:8px 4px;border-radius:14px;border:1px solid #e3dcf7;background:#f8f6ff;cursor:pointer;color:inherit}
+.v3-bundle .ba button span{font-size:26px}.v3-bundle .ba button small{font:700 11px 'DM Sans',sans-serif;text-transform:uppercase;letter-spacing:.3px}
+.v3-bundle .ba button:hover{background:#efeaff}
+.v3-bundle .buy{justify-self:start;display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:999px;border:0;font:800 14px 'DM Sans',sans-serif;background:linear-gradient(135deg,#ffcf5c,#ff9d4a);color:#5a3b00;cursor:pointer}
+.v3-bundle .buy.no{filter:grayscale(.6);opacity:.8}.v3-bundle .need{font:700 11px 'DM Sans',sans-serif;opacity:.7}.v3-bundle .ok{font:800 13px 'DM Sans',sans-serif;color:#2f8f5b;font-style:normal}
+.arcade .v3-bundle{background:linear-gradient(160deg,#1c2457,#131943);border-color:var(--line);color:#fff;box-shadow:none}
+.arcade .v3-bundle .bh i{background:#ffffff12}.arcade .v3-bundle .ba button{background:#ffffff0d;border-color:#2e3a7a}.arcade .v3-bundle .ba button:hover{background:#22d3ee1a}.arcade .v3-bundle.bought{border-color:#2f8f5b}
