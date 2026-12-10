@@ -103,7 +103,7 @@
      if (pos === seq.length) { reached = seq.length; const g = 2 + seq.length; addCoins(g); confetti(16); audio()?.ui('chime'); strikes = 0;
       panel.querySelector('.v3-foot').innerHTML = `<span class="v3-result ok">✅ ${t('g.copy.perfect')} +${g} ${COIN}</span><button class="go" id="gmNext" type="button">${seq.length >= 8 ? t('g.copy.finish') : t('g.copy.longer') + ' ▶'}</button>`;
       panel.querySelectorAll('[data-k]').forEach(x => x.disabled = true);
-      $('gmNext').onclick = () => { if (seq.length >= 8) return end(); seq = [...seq, shuffle(pool.filter(k => !seq.includes(k)))[0]]; watch(); }; }
+      $('gmNext').onclick = () => { if (seq.length >= 8) return end(); const more = shuffle(pool.filter(k => !seq.includes(k)))[0]; if (!more) return end(); seq = [...seq, more]; watch(); }; }
     } else { strikes++; audio()?.ui('fav');
      if (strikes >= 2) return end();
      $('gmMsg').textContent = t('game.copy.retry'); later(watch, 900); }
@@ -112,20 +112,20 @@
   const end = () => finish('copy', TC, reached, `${reached}<small> ${t('g.copy.actions')}</small>`, reached ? 4 + reached : 0, () => copyGame(level));
   watch();
  }
- register({id: 'copy', icon: '🔁', title: t('g.copy.title'), desc: t('g.copy.desc'), start: copyMenu});
+ register({id: 'copy', available: () => playable.length >= 8, icon: '🔁', title: t('g.copy.title'), desc: t('g.copy.desc'), start: copyMenu});
 
  /* ================= 3. MEMORY MATCH ================= */
  const themes = {mixed: ['🎲 ' + t('g.mem.mixed'), null], feelings: ['💛 ' + t('chip.feelings'), 'feelings'], animals: ['🐾 ' + t('chip.animals'), 'animals'], babies: ['👶 ' + t('chip.babies'), 'babies']};
  const themeSource = theme => theme === 'mixed' ? playable : ((V.groups || {})[theme] || '').split(' ').filter(k => A[k] && playable.includes(k));
  function memoryMenu() {
   levelPicker(TM, t('g.mem.sub'), LV(t('g.mem.cards', {n: 6}), t('g.mem.cards', {n: 12}), t('g.mem.cards', {n: 16})), lvl => {
-   const need = lvl === 'easy' ? 3 : lvl === 'normal' ? 6 : 8; // themes without enough actions in the current set are left out
+   const need = Math.min(lvl === 'easy' ? 3 : lvl === 'normal' ? 6 : 8, playable.length); // themes without enough actions that are on are left out
    panel.innerHTML = head(TM, t('g.mem.theme')) + `<div class="v3-levels">${Object.entries(themes).filter(([k]) => themeSource(k).length >= need).map(([k, [name]]) => `<button class="v3-level" data-theme="${k}" type="button"><strong>${name}</strong></button>`).join('')}</div>`; wire();
    panel.querySelectorAll('[data-theme]').forEach(b => b.onclick = () => memory(lvl, b.dataset.theme));
   }, 'memory');
  }
  function memory(level, theme) {
-  const pairs = level === 'easy' ? 3 : level === 'normal' ? 6 : 8, source = themeSource(theme);
+  const source = themeSource(theme), pairs = Math.min(level === 'easy' ? 3 : level === 'normal' ? 6 : 8, source.length);
   const keys = shuffle(source).slice(0, pairs), deck = shuffle([...keys, ...keys].map((k, idx) => ({k, id: idx})));
   let open = [], moves = 0, matched = 0, lock = false;
   const cols = deck.length <= 6 ? 3 : 4;
@@ -206,7 +206,7 @@
    } else { b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 500); $('gmMsg').textContent = t('g.day.oops'); audio()?.ui('fav'); }
   });
  }
- register({id: 'day', icon: '🗓️', title: t('g.day.title'), desc: t('g.day.desc'), start: dayMenu});
+ register({id: 'day', available: () => getDays().length > 0, icon: '🗓️', title: t('g.day.title'), desc: t('g.day.desc'), start: dayMenu});
 
  /* ================= 6. SPELL IT ================= */
  function spellMenu() {

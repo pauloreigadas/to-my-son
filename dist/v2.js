@@ -6,14 +6,20 @@
   const PB = window.PoggBundles;
   const knownKeys = Object.keys(A).filter(k => !A[k].hidden);                  // every action that exists
   const freeKeys = knownKeys.filter(k => !A[k].bundle);                          // never locked
-  const bundleKeys = knownKeys.filter(k => A[k].bundle);                         // sold in Store bundles
+  const bundleKeys = knownKeys.filter(k => A[k].bundle);                         // sold as purchasable packs
   const ownedKeys = () => bundleKeys.filter(k => PB.unlocked(k));
   const allPlayable = [...freeKeys, ...ownedKeys()];                            // edited in place when a bundle is bought
-  // V4's Classic switch (stored in pogg-v4-classic) limits everything to the original actions; saved stickers/favourites are never dropped.
-  let classicOnly = /v4\.html$/.test(location.pathname) && (() => { try { return localStorage.getItem('pogg-v4-classic') !== '0'; } catch { return true; } })(); // V4 starts in Classic unless the player chose All
-  // `playable` is edited in place when the switch flips, so every module that holds it sees the current set.
-  // Classic limits the free actions; actions from bundles the player owns are available in Classic and All alike.
-  const inSet = k => !classicOnly || window.POGG_CLASSIC.has(k) || !!A[k].bundle;
+  // V4's Actions panel decides which actions are on (the per-player list pogg-v2-enabled); saved stickers/favourites are never dropped.
+  // `playable` is edited in place whenever that list changes, so every module that holds it sees the current set.
+  const onV4 = /v4\.html$/.test(location.pathname), PG = window.PoggGroups;
+  const readEnabled = () => {
+    let saved = null, legacy = null;
+    try { const raw = localStorage.getItem('pogg-v2-enabled'); saved = raw === null ? null : JSON.parse(raw); } catch {}
+    try { legacy = localStorage.getItem('pogg-v4-classic'); } catch {}   // the retired Classic/All switch decides the very first list
+    return PG.initial({saved, legacyClassic: legacy, free: freeKeys, owned: ownedKeys(), classic: window.POGG_CLASSIC});
+  };
+  let enabled = onV4 ? readEnabled() : new Set(allPlayable);
+  const inSet = k => !onV4 || enabled.has(k);
   const playable = allPlayable.filter(inSet);
   const scene = document.querySelector('.scene');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -39,12 +45,14 @@
   const emit = (name, detail) => document.dispatchEvent(new CustomEvent(name, {detail}));
   const W = k => window.PoggI18n.word(k);
   const T = (key, vars) => window.PoggI18n.t(key, vars);
-  const resolve = raw => { const k = window.PoggI18n.resolveWord(raw); return k && Object.hasOwn(A, k) && !A[k].hidden && PB.unlocked(k) ? k : null; };
+  const resolve = raw => { const k = window.PoggI18n.resolveWord(raw); return k && Object.hasOwn(A, k) && !A[k].hidden && PB.unlocked(k) && inSet(k) ? k : null; };
   // A word that names a bundle action the player has not bought yet (never plays, never breaks).
+  // A free action the player switched off in the Actions panel.
+  const offWord = raw => String(raw).toLowerCase().split(/[\s,;+]+|\b(?:then|and|et|puis|depois|e)\b/).filter(Boolean).map(w => window.PoggI18n.resolveWord(w)).find(k => k && A[k] && !A[k].hidden && !A[k].bundle && !inSet(k));
   const lockedWord = raw => String(raw).toLowerCase().split(/[\s,;+]+|\b(?:then|and|et|puis|depois|e)\b/).filter(Boolean).map(w => window.PoggI18n.resolveWord(w)).find(k => k && A[k] && A[k].bundle && !PB.unlocked(k));
 
   const ranks = [];
-  const buildRanks = () => { ranks.length = 0; [0, 5, 12, 22, 34, 46, 58].forEach((from, i) => ranks.push([Math.round(from * freeKeys.filter(inSet).length / freeKeys.length), T('rank.' + i)])); }; // scaled by the free actions, so buying a bundle never lowers a rank
+  const buildRanks = () => { ranks.length = 0; [0, 5, 12, 22, 34, 46, 58].forEach((from, i) => ranks.push([Math.round(from * Math.max(freeKeys.filter(inSet).length, PG.MIN) / freeKeys.length), T('rank.' + i)])); }; // scaled by the free actions that are on, so buying a bundle never lowers a rank
   buildRanks();
   const triedN = () => playable.filter(k => tried.has(k)).length; // stickers counted inside the current set
   const rankOf = n => { let i = 0; ranks.forEach(([t], j) => { if (n >= t) i = j; }); return i; };
@@ -276,6 +284,8 @@
     token++; clearTimeout(seqTimer); clearTimeout(endTimer); story.hidden = true;
     const lockedHit = lockedWord(word);
     if (lockedHit) { say('🔒 ' + T('bundle.locked', {word: W(lockedHit).toUpperCase()})); return; }
+    const offHit = offWord(word);
+    if (offHit) { say('🎛️ ' + T('panel.off', {word: W(offHit).toUpperCase()})); return; }
     const steps = String(word).toLowerCase().split(/[\s,;+]+|\b(?:then|and|et|puis|depois|e)\b/).filter(Boolean).map(resolve);
     const known = steps.filter(Boolean);
     if (steps.length > 1 && known.length === steps.length) {
@@ -319,21 +329,28 @@
   copy();
   paint();
   $('pictureTab').click();
-  // Flip the Classic / All set without reloading: edit `playable` in place, rebuild what depends on it, tell the other modules.
-  function setScope(on) {
-    if (on === classicOnly) return;
-    classicOnly = on;
-    try { localStorage.setItem('pogg-v4-classic', on ? '1' : '0'); } catch {}
-    refreshPlayable();
+  // Change which actions are on (single actions, a group, Classic: all just edit this set). Refused when it would leave fewer than PG.MIN.
+  const lockedKeys = () => new Set(bundleKeys.filter(k => !PB.unlocked(k)));
+  const saveEnabled = () => { store.set('pogg-v2-enabled', [...enabled]); refreshPlayable(); };
+  function setEnabled(keys, on) {
+    const r = PG.toggle(enabled, keys, on, {locked: lockedKeys()});
+    if (!r.refused) { enabled = r.set; saveEnabled(); }
+    return {refused: r.refused};
   }
-  // Recompute the available actions in place (after the Classic/All switch or a Store purchase) and tell the other modules.
+  // Replace the whole set (the quick buttons); locked actions are dropped and fewer than PG.MIN is refused.
+  function replaceEnabled(keys) {
+    const locked = lockedKeys(), next = new Set([...keys].filter(k => !locked.has(k) && A[k] && !A[k].hidden));
+    if (next.size < PG.MIN) return {refused: true};
+    enabled = next; saveEnabled(); return {refused: false};
+  }
+  // Recompute the available actions in place (after an Actions panel change or a Store purchase) and tell the other modules.
   function refreshPlayable() {
     allPlayable.length = 0; allPlayable.push(...freeKeys, ...ownedKeys());
     playable.length = 0; playable.push(...allPlayable.filter(inSet));
     buildRanks(); buildDaily(); applyScopeUI(); paint();
     if (book.open) book.close();
-    document.dispatchEvent(new CustomEvent('pogg:scope', {detail: {classic: classicOnly}}));
+    document.dispatchEvent(new CustomEvent('pogg:scope', {detail: {}}));
   }
   // Small public API for the V3 layer.
-  window.PoggV2 = {setCalm, actions: A, playable, allPlayable, get classicOnly() { return classicOnly; }, setScope, refreshPlayable, groups, catOf, resolve, basePlay, confetti, say, tried, audio, store, el};
+  window.PoggV2 = {setCalm, actions: A, playable, allPlayable, freeKeys, bundleKeys, isEnabled: k => enabled.has(k), enabledSet: () => new Set(enabled), setEnabled, replaceEnabled, refreshPlayable, groups, catOf, resolve, basePlay, confetti, say, tried, audio, store, el};
 })();

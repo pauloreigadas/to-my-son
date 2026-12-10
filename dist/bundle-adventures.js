@@ -1,4 +1,4 @@
-/* Scenes for the Store bundles (see bundles.js). Same pose contract as more-adventures.js:
+/* Scenes for the purchasable packs (see bundles.js). Same pose contract as more-adventures.js:
    add(key,label,ambience,cues,pose,stage,prop,front,duration,opts) with pose({a,q,p,s}) in the 240x350 character space. */
 (() => {
  const defs=window.PoggAdventures;

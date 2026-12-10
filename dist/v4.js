@@ -22,6 +22,7 @@
 
   /* ---- rail: logo, play modes ---- */
   const logo = q('.logo'); logo.querySelector('.v2-badge')?.remove();
+  logo.setAttribute('href', 'v4.html'); // the P is a home link: it restarts V4 (it pointed at the folder's index, which is V1 when opened from a file)
   rail.append(logo);
   // The four play modes become a tab bar on top of the bottom panel, where their content appears.
   const modes = q('.modes'); modes.classList.add('v4-tabs'); q('.controls').prepend(modes);
@@ -62,6 +63,13 @@
   /* player */
   const intro = q('.intro'); intro?.classList.add('v4-hello');
   panel('player', '👤', T('rail.me'), T('rail.me'), top, intro, q('.v3-who'), q('.v3-coins'), q('.v2-stats'), $('characterButton'));
+  /* character: one tap from the rail opens the picker (Pogg, Milo, Luna, Pip, Ziggy); it also shows who is playing */
+  const charIcons = {pogg: '🐸', milo: '🐶', luna: '🐰', pip: '🐷', ziggy: '🐵'};
+  const charBtn = el('button', 'v4-rb', '<i aria-hidden="true"></i><span></span>'); charBtn.type = 'button';
+  const paintChar = () => { const c = window.PoggCharacters?.current; if (!c) return; charBtn.querySelector('i').textContent = charIcons[c.id] || '🙂'; charBtn.querySelector('span').textContent = c.name; charBtn.title = window.PoggI18n.t('char.switch', {name: c.name}); };
+  charBtn.onclick = () => { closeFly(); $('characterButton').click(); };
+  top.append(charBtn); paintChar();
+  new MutationObserver(paintChar).observe($('characterName'), {childList: true, characterData: true, subtree: true});
   /* stickers and wardrobe: one tap from the rail (they open their own dialogs) */
   const quick = (icon, label, title, node) => {
     stash.append(node);
@@ -133,21 +141,55 @@
   // the action name and music chips live inside Pogg's panel
   const bar = q('.action-bar'); if (bar) scene.append(bar);
 
-  /* ---- classic / all actions: the whole game (cards, daily goals, stickers, ranks, games, movies) uses the original V1 set or everything ---- */
-  // v2.js reads pogg-v4-classic when the page loads and filters everything, so changing it reloads the page (like the language).
-  // The Classic / All switch lives at the top of the Settings drawer (flips live, no reload).
-  const setting = el('label', 'v4-row v4-sw v4-scope-row', `<span>${T('scope.setting')}<small>${T('scope.hint')}</small></span><input id="v4Classic" type="checkbox"><i aria-hidden="true"></i>`);
-  settings.prepend(setting);
-  const paintScope = () => {
-    $('v4Classic').checked = V.classicOnly;
-    // "N ways to play" and the help word list follow the set
+  /* ---- Actions panel: quick buttons (the original 44, everything on or off, by sound) > groups > single actions; all edit PoggV2's enabled set ---- */
+  const PG = window.PoggGroups, openGroups = new Set();
+  const actionsBox = el('div', 'v4-act');
+  const word = k => window.PoggI18n.word(k);
+  // a switch is on as soon as at least one of its actions is on (no half state)
+  const swBtn = (isOn, label, locked, k) => `<button type="button" class="v4-tsw" role="switch" aria-checked="${isOn}" aria-label="${label}" ${k ? `data-k="${k}"` : ''} ${locked ? 'disabled' : ''}><i aria-hidden="true"></i></button>`;
+  const classicKeys = () => V.freeKeys.filter(k => window.POGG_CLASSIC.has(k));
+  const toast = r => { if (r.refused) V.say('🎛️ ' + T('panel.min', {n: PG.MIN})); else audio()?.ui('chip'); };
+  function paintActions() {
+    const on = V.enabledSet(), locked = k => !window.PoggBundles.unlocked(k);
+    const rows = PG.all().map(g => {
+      const lockedGroup = g.bundle && g.actions.some(locked), n = g.actions.filter(k => on.has(k)).length, isOn = !lockedGroup && n > 0;
+      const name = g.bundle ? T(`bundle.${g.bundleId}.name`) : T(`group.${g.id}`), open = openGroups.has(g.id);
+      const chips = g.actions.map(k => `<div class="v4-arow${on.has(k) ? ' on' : ''}"><span class="ai" aria-hidden="true">${V.actions[k].icon}</span><b>${word(k)}</b>${swBtn(on.has(k) && !lockedGroup, word(k), lockedGroup, k)}</div>`).join('');
+      return `<div class="v4-grp${lockedGroup ? ' locked' : ''}${g.bundle ? ' bundle' : ''}" data-g="${g.id}">
+        <div class="gh"><button type="button" class="gname" data-open="${g.id}" aria-expanded="${open}"><i aria-hidden="true">${lockedGroup ? '🔒' : g.icon}</i><b>${name}</b><small>${lockedGroup ? T('panel.locked') : T('panel.count', {a: n, b: g.actions.length})}</small><em aria-hidden="true">${open ? '▾' : '▸'}</em></button>${swBtn(isOn, name, lockedGroup)}</div>
+        <div class="gc" ${open ? '' : 'hidden'}>${chips}${lockedGroup ? `<button type="button" class="v4-ghostbtn" data-store="1">${T('panel.store')}</button>` : ''}</div></div>`;
+    });
+    const free = rows.slice(0, window.POGG_GROUPS.length).join(''), bundles = rows.slice(window.POGG_GROUPS.length).join('');
+    actionsBox.innerHTML = `<p class="v4-act-hint">${T('panel.hint')}</p>
+      <div class="v4-act-quick"><button type="button" data-q="classic">${T('panel.quick.classic')}</button><button type="button" data-q="all">${T('panel.quick.all')}</button><button type="button" data-q="none">${T('panel.quick.none')}</button><button type="button" data-q="quiet">🔇 ${T('panel.quick.quiet')}</button><button type="button" data-q="sound">🔊 ${T('panel.quick.sound')}</button></div>
+      <h4>${T('panel.groups')}</h4><div class="v4-act-list">${free}</div>
+      ${bundles ? `<h4>${T('panel.bundles')}</h4><div class="v4-act-list">${bundles}</div>` : ''}`;
+  }
+  actionsBox.addEventListener('click', e => {
+    e.stopPropagation(); // the list re-renders, so the document's "click outside closes the drawer" rule must not see a detached target
+    const t = e.target.closest('button'); if (!t) return;
+    const on = V.enabledSet(), grp = t.closest('.v4-grp');
+    if (t.dataset.q) {
+      const ownedOn = V.bundleKeys.filter(k => window.PoggBundles.unlocked(k) && on.has(k)), order = [...V.freeKeys, ...ownedOn];
+      const every = [...V.freeKeys, ...V.bundleKeys], quiet = k => !!audio()?.isQuiet?.(k); // quiet scenes (crying, babies) make no sound at all
+      toast(V.replaceEnabled(t.dataset.q === 'classic' ? [...classicKeys(), ...ownedOn] : t.dataset.q === 'all' ? every : t.dataset.q === 'quiet' ? every.filter(quiet) : t.dataset.q === 'sound' ? every.filter(k => !quiet(k)) : [...PG.onlyMin(on, order)]));
+    }
+    else if (t.dataset.open) { const id = t.dataset.open; openGroups.has(id) ? openGroups.delete(id) : openGroups.add(id); paintActions(); }
+    else if (t.dataset.store) { closeFly(); window.PoggV3.openStore('bundles'); }
+    else if (t.dataset.k) toast(V.setEnabled([t.dataset.k], !on.has(t.dataset.k)));
+    else if (grp && t.classList.contains('v4-tsw')) { const g = PG.all().find(x => x.id === grp.dataset.g); toast(V.setEnabled(g.actions, !g.actions.some(k => on.has(k)))); }
+  });
+  paintActions();
+  document.addEventListener('pogg:scope', paintActions);
+  panel('choose', '🎛️', T('rail.actions'), T('panel.title'), top, actionsBox);
+
+  /* ---- the action count and the help word list follow the actions that are on (see the Actions panel) ---- */
+  const paintCount = () => {
     $('actionCount').textContent = T('ui.ways', {n: V.playable.length});
     $('wordList').textContent = V.playable.map(k => window.PoggI18n.word(k).toUpperCase()).join(' · ');
   };
-  const flip = on => { audio()?.ui('chip'); const g = $('cards'); g.classList.remove('v4-swap'); void g.offsetWidth; g.classList.add('v4-swap'); V.setScope(on); };
-  $('v4Classic').onchange = e => flip(e.target.checked);
-  document.addEventListener('pogg:scope', paintScope);
-  paintScope();
+  document.addEventListener('pogg:scope', () => { const g = $('cards'); g.classList.remove('v4-swap'); void g.offsetWidth; g.classList.add('v4-swap'); paintCount(); });
+  paintCount();
 
   /* ---- a little show for each tab: Pogg reacts when you switch (spelling, pictures, games, movies) ---- */
   const scene2 = q('.scene'), actor2 = $('actor'), bubble2 = $('bubble');

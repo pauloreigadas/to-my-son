@@ -132,7 +132,7 @@
     document.body.classList.add('guessing');
     basePlay(key);
     const n = levels[G.level][1];
-    const head = `<div class="v3-head"><b>${t('guess.round', {i: G.i + 1})}</b><span>${t('guess.score', {n: G.score})} · 🔥 ${G.streak} · ${levels[G.level][0]}</span></div><p class="v3-q">${t('guess.q')}</p>`;
+    const head = `<div class="v3-head"><b>${t('guess.round', {i: G.i + 1, n: G.round.length})}</b><span>${t('guess.score', {n: G.score})} · 🔥 ${G.streak} · ${levels[G.level][0]}</span></div><p class="v3-q">${t('guess.q')}</p>`;
     const again = `<button class="v3-ghost" id="gAgain" type="button">↻ ${t('feel.watch')}</button>`;
     if (n) {
       guessPanel.innerHTML = head + `<div class="v3-choices">${choicesFor(key, n).map(k => `<button class="v3-choice" data-k="${k}" type="button">${W(k).toUpperCase()}</button>`).join('')}</div><div class="v3-foot">${again}<span id="gMsg" role="status"></span></div>`;
@@ -156,7 +156,7 @@
     else { G.streak = 0; audio()?.ui('fav'); }
     document.body.classList.remove('guessing');
     guessPanel.querySelectorAll('.v3-choice').forEach(b => { b.disabled = true; if (b.dataset.k === key) b.classList.add('right'); else if (b === button) b.classList.add('wrong'); });
-    const last = G.i === 9;
+    const last = G.i === G.round.length - 1; // fewer than 10 rounds when few actions are on
     guessPanel.querySelector('.v3-foot').innerHTML = `<span class="v3-result ${ok ? 'ok' : 'no'}">${ok ? `✅ ${t('guess.yes')} ${A[key].icon} ${W(key).toUpperCase()} (+${gain} ${COIN})` : `❌ ${t('guess.was')} ${A[key].icon} ${W(key).toUpperCase()}`}</span><button class="go" id="gNext" type="button">${last ? t('guess.results') : t('guess.next') + ' ▶'}</button>`;
     $('gNext').onclick = () => last ? finishGuess() : (G.i++, ask());
     $('gNext').focus();
@@ -169,7 +169,7 @@
     if (bonus) addCoins(bonus);
     confetti(G.score >= 8 ? 90 : 30); audio()?.ui(G.score >= 5 ? 'win' : 'chime');
     const medal = G.score === 10 ? `🏆 ${t('guess.perfect')}` : G.score >= 8 ? `🌟 ${t('guess.amazing')}` : G.score >= 5 ? `👍 ${t('guess.nice')}` : `💪 ${t('guess.keep')}`;
-    guessPanel.innerHTML = `<div class="v3-head"><b>${medal}</b><span>${levels[G.level][0]}</span></div><div class="v3-final"><div class="big">${G.score}<small>/10</small></div><p>${COIN} ${t('guess.earned', {n: G.gained + bonus})}${bonus ? ' ' + t('guess.bonus', {n: bonus}) : ''}${isBest ? `<br>🎉 ${t('guess.newbest')}` : ''}</p></div><div class="v3-foot"><button class="go" id="gAgainBtn" type="button">${t('guess.again')}</button><button class="v3-ghost" id="gHome" type="button">${t('guess.level')}</button><button class="v3-ghost" id="gAll" type="button">← ${t('ui.allgames')}</button></div>`;
+    guessPanel.innerHTML = `<div class="v3-head"><b>${medal}</b><span>${levels[G.level][0]}</span></div><div class="v3-final"><div class="big">${G.score}<small>/${G.round.length}</small></div><p>${COIN} ${t('guess.earned', {n: G.gained + bonus})}${bonus ? ' ' + t('guess.bonus', {n: bonus}) : ''}${isBest ? `<br>🎉 ${t('guess.newbest')}` : ''}</p></div><div class="v3-foot"><button class="go" id="gAgainBtn" type="button">${t('guess.again')}</button><button class="v3-ghost" id="gHome" type="button">${t('guess.level')}</button><button class="v3-ghost" id="gAll" type="button">← ${t('ui.allgames')}</button></div>`;
     $('gAgainBtn').onclick = () => startGuess(G.level); $('gHome').onclick = guessHome; $('gAll').onclick = gamesHub;
   }
 
@@ -257,7 +257,7 @@
     const b = PB.list.find(x => x.id === id);
     if (!b || PB.has(id)) return 'owned';
     if (coins < b.price) return 'poor';
-    addCoins(-b.price); PB.add(id); V.refreshPlayable();
+    addCoins(-b.price); PB.add(id); V.setEnabled(b.actions, true);
     audio()?.ui('chime'); confetti(40); say(`🎁 ${t('bundle.unlocked', {names: b.actions.map(k => W(k).toUpperCase()).join(', ')})}`);
     return 'ok';
   }
@@ -418,6 +418,7 @@
 
   /* ---------- small API for games.js ---------- */
   window.PoggV3 = {
+    openStore: tab => shop(tab),
     panel: guessPanel, hub: gamesHub, addCoins, buyBundle, shuffle, FEEL, art, scene, COIN, coinsInfo: () => coinsInfo(),
     setTemp: o => { temp = o; dress(); },
     record(id, score, better = (a, b) => a > b) { const st = store.get('pogg-v2-games', {}); const cur = st[id] || {plays: 0, best: null}; cur.plays++; if (cur.best === null || better(score, cur.best)) cur.best = score; st[id] = cur; store.set('pogg-v2-games', st); return cur; }

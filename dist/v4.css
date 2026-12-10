@@ -173,7 +173,6 @@ body.v4-right.arcade .v4-fly{box-shadow:-12px 0 50px #000a}
 @keyframes v4swap{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .v4-swap{animation:v4swap .28s ease-out}
 @media(prefers-reduced-motion:reduce){.v4-swap{animation:none}}
-.v4-scope-row span{display:flex;flex-direction:column;gap:2px}.v4-scope-row small{font:600 11px 'DM Sans',sans-serif;opacity:.7;max-width:210px;line-height:1.3}
 
 /* V4.4 tab gags */
 .v4 .scene{container-type:size}
@@ -182,3 +181,37 @@ body.v4-right.arcade .v4-fly{box-shadow:-12px 0 50px #000a}
 .v4-gag-l{font:900 calc(34px*var(--k,1)) 'Fredoka','DM Sans',sans-serif;color:#fff;text-shadow:0 2px 0 #395d43,0 0 10px #a3e635;-webkit-text-stroke:2px #395d43;paint-order:stroke fill}
 .v4-gag-flash{position:absolute;inset:0;background:#fff}
 .v4-gag-spot{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 62%,#fff5c800 0,#fff5c800 22%,#0b1030aa 70%)}
+
+/* V4.5 Actions panel */
+.v4-act{display:grid;gap:12px}
+.v4-act-hint{margin:0;font:600 12px 'DM Sans',sans-serif;opacity:.75;line-height:1.35}
+.v4-act h4{margin:6px 0 0;font:800 11px 'DM Sans',sans-serif;letter-spacing:.8px;text-transform:uppercase;opacity:.7}
+.v4-tsw{flex:none;width:48px;height:27px;border-radius:999px;border:0;background:#cfd6c4;position:relative;cursor:pointer;transition:background .2s;padding:0}
+.v4-tsw i{position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0003;transition:transform .2s,left .2s}
+.v4-tsw[aria-checked=true]{background:#3f9a5e}.v4-tsw[aria-checked=true] i{transform:translateX(21px)}
+.v4-tsw:disabled{opacity:.4;cursor:not-allowed}
+.v4-act-quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.v4-act-quick button,.v4-ghostbtn{padding:9px 6px;border-radius:12px;border:1px solid #d3d9c6;background:#f6f7ec;font:800 12px 'DM Sans',sans-serif;color:#41604b;cursor:pointer}
+.v4-act-quick button:hover,.v4-ghostbtn:hover{background:#e7eedc}
+.v4-act-list{display:grid;gap:8px}
+.v4-grp{border-radius:16px;border:1px solid #e0e5d3;background:#fff;overflow:hidden}
+.v4-grp .gh{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 4px}
+.v4-grp .gname{flex:1;min-width:0;display:grid;grid-template-columns:34px 1fr auto;grid-template-areas:"i b e" "i s e";align-items:center;column-gap:6px;text-align:left;border:0;background:none;padding:2px 4px;cursor:pointer;color:inherit}
+.v4-grp .gname i{grid-area:i;font-style:normal;font-size:24px;text-align:center}.v4-grp .gname b{grid-area:b;font:800 14px 'DM Sans',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v4-grp .gname small{grid-area:s;font:600 11px 'DM Sans',sans-serif;opacity:.7}.v4-grp .gname em{grid-area:e;font-style:normal;opacity:.6}
+.v4-grp .gc{display:flex;flex-wrap:wrap;gap:6px;padding:2px 10px 12px}
+.v4-grp.locked{opacity:.8;background:#f3f1ea}.v4-grp.bundle:not(.locked){border-color:#ffd35c}
+.arcade .v4-tsw{background:#2a3470}.arcade .v4-tsw[aria-checked=true]{background:linear-gradient(135deg,#22d3ee,#6366f1)}
+.arcade .v4-act-quick button,.arcade .v4-ghostbtn{background:#ffffff0d;border-color:#2e3a7a;color:#c4ccff}.arcade .v4-act-quick button:hover,.arcade .v4-ghostbtn:hover{background:#22d3ee1a}
+.arcade .v4-grp{background:linear-gradient(160deg,#1c2457,#131943);border-color:#2e3a7a;color:#fff}.arcade .v4-grp.locked{background:#10143a}.arcade .v4-grp.bundle:not(.locked){border-color:#a3e635}
+.v4-grp .gc[hidden]{display:none}
+
+/* action rows inside a group drawer: emoji, name, own switch */
+.v4-grp .gc{display:grid;gap:2px;padding:0 10px 10px}
+.v4-arow{display:flex;align-items:center;gap:10px;padding:7px 6px;border-radius:12px}
+.v4-arow:hover{background:#00000008}
+.v4-arow .ai{font-size:22px;width:30px;text-align:center}
+.v4-arow b{flex:1;min-width:0;font:700 13px 'DM Sans',sans-serif;text-transform:uppercase;letter-spacing:.3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.7}
+.v4-arow.on b{opacity:1}
+.v4-grp .gc .v4-ghostbtn{margin-top:6px}
+.arcade .v4-arow:hover{background:#ffffff0a}
