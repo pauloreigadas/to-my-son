@@ -9,27 +9,82 @@
  const G = (id, art) => `<g id="${id}">${art}</g>`;
  const cl = x => Math.max(0, Math.min(1, x)), sm = x => { x = cl(x); return x * x * (3 - 2 * x); }, mx = (a, b, t) => a + (b - a) * t;
  const ink = '#6b4a3a';
- // A baby, origin at the middle of the body; the head is above. face: happy | laugh | cry | sleep
- const baby = (face, s = 1) => {
-  const skin = '#f6d5b3', edge = '#d9ab82', hair = '#8a5a3a';
+ // A baby of the playing character's own species (puppy, bunny, piglet, monkey, sloth, chick, joey); Pogg keeps the original human-style baby.
+ // Origin at the middle of the body; the head is above. face: happy | laugh | cry | sleep
+ const dk = '#3b2f2a';
+ const tailCurl = (c, e) => P('M20 22Q42 20 38 2Q36 -8 28 -4', 'none', e, 7) + P('M20 22Q42 20 38 2Q36 -8 28 -4', 'none', c, 4);
+ const SP = {
+  pogg: {classic: true, skin: '#f6d5b3', edge: '#d9ab82', wrap: '#9ad0f0', wedge: '#6fb0dc', blush: '#ffa3a3',
+   back: () => C(-27, -33, 5.5, '#f6d5b3', '#d9ab82', 1.5) + C(27, -33, 5.5, '#f6d5b3', '#d9ab82', 1.5), face: () => '',
+   front: () => P('M-5 -60Q0 -72 9 -62Q4 -62 -5 -60Z', '#8a5a3a', '#8a5a3a', 2)},
+  milo: {skin: '#dba363', edge: '#9a6a3a', wrap: '#f9b9a7', wedge: '#e48f7e',
+   back: () => P('M-20 -54Q-42 -52 -38 -20Q-26 -18 -19 -34Z', '#8d633e', '#6b4a2a', 2) + P('M20 -54Q42 -52 38 -20Q26 -18 19 -34Z', '#8d633e', '#6b4a2a', 2),
+   face: () => E(-10, -36, 10, 11, '#8d633e').replace('/>', ' opacity=".9"/>') + E(0, -23, 14, 10, '#f6dfb4'),
+   front: f => E(0, -29, 5.5, 3.8, '#3b2a20') + C(-1.6, -30.2, 1.2, '#fff') + (f === 'happy' || f === 'laugh' ? P('M-3 -18Q0 -9 3 -18Z', '#ff7e93', '#d8566e', 1.2) : '')},
+  luna: {skin: '#dcc6df', edge: '#88718d', wrap: '#ead7ee', wedge: '#b68ebc',
+   back: () => P('M-13 -56Q-27 -98 -13 -96Q2 -92 -5 -58Z', '#dcc6df', '#88718d', 2) + P('M13 -56Q27 -98 13 -96Q-2 -92 5 -58Z', '#dcc6df', '#88718d', 2) + P('M-12 -62Q-19 -88 -13 -89Q-6 -86 -8 -62Z', '#d698b0', 'none', 0) + P('M12 -62Q19 -88 13 -89Q6 -86 8 -62Z', '#d698b0', 'none', 0),
+   face: () => E(0, -24, 11, 8, '#fff0f3'),
+   front: f => P('M-3.5 -29H3.5L0 -25Z', '#bd8196', '#bd8196', 1.5) + (f === 'happy' ? R(-3.5, -19, 3.4, 5, '#fff', 1.2, '#d9c3dc') + R(.1, -19, 3.4, 5, '#fff', 1.2, '#d9c3dc') : '')},
+  pip: {skin: '#f8b6c0', edge: '#d98a9e', wrap: '#c5ecde', wedge: '#8fcab7',
+   back: () => P('M-19 -56L-35 -72Q-38 -52 -26 -46Z', '#f39cae', '#d98a9e', 2) + P('M19 -56L35 -72Q38 -52 26 -46Z', '#f39cae', '#d98a9e', 2), tail: () => P('M18 24Q34 18 30 8Q26 2 32 -2', 'none', '#d98a9e', 3.5),
+   face: () => E(0, -25, 12, 9, '#f592a6', '#d98a9e', 1.5),
+   front: () => E(-4, -25, 1.9, 2.6, '#a8566a') + E(4, -25, 1.9, 2.6, '#a8566a')},
+  ziggy: {skin: '#c8935f', edge: '#8d5f35', wrap: '#ffd88f', wedge: '#e9ae4c',
+   back: () => C(-28, -34, 10, '#c8935f', '#8d5f35', 2) + C(28, -34, 10, '#c8935f', '#8d5f35', 2) + C(-28, -34, 5.5, '#f3cfa3') + C(28, -34, 5.5, '#f3cfa3'), tail: () => tailCurl('#c8935f', '#8d5f35'),
+   face: () => P('M-19 -38Q-13 -50 0 -42Q13 -50 19 -38Q22 -22 0 -14Q-22 -22 -19 -38Z', '#f5dcb8', 'none', 0),
+   front: () => E(-2.5, -27, 1.2, 1.6, '#7a5030') + E(2.5, -27, 1.2, 1.6, '#7a5030')},
+  log: {skin: '#b99a76', edge: '#7a5a3c', wrap: '#cfe3b8', wedge: '#9fbf7e',
+   back: () => C(-26, -42, 6, '#b99a76', '#7a5a3c', 1.5) + C(26, -42, 6, '#b99a76', '#7a5a3c', 1.5), tail: () => '',
+   face: () => E(0, -30, 20, 17, '#f0e2c8') + `<path d="M-18 -40Q-6 -40 -2 -30Q-12 -22 -20 -32Z" fill="#5a4330"/><path d="M18 -40Q6 -40 2 -30Q12 -22 20 -32Z" fill="#5a4330"/>`,
+   front: () => E(0, -27, 4.6, 3.2, '#3b2a20') + C(-1.4, -28.2, 1, '#fff')},
+  nate: {skin: '#99a3b5', edge: '#5c6678', wrap: '#c2e4f8', wedge: '#8cc0e2', white: false,
+   back: () => P('M-10 -60Q-6 -74 0 -64Q6 -74 10 -60', 'none', '#7a8499', 3.5) + P('M-27 -20Q-40 -2 -26 8M27 -20Q40 -2 26 8', 'none', '#5c6678', 8),
+   face: () => P('M-19 -38Q-12 -52 0 -44Q12 -52 19 -38Q22 -20 0 -13Q-22 -20 -19 -38Z', '#f8f9fc', 'none', 0),
+   front: () => P('M-5 -27Q0 -31 5 -27Q4 -21 0 -19Q-4 -21 -5 -27Z', '#f2a73e', '#c9771c', 1.2)},
+  dessa: {skin: '#5fbcec', edge: '#1f4f96', wrap: '#ffc0dc', wedge: '#f06aa6', white: true,
+   back: () => P('M-8 -58Q-16 -78 -4 -72Q0 -86 8 -68Q14 -78 16 -60', '#2f86d0', '#1f4f96', 2),
+   face: () => E(0, -18, 12, 6, '#f7c531'),
+   front: () => P('M-5 -28Q0 -33 5 -28Q4 -20 0 -16Q-3 -21 -5 -28Z', '#2f3b73', '#1c2448', 1.2) + P('M-3 -21Q0 -18 3 -21Q1 -15 0 -15Z', '#1c2448', 'none', 0)},
+  paul: {skin: '#6b4630', edge: '#2a1c14', wrap: '#e8e8e8', wedge: '#222222',
+   back: () => C(-24, -46, 6.5, '#4a3020', '#2a1c14', 1.5) + C(24, -46, 6.5, '#4a3020', '#2a1c14', 1.5),
+   face: () => P('M-22 -42Q0 -52 22 -42Q0 -48 -22 -42Z', '#d9a066', 'none', 0) + P('M-18 -36Q-8 -40 0 -36Q8 -40 18 -36Q16 -26 0 -28Q-16 -26 -18 -36Z', '#2e1f15', 'none', 0) + E(0, -22, 10, 7, '#ecc89c'),
+   front: () => P('M-4 -26Q0 -29 4 -26Q3 -22 0 -21Q-3 -22 -4 -26Z', '#1c120c', 'none', 0)},
+  otto: {eyeR: 4.8, skin: '#a77ae8', edge: '#5a3a9a', wrap: '#9468de', wedge: '#5a3a9a',
+   tail: () => [[-26, 26, -34, 40], [-12, 32, -16, 48], [12, 32, 16, 48], [26, 26, 34, 40]].map(t => P(`M${t[0]} ${t[1]}Q${t[2]} ${t[3] - 2} ${t[2] + (t[2] < 0 ? 6 : -6)} ${t[3] + 4}`, 'none', '#5a3a9a', 9) + P(`M${t[0]} ${t[1]}Q${t[2]} ${t[3] - 2} ${t[2] + (t[2] < 0 ? 6 : -6)} ${t[3] + 4}`, 'none', '#a77ae8', 6)).join(''),
+   back: () => '', face: () => C(-12, -52, 3, '#e9dcff') + C(4, -58, 2.6, '#e9dcff') + C(16, -50, 3.2, '#e9dcff'), front: () => ''},
+  zeca: {eyeR: 3, skin: '#e0a468', edge: '#6b4228', wrap: '#ffe071', wedge: '#e0a52a',
+   back: () => C(-22, -57, 8, '#e0a468', '#6b4228', 1.5) + C(22, -57, 8, '#e0a468', '#6b4228', 1.5) + C(-22, -56, 4, '#a26f55') + C(22, -56, 4, '#a26f55'),
+   face: () => E(0, -21, 17, 12.5, '#a26f55', '#6b4228', 1.5),
+   front: () => E(0, -27, 8.6, 5, '#6a4636') + E(-2.8, -28.8, 2.6, 1.2, '#a07663') + C(-3, -26, 1, '#2a1c17') + C(3, -26, 1, '#2a1c17')},
+  nat: {skin: '#d9a066', edge: '#9a6a3a', wrap: '#ffe38f', wedge: '#e5b94a',
+   back: () => E(-16, -64, 8.5, 20, '#d9a066', '#9a6a3a', 2).replace('/>', ' transform="rotate(-14 -16 -64)"/>') + E(16, -64, 8.5, 20, '#d9a066', '#9a6a3a', 2).replace('/>', ' transform="rotate(14 16 -64)"/>') +
+    E(-16, -63, 4.5, 14, '#f0a0ab').replace('/>', ' transform="rotate(-14 -16 -63)"/>') + E(16, -63, 4.5, 14, '#f0a0ab').replace('/>', ' transform="rotate(14 16 -63)"/>'),
+   tail: () => P('M12 26Q36 34 40 14', 'none', '#9a6a3a', 9) + P('M12 26Q36 34 40 14', 'none', '#d9a066', 6),
+   face: () => E(0, -24, 12, 9, '#f7e2bf'),
+   front: () => E(0, -29, 6.2, 4, '#3b2a20') + C(-2, -30.4, 1.3, '#fff')}
+ };
+ const baby = (face, s = 1) => `@@BABY:${face}:${s}@@`;
+ const babyArt = (face, s = 1) => {
+  const sp = SP[window.PoggCharacters?.current?.id] || SP.pogg, skin = sp.skin, edge = sp.edge;
+  const old = sp.classic, eye = (x) => old ? C(x * .9, -34, 2.8, dk) + C(x * .9 + (x < 0 ? 1 : 1), -35, .9, '#fff') : (sp.white ? E(x, -35, 7.5, 9.5, '#fff', edge, 1.2) + C(x + (x < 0 ? 1.5 : -1.5), -34, 3.4, dk) : C(x, -34, sp.eyeR || 4.1, dk)) + C(x - 1.4, -36, 1.4, '#fff') + C(x + 1.6, -32, .7, '#fff');
   const faces = {
-   happy: C(-9, -34, 2.8, '#3b2f2a') + C(9, -34, 2.8, '#3b2f2a') + C(-8, -35, .9, '#fff') + C(10, -35, .9, '#fff') + P('M-7 -22Q0 -15 7 -22', 'none', '#a8574e', 2.6),
-   laugh: P('M-14 -33Q-9 -40 -4 -33M4 -33Q9 -40 14 -33', 'none', ink, 2.8) + P('M-9 -25Q0 -9 9 -25Z', '#8a3a3a', '#8a3a3a', 2) + E(0, -17, 4, 2.6, '#ff8a9a'),
+   happy: eye(-10) + eye(10) + P(old ? 'M-7 -22Q0 -15 7 -22' : 'M-6 -21Q0 -14 6 -21', 'none', '#a8574e', 2.6),
+   laugh: P(old ? 'M-14 -33Q-9 -40 -4 -33M4 -33Q9 -40 14 -33' : 'M-15 -33Q-10 -41 -5 -33M5 -33Q10 -41 15 -33', 'none', ink, 2.8) + P('M-9 -25Q0 -9 9 -25Z', '#8a3a3a', '#8a3a3a', 2) + E(0, -17, 4, 2.6, '#ff8a9a'),
    cry: P('M-14 -34Q-9 -30 -4 -34M4 -34Q9 -30 14 -34', 'none', ink, 2.8) + P('M-14 -43L-5 -40M14 -43L5 -40', 'none', ink, 2.6) + E(0, -19, 7, 8, '#8a3a3a', '#8a3a3a', 1) + E(0, -15, 4, 3, '#ff8a9a') +
     [-1, 1].map((d, i) => P(`M${d * 14} -30Q${d * 17} -18 ${d * 15} -8`, 'none', '#9bdcff', 3.5) + `<path class="baby-tear" style="animation-delay:${i * .6}s" d="M${d * 14} -29 c-4 7 -4 12 0 13 c4 -1 4 -6 0 -13z" fill="#8fd8ff" stroke="#4aa8e0" stroke-width="1.4"/>`).join(''),
    sleep: P('M-14 -34Q-9 -30 -4 -34M4 -34Q9 -30 14 -34', 'none', ink, 2.8) + P('M-3 -22Q0 -20 3 -22', 'none', '#a8574e', 2.4)
   };
-  const blush = face === 'cry' ? '#ff6f86' : '#ffa3a3';
-  return `<g transform="scale(${s})">` +
-   P('M-22 -8Q-27 18 -14 30Q0 37 14 30Q27 18 22 -8Q0 -2 -22 -8Z', '#9ad0f0', '#6fb0dc', 2.5) + C(0, 12, 2.5, '#fff') +
-   C(-25, 6, 7, skin, edge, 1.5) + C(25, 6, 7, skin, edge, 1.5) + C(-10, 33, 7, skin, edge, 1.5) + C(10, 33, 7, skin, edge, 1.5) +
-   C(-27, -33, 5.5, skin, edge, 1.5) + C(27, -33, 5.5, skin, edge, 1.5) + C(0, -34, 27, skin, edge, 2) +
-   P('M-5 -60Q0 -72 9 -62Q4 -62 -5 -60Z', hair, hair, 2) +
-   E(-16, -26, 5.5, 3.2, blush) .replace('/>', ' opacity=".45"/>') + E(16, -26, 5.5, 3.2, blush).replace('/>', ' opacity=".45"/>') +
-   faces[face] + '</g>';
+  const blush = face === 'cry' ? '#ff6f86' : (sp.blush || '#ff9aa8'), by = old ? -26 : -25, bx = old ? 16 : 17, bo = old ? '.45' : '.55';
+  return `<g transform="scale(${s})">` + (sp.tail ? sp.tail() : '') +
+   P('M-22 -8Q-27 18 -14 30Q0 37 14 30Q27 18 22 -8Q0 -2 -22 -8Z', sp.wrap, sp.wedge, 2.5) + C(0, 12, 2.5, '#fff') + (old ? '' : C(-6, 20, 1.6, '#fff').replace('/>', ' opacity=".7"/>') + C(7, 5, 1.6, '#fff').replace('/>', ' opacity=".7"/>')) +
+   C(-25, 6, 7, skin, edge, 1.5) + C(25, 6, 7, skin, edge, 1.5) + C(-10, 33, old ? 7 : 7.5, skin, edge, 1.5) + C(10, 33, old ? 7 : 7.5, skin, edge, 1.5) +
+   sp.back() + C(0, -34, 27, skin, edge, 2) + sp.face() +
+   E(-bx, by, 5.5, old ? 3.2 : 3.4, blush).replace('/>', ` opacity="${bo}"/>`) + E(bx, by, 5.5, old ? 3.2 : 3.4, blush).replace('/>', ` opacity="${bo}"/>`) +
+   faces[face] + sp.front(face) + '</g>';
  };
+ const resolve = text => text.replace(/@@BABY:(\w+):([\d.]+)@@/g, (m, f, s) => babyArt(f, +s));
  const crib = (face) => R(120, 222, 140, 8, '#c79a62', 3) + P('M124 222V306M154 222V306M184 222V306M214 222V306M244 222V306', 'none', '#d9b27a', 5) + R(116, 300, 150, 9, '#b28a50', 3) + R(134, 252, 112, 52, '#cfe6f5', 10) + P('M134 268H246', 'none', '#9fc4de', 3);
- const add = (key, label, face, cues, pose, stage = '', prop = '', front = false, fixed = false, duration = 6200) => { defs[key] = {label, ambience: 'room', cues: [], pose, stage, prop, front, duration, face, fixed}; };
+ const add = (key, label, face, cues, pose, stage = '', prop = '', front = false, fixed = false, duration = 6200) => { defs[key] = {label, ambience: 'room', cues: [], pose, get stage() { return resolve(stage); }, prop, front, duration, face, fixed}; };
  const feet = (t, hip, stride, lift) => [hip + Math.sin(t) * stride, 317 - Math.max(0, Math.cos(t)) * lift, Math.cos(t) * 8];
 
  // 1. BABY: cradle a baby gently

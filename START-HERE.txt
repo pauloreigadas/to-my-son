@@ -13,7 +13,7 @@ Picture mode: select a picture; swipe or use arrows for more.
 
 The first ten actions now have matching illustrated settings, including a kitchen, road, art room, theater, and swimming pool.
 
-Choose Pogg, Milo the dog, Luna the rabbit, Pip the pig, or Ziggy the monkey when the app opens.
+Choose Pogg, Milo the dog, Luna the rabbit, Pip the pig, Ziggy the monkey, Log the sloth, Nate the penguin, Nat the kangaroo, Zeca the capybara, or Otto the octopus when the app opens.
 Use the character button at the top to switch friends anytime. All 67 actions use the selected friend.
 
 All 67 actions now have articulated animation, illustrated locations, synchronized sound effects and gentle background ambience. Use Sound off to mute both effects and ambience.

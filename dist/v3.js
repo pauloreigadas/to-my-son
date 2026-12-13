@@ -28,6 +28,7 @@
   function paintCoins() { coinPill.innerHTML = `${COIN}<b>${coins}</b><small>${t('coins.word')}</small>`; coinPill.setAttribute('aria-label', t('coins.aria', {n: coins})); }
   document.addEventListener('pogg:sticker', () => addCoins(5, t('coins.why.sticker')));
   document.addEventListener('pogg:daily', () => addCoins(20, t('coins.why.daily')));
+  document.addEventListener('pogg:page', () => addCoins(15, t('coins.why.page')));
 
   /* ================= panels / tabs ================= */
   const modes = document.querySelector('.modes');
@@ -217,19 +218,32 @@
   let owned = new Set(store.get('pogg-v2-owned', []));
   let worn = store.get('pogg-v2-outfit', {});
   let preview = null, temp = null;
+  const shownNow = () => temp ? temp : {...worn, ...(preview ? {[preview.slot]: preview.id} : {})};
+  // a small copy of the playing friend in the shop dialog, wearing the outfit plus the item being tried on
+  function mirror() {
+    const C = window.PoggCharacters, c = C?.current || C?.catalog[0];
+    if (!c) return '';
+    const box = document.createElement('div'); box.innerHTML = C.art(c, 'mir-');
+    const q = id => box.querySelector(`[id="mir-${id}"]`), svg = box.querySelector('svg'), on = shownNow(), slot = s => art[s][on[s]]?.[3] || '';
+    const hs = q('headScale'), rig = q('headRig');
+    if (rig) rig.insertAdjacentHTML('beforeend', `<g${hs ? ` transform="${hs.getAttribute('transform')}"` : ''}>${slot('hat')}</g>`);
+    (q('faceTurn') || rig)?.insertAdjacentHTML('beforeend', `<g>${slot('glasses')}</g>`);
+    svg?.insertAdjacentHTML('beforeend', `<g>${slot('neck')}</g>`);
+    return box.innerHTML;
+  }
   function dress() {
-    document.getElementById('v3Head')?.remove(); document.getElementById('v3Body')?.remove();
+    document.getElementById('v3Head')?.remove(); document.getElementById('v3Face')?.remove(); document.getElementById('v3Body')?.remove();
     const headRig = $('headRig'), svg = $('pogg');
     if (!headRig || !svg) return;
-    const shown = temp ? temp : {...worn, ...(preview ? {[preview.slot]: preview.id} : {})};
-    const slot = s => art[s][shown[s]]?.[3] || '';
+    const slot = s => art[s][shownNow()[s]]?.[3] || '';
     const NS = 'http://www.w3.org/2000/svg';
-    const head = document.createElementNS(NS, 'g'); head.id = 'v3Head'; head.innerHTML = slot('glasses') + slot('hat'); headRig.append(head);
+    const head = document.createElementNS(NS, 'g'); head.id = 'v3Head'; head.innerHTML = slot('hat'); const hs = $('headScale'); if (hs) head.setAttribute('transform', hs.getAttribute('transform')); headRig.append(head);
+    const face = document.createElementNS(NS, 'g'); face.id = 'v3Face'; face.innerHTML = slot('glasses'); ($('faceTurn') || headRig).append(face);
     const body = document.createElementNS(NS, 'g'); body.id = 'v3Body'; body.innerHTML = slot('neck'); svg.append(body);
   }
   // characters.js swaps the art inside <svg id="pogg">, so watch that; ignore our own outfit nodes to avoid a loop.
   new MutationObserver(records => {
-    const ours = n => n.id === 'v3Body' || n.id === 'v3Head';
+    const ours = n => n.id === 'v3Body' || n.id === 'v3Head' || n.id === 'v3Face';
     if (records.every(r => [...r.addedNodes, ...r.removedNodes].every(ours))) return;
     dress();
   }).observe($('pogg'), {childList: true});
@@ -280,12 +294,13 @@
         return `<div class="v3-prod bought${on ? ' wearing' : ''}"><button type="button" class="art" data-wear="${i.key}" aria-pressed="${on}"><span>${i.icon}</span></button><b>${i.name}</b><button type="button" class="wear${on ? ' on' : ''}" data-wear="${i.key}">${on ? t('store.takeoff') : t('store.wear')}</button></div>`;
       }).join('') || `<div class="v3-empty">${mine.length ? t('store.nothing') : t('store.empty') + '<br>' + t('store.visit')}<br><button class="go" type="button" id="goStore">🛍️ ${t('store.open')}</button></div>`;
     }
-    ward.innerHTML = `<button class="v2-close" aria-label="${t('ui.close')}">×</button>
-      <div class="v3-shophead"><h2>${tab === 'bundles' ? '🎁 ' + t('store.tab.bundles') : tab === 'store' ? '🛍️ ' + t('store.title') : '👕 ' + t('store.ward')}</h2><button class="v3-wallet" id="walletBtn" type="button" title="${t('store.howto')}">${COIN}<b>${coins}</b> ${t('coins.word')}</button></div>
+    const trying = preview && t(`item.${preview.slot}.${preview.id}`), who = window.PoggCharacters?.current?.name || 'Pogg';
+    ward.innerHTML = `<div class="v3-shopbar"><h2>${tab === 'bundles' ? '🎁 ' + t('store.tab.bundles') : tab === 'store' ? '🛍️ ' + t('store.title') : '👕 ' + t('store.ward')}</h2><button class="v3-wallet" id="walletBtn" type="button" title="${t('store.howto')}">${COIN}<b>${coins}</b></button><button class="v2-close" aria-label="${t('ui.close')}">×</button></div>
       <div class="v3-tabs" role="tablist"><button type="button" role="tab" data-tab="store" aria-selected="${tab === 'store'}">🛍️ ${t('store.title')}</button><button type="button" role="tab" data-tab="bundles" aria-selected="${tab === 'bundles'}">🎁 ${t('store.tab.bundles')}</button><button type="button" role="tab" data-tab="wardrobe" aria-selected="${tab === 'wardrobe'}">👕 ${t('store.ward')} <small>${mine.length}/${items.length}</small></button></div>
-      <p class="v3-shophint">${tab === 'bundles' ? t('bundle.hint') : tab === 'store' ? t('store.hint.store') : t('store.hint.ward')}</p>
-      ${tab === 'bundles' ? '' : `<div class="v3-fchips">${chips}</div>`}<div class="${tab === 'bundles' ? 'v3-bundles' : 'v3-grid'}">${cards}</div>
-      ${tab === 'wardrobe' && mine.length ? `<div class="v3-foot"><button class="v3-ghost" id="wClear" type="button">${t('store.clear')}</button></div>` : ''}`;
+      <div class="v3-shopbody${tab === 'bundles' ? ' solo' : ''}">
+      ${tab === 'bundles' ? '' : `<aside class="v3-mirror${preview ? ' trying' : ''}" title="${tab === 'store' ? t('store.hint.store') : t('store.hint.ward')}"><div class="v3-mirart" aria-hidden="true">${mirror()}</div><b>${trying || who}</b><small>${trying ? t('store.tryit') : tab === 'store' ? t('store.tryit') : t('store.ward')}</small></aside>`}
+      <div class="v3-shopmain">${tab === 'bundles' ? `<p class="v3-shophint">${t('bundle.hint')}</p>` : `<div class="v3-fchips">${chips}</div>`}<div class="${tab === 'bundles' ? 'v3-bundles' : 'v3-grid'}">${cards}</div>
+      ${tab === 'wardrobe' && mine.length ? `<div class="v3-foot"><button class="v3-ghost" id="wClear" type="button">${t('store.clear')}</button></div>` : ''}</div></div>`;
     ward.querySelector('.v2-close').onclick = () => ward.close();
     ward.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { filterSlot = 'all'; shop(b.dataset.tab); });
     ward.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => { filterSlot = b.dataset.slot; shop(); });
@@ -323,7 +338,7 @@
       <div class="v3-bigcoin"><svg class="coin" viewBox="0 0 24 24" aria-hidden="true">${COIN.replace(/<svg[^>]*>|<\/svg>/g, '')}</svg><b>${coins}</b><span>${t('coins.word')}</span></div>
       <p>${t('coins.about')}</p>
       <h3 class="v3-slot">${t('coins.how')}</h3>
-      <ul class="v3-earn"><li><i>🎮</i><span>${t('coins.e1')}</span><b>${t('coins.range')}</b></li><li><i>⭐</i><span>${t('coins.e2')}</span><b>+5</b></li><li><i>📅</i><span>${t('coins.e3')}</span><b>+20</b></li><li><i>🎬</i><span>${t('coins.e4')}</span><b>+2</b></li></ul>
+      <ul class="v3-earn"><li><i>🎮</i><span>${t('coins.e1')}</span><b>${t('coins.range')}</b></li><li><i>⭐</i><span>${t('coins.e2')}</span><b>+5</b></li><li><i>📅</i><span>${t('coins.e3')}</span><b>+20</b></li><li><i>🎬</i><span>${t('coins.e4')}</span><b>+2</b></li><li><i>📒</i><span>${t('coins.e5')}</span><b>+15</b></li></ul>
       <div class="v3-foot"><button class="go" id="coinGo" type="button">🛍️ ${t('coins.go')}</button></div>`;
     coinDlg.querySelector('.v2-close').onclick = () => coinDlg.close();
     $('coinGo').onclick = () => { coinDlg.close(); shop('store'); };

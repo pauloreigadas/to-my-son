@@ -29,6 +29,7 @@
   const wallet = el('button', 'v4-wallet', ''); wallet.type = 'button'; wallet.title = T('coins.tip');
   wallet.onclick = () => window.PoggV3?.coinsInfo();
   modes.append(wallet);
+  [['spellingTab', 'tab.spell'], ['pictureTab', 'tab.picture'], ['guessTab', 'tab.games'], ['movieTab', 'tab.movie']].forEach(([id, k]) => { const s = document.getElementById(id)?.querySelector('span'); if (s) { s.dataset.i18n = k; s.textContent = T(k); } });
   const paintWallet = () => { const n = document.querySelector('.v3-coins b')?.textContent || '0'; wallet.innerHTML = `${window.PoggV3.COIN}<b>${n}</b><small>${T('coins.word')}</small>`; wallet.setAttribute('aria-label', T('coins.aria', {n})); };
   const coinSrc = q('.v3-coins'); if (coinSrc) new MutationObserver(paintWallet).observe(coinSrc, {childList: true, subtree: true}); paintWallet();
   const top = el('div', 'v4-groups'), bottom = el('div', 'v4-groups v4-bottom'); rail.append(top, bottom);
@@ -63,8 +64,8 @@
   /* player */
   const intro = q('.intro'); intro?.classList.add('v4-hello');
   panel('player', '👤', T('rail.me'), T('rail.me'), top, intro, q('.v3-who'), q('.v3-coins'), q('.v2-stats'), $('characterButton'));
-  /* character: one tap from the rail opens the picker (Pogg, Milo, Luna, Pip, Ziggy); it also shows who is playing */
-  const charIcons = {pogg: '🐸', milo: '🐶', luna: '🐰', pip: '🐷', ziggy: '🐵'};
+  /* character: one tap from the rail opens the picker (Pogg, Milo, Luna, Pip, Ziggy, Log, Nate, Nat, Zeca, Otto); it also shows who is playing */
+  const charIcons = {pogg: '🐸', milo: '🐶', luna: '🐰', pip: '🐷', ziggy: '🐵', log: '🦥', nate: '🐧', nat: '🦘', zeca: '🦫', otto: '🐙', dessa: '🦜', paul: '🦡'};
   const charBtn = el('button', 'v4-rb', '<i aria-hidden="true"></i><span></span>'); charBtn.type = 'button';
   const paintChar = () => { const c = window.PoggCharacters?.current; if (!c) return; charBtn.querySelector('i').textContent = charIcons[c.id] || '🙂'; charBtn.querySelector('span').textContent = c.name; charBtn.title = window.PoggI18n.t('char.switch', {name: c.name}); };
   charBtn.onclick = () => { closeFly(); $('characterButton').click(); };

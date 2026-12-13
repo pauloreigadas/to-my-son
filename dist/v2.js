@@ -206,19 +206,61 @@
     if (streak > 1) d.append(el('span', 'streak', `🔥 ${T('daily.streak', {n: streak})}`));
   }
 
-  /* ---------- sticker book ---------- */
-  const book = el('dialog', 'v2-book');
+  /* ---------- sticker book: one page per theme, mystery stickers are spelling clues, a full page pays coins ---------- */
+  const book = el('dialog', 'v2-book v2-sbook');
   book.setAttribute('aria-labelledby', 'v2BookTitle');
   const bookBtn = el('button', 'help v2-bookbtn', `📒 <span>${T('ui.stickers')}</span>`); bookBtn.type = 'button';
+  const PAGES = [['animals', '🐾'], ['feelings', '💛'], ['babies', '👶'], ['sports', '⚽'], ['games', '🎮'], ['adventure', '🚀'], ['music', '🎸'], ['home', '🏠'], ['bundles', '🎁']];
+  const PAGE_COINS = 15;
+  const pageKeys = cat => playable.filter(k => catOf[k] === cat);
+  const pageFull = cat => { const ks = pageKeys(cat); return ks.length > 0 && ks.every(k => tried.has(k)); };
+  // pay every full page once (also pages filled before the book had rewards); returns true if one was paid
+  function claimPages() {
+    const paid = new Set(store.get('pogg-v2-pages', [])); let any = false;
+    PAGES.forEach(([cat]) => { if (!paid.has(cat) && pageFull(cat)) { paid.add(cat); any = true; emit('pogg:page', cat); say('📒 ' + T('book.pagewin', {page: T('chip.' + cat)})); confetti(70); audio()?.ui('win'); } });
+    if (any) store.set('pogg-v2-pages', [...paid]);
+    return any;
+  }
+  const clue = k => [...W(k).toUpperCase()].map((ch, i) => i === 0 || !/\p{L}/u.test(ch) ? ch : '_').join(' ');
+  // a mystery sticker opens Spelling with a clue that stays until the word is played
+  function spellClue(k) {
+    book.close(); $('spellingTab')?.click();
+    document.querySelector('.v2-spellclue')?.remove();
+    const tip = el('div', 'v2-spellclue', `<i aria-hidden="true">${A[k].icon}</i><span>${T('book.spellhint')}</span><b>${clue(k)}</b><button type="button" aria-label="${T('ui.close')}">×</button>`);
+    tip.querySelector('button').onclick = () => tip.remove();
+    $('spelling')?.prepend(tip);
+    const w = $('word'); if (w) { w.value = W(k).charAt(0).toUpperCase(); w.focus(); }
+    const done = e => { if (e.detail === k) { tip.remove(); document.removeEventListener('pogg:sticker', done); } };
+    document.addEventListener('pogg:sticker', done);
+  }
+  let page = null;
   function openBook() {
-    book.innerHTML = `<button class="v2-close" aria-label="${T('book.close')}">×</button><h2 id="v2BookTitle">${T('book.title')}</h2><p>${T('book.count', {a: triedN(), b: playable.length})}</p><div class="v2-stickers"></div>`;
+    claimPages();
+    const seen = new Set(store.get('pogg-v2-bookseen', [])), paid = new Set(store.get('pogg-v2-pages', []));
+    const pages = PAGES.filter(([cat]) => pageKeys(cat).length);
+    if (!page || !pages.some(p => p[0] === page)) page = (pages.find(([cat]) => !pageFull(cat)) || pages[0])?.[0];
+    const ks = pageKeys(page), got = ks.filter(k => tried.has(k)).length, full = got === ks.length, coinsOn = !!window.PoggV3;
+    book.innerHTML = `<div class="v2-sbar"><h2 id="v2BookTitle">📒 ${T('book.title')}</h2><span class="v2-stotal">${triedN()}/${playable.length}</span><button class="v2-close" aria-label="${T('book.close')}">×</button></div>
+      <div class="v2-spages" role="tablist">${pages.map(([cat, icon]) => { const n = pageKeys(cat), g = n.filter(k => tried.has(k)).length;
+        return `<button type="button" role="tab" data-page="${cat}" aria-selected="${cat === page}" class="${g === n.length ? 'full' : ''}">${icon} ${T('chip.' + cat)} <small>${g === n.length ? '✓' : g + '/' + n.length}</small></button>`; }).join('')}</div>
+      <div class="v2-sprog"><div class="v2-sbarfill"><i style="width:${Math.round(100 * got / ks.length)}%"></i></div><span>${full ? '✓ ' + T('book.pagedone') : coinsOn && !paid.has(page) ? T('book.reward', {n: PAGE_COINS}) : got + '/' + ks.length}</span></div>
+      <p class="v2-stip">${T('book.tip')}</p>
+      <div class="v2-stickers" data-page="${page}"></div>`;
     const grid = book.querySelector('.v2-stickers');
-    playable.forEach(k => {
-      const got = tried.has(k), b = el('button', 'v2-sticker' + (got ? ' got' : ''), `<span>${got ? A[k].icon : '❓'}</span><b>${got ? W(k).toUpperCase() : '???'}</b>${got && A[k].isNew ? '<i>✦</i>' : ''}`);
-      b.type = 'button'; b.disabled = !got; b.onclick = () => { book.close(); play(k); }; grid.append(b);
+    ks.forEach((k, i) => {
+      const has = tried.has(k), fresh = has && !seen.has(k);
+      const b = el('button', 'v2-sticker' + (has ? ' got' : ' mystery') + (fresh ? ' fresh' : ''), has
+        ? `<span>${A[k].icon}</span><b>${W(k).toUpperCase()}</b>${A[k].isNew ? '<i>✦</i>' : ''}`
+        : `<span class="shade" aria-hidden="true">${A[k].icon}</span><b>${clue(k)}</b><em>❓</em>`);
+      b.type = 'button'; b.style.setProperty('--r', `${((i * 37) % 7) - 3}deg`); b.style.setProperty('--d', `${i * 40}ms`);
+      b.setAttribute('aria-label', has ? W(k) : T('book.mystery', {clue: clue(k)}));
+      b.onclick = () => { if (has) { book.close(); play(k); } else spellClue(k); };
+      grid.append(b);
     });
+    store.set('pogg-v2-bookseen', [...tried]);
+    book.querySelectorAll('[data-page]').forEach(b => { if (b.tagName === 'BUTTON') b.onclick = () => { audio()?.ui('chip'); page = b.dataset.page; openBook(); }; });
     book.querySelector('.v2-close').onclick = () => book.close();
-    book.showModal();
+    if (!book.open) book.showModal();
   }
   bookBtn.onclick = openBook;
   book.onclick = e => { if (e.target === book) book.close(); };
@@ -263,6 +305,7 @@
     }
     store.set('pogg-v2-daily', {date: today, done: daily.done});
     if (message) say(message);
+    if (first) setTimeout(claimPages, 1400);
     paint();
   }
   const lvl = el('div', 'v2-lvlup'); lvl.setAttribute('aria-live', 'polite'); document.body.append(lvl);

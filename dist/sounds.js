@@ -44,7 +44,7 @@ window.PoggAudio = (() => {
 
  // Cute vocal synth: a vibrato sawtooth "voice" shaped by two moving formant filters, so it sounds like soft little vowels instead of beeps.
  let pitch=1;
- const pitches={pogg:1,milo:.9,luna:1.3,pip:1.05,ziggy:1.45},formants={a:[800,1250],e:[550,1900],i:[330,2300],o:[520,900],u:[350,750],m:[260,1100]};
+ const pitches={pogg:1,milo:.9,luna:1.3,pip:1.05,ziggy:1.45,log:.8,nate:1.1,nat:1.15,zeca:1,otto:1.2,dessa:1.35,paul:.85},formants={a:[800,1250],e:[550,1900],i:[330,2300],o:[520,900],u:[350,750],m:[260,1100]};
  function vowel(t,f0,f1,d,v=.2,v1='a',v2=v1,o={}){
  const k=(o.fixed?1:pitch)*(o.fixed?1:1+(Math.random()-.5)*.05);f0*=k;f1*=k;if(o.h)noise(t,Math.min(.05,d*.5),.07,2800);
  const src=ctx.createOscillator(),lfo=ctx.createOscillator(),lfoGain=ctx.createGain(),mix=ctx.createGain(),out=ctx.createGain(),parts=[];
@@ -83,12 +83,19 @@ window.PoggAudio = (() => {
  });
  chord.forEach(f=>tone(t,f,at-t+.1,.05,'sine'));
  };
- // Each friend has a signature sound: Pogg pops, Milo yips, Luna squeaks, Pip oinks, Ziggy chatters.
+ // Each friend has a signature sound: Pogg pops, Milo yips, Luna squeaks, Pip oinks, Ziggy chatters, Log sighs slowly, Nate honks, Nat clucks and thumps, Zeca whistles, Otto blubs.
  let who='pogg';
  function signature(t,soft=1){switch(who){
  case 'milo':vowel(t,620,400,.09,.2*soft,'a','o',{fixed:true,q:4});noise(t,.05,.05*soft,2000);vowel(t+.15,680,430,.09,.2*soft,'a','o',{fixed:true,q:4});break;
  case 'luna':vowel(t,1250,1750,.07,.14*soft,'i','i',{fixed:true,vib:0});vowel(t+.11,1350,1900,.07,.14*soft,'i','i',{fixed:true,vib:0});break;
  case 'pip':vowel(t,165,118,.15,.26*soft,'m','o',{fixed:true,q:3,depth:.04});vowel(t+.19,155,108,.18,.26*soft,'m','o',{fixed:true,q:3,depth:.04});noise(t,.3,.03*soft,900);break;
+ case 'log':vowel(t,210,175,.34,.2*soft,'u','o',{fixed:true,q:3,depth:.04});vowel(t+.42,235,170,.3,.16*soft,'o','u',{fixed:true,q:3,depth:.04});break;
+ case 'nate':vowel(t,560,430,.11,.2*soft,'a','a',{fixed:true,q:4,vib:0});vowel(t+.15,600,450,.14,.2*soft,'a','o',{fixed:true,q:4,vib:0});noise(t,.05,.03*soft,2400);break;
+ case 'nat':vowel(t,340,300,.07,.18*soft,'o','o',{fixed:true,q:4,vib:0});vowel(t+.1,390,330,.07,.18*soft,'o','a',{fixed:true,q:4,vib:0});tone(t+.24,95,.12,.14*soft);break;
+ case 'zeca':vowel(t,720,1000,.09,.17*soft,'i','e',{fixed:true,q:5,vib:0});vowel(t+.13,780,1060,.09,.15*soft,'i','e',{fixed:true,q:5,vib:0});break;
+ case 'paul':vowel(t,420,300,.1,.2*soft,'o','a',{fixed:true,q:4});vowel(t+.14,520,360,.08,.16*soft,'a','o',{fixed:true,q:4});noise(t,.06,.04*soft,900);break;
+ case 'dessa':vowel(t,880,1240,.08,.15*soft,'a','e',{fixed:true,q:5});vowel(t+.13,1050,1480,.08,.13*soft,'a','i',{fixed:true,q:5});break;
+ case 'otto':vowel(t,300,520,.08,.18*soft,'u','o',{fixed:true,q:4,vib:0});vowel(t+.1,380,600,.08,.16*soft,'u','o',{fixed:true,q:4,vib:0});vowel(t+.2,340,560,.08,.14*soft,'u','o',{fixed:true,q:4,vib:0});break;
  case 'ziggy':for(let i=0;i<4;i++)vowel(t+i*.12,480+(i%2)*140,540,.09,.2*soft,i%2?'a':'u','o',{fixed:true,vib:11});break;
  default:coo(t,300,540,.1,.15*soft,{fixed:true});tone(t+.08,880,.09,.05*soft);}}
  function purr(t,d){
@@ -279,8 +286,9 @@ window.PoggAudio = (() => {
  function setVolume(v){volume=Math.max(0,Math.min(1,v))*.7;if(master&&!muted)master.gain.setTargetAtTime(volume,ctx.currentTime,.02);}
  function setMusic(on){musicOn=!!on;if(!on&&musicBus)musicBus.gain.setTargetAtTime(0,ctx.currentTime,.05);}
  // Short interface sounds (taps, chimes, fanfare) that do not touch the running scene.
- function ui(kind){if(muted||!init())return;const go=()=>{const t=ctx.currentTime+.01,previous=activeOutput,g=ctx.createGain();g.connect(master);activeOutput=g;try{switch(kind){case 'tap':if(sample('tap',t,.2)){break}tone(t,660,.07,.12,'triangle',880);break;case 'chip':if(sample('tick',t,.2)){break}noise(t,.06,.07,2400);break;case 'chime':if(sample('confirm',t,.2)){break}melody(t,[784,988,1319],.09,.14,'triangle');break;case 'fav':if(sample('pluck',t,.18)){break}melody(t,[880,1175],.07,.12);break;case 'win':melody(t,[523,659,784,1047,1319],.09,.15,'triangle');break;case 'spell':melody(t,[523,587,659,698],.07,.11);noise(t,.05,.05,1800);break;case 'shutter':noise(t,.025,.24,2400);noise(t+.07,.035,.2,1700);tone(t+.12,1319,.08,.05);break;case 'gameon':melody(t,[392,523,659,784,1047],.06,.13,'triangle');tone(t+.34,1319,.18,.08);break;case 'clapper':noise(t,.14,.3,900);noise(t+.012,.07,.12,1600);tone(t,175,.05,.1);tone(t+.2,523,.1,.08);break;}}finally{activeOutput=previous;setTimeout(()=>g.disconnect(),1800)}};if(ctx.state==='suspended')ctx.resume().then(go).catch(()=>{});else go()}
+ function ui(kind){if(muted||!init())return;const go=()=>{const t=ctx.currentTime+.01,previous=activeOutput,g=ctx.createGain();g.connect(master);activeOutput=g;try{switch(kind){case 'tap':if(sample('tap',t,.2)){break}tone(t,660,.07,.12,'triangle',880);break;case 'chip':if(sample('tick',t,.2)){break}noise(t,.06,.07,2400);break;case 'chime':if(sample('confirm',t,.2)){break}melody(t,[784,988,1319],.09,.14,'triangle');break;case 'fav':if(sample('pluck',t,.18)){break}melody(t,[880,1175],.07,.12);break;case 'win':melody(t,[523,659,784,1047,1319],.09,.15,'triangle');break;case 'spell':melody(t,[523,587,659,698],.07,.11);noise(t,.05,.05,1800);break;case 'shutter':noise(t,.025,.24,2400);noise(t+.07,.035,.2,1700);tone(t+.12,1319,.08,.05);break;case 'gameon':melody(t,[392,523,659,784,1047],.06,.13,'triangle');tone(t+.34,1319,.18,.08);break;case 'squeak':tone(t,880,.07,.12,'sine',1480);tone(t+.07,1480,.1,.1,'sine',990);break;case 'ouch':noise(t,.09,.18,420);tone(t,330,.16,.16,'sine',150);tone(t+.17,240,.3,.14,'sine',95);break;case 'clapper':noise(t,.14,.3,900);noise(t+.012,.07,.12,1600);tone(t,175,.05,.1);tone(t+.2,523,.1,.08);break;}}finally{activeOutput=previous;setTimeout(()=>g.disconnect(),1800)}};if(ctx.state==='suspended')ctx.resume().then(go).catch(()=>{});else go()}
  function setCharacter(id){who=pitches[id]?id:'pogg';pitch=pitches[who];}
+ function hi(id){if(muted||!init())return;const go=()=>{const prev=who,t=ctx.currentTime+.01,previous=activeOutput,g=ctx.createGain();g.connect(master);activeOutput=g;try{setCharacter(id);cue('hello',t)}finally{setCharacter(prev);activeOutput=previous;setTimeout(()=>g.disconnect(),2200)}};if(ctx.state==='suspended')ctx.resume().then(go).catch(()=>{});else go()}
  setTimeout(loadSfx,500);
- return {isQuiet:action=>quiet.has(action),setSfx,get sfxReady(){return Object.keys(sfxBuf).length},play,stop,setMuted,setCharacter,setVolume,setMusic,ui,musicFor:action=>quiet.has(action)?tx('music.quiet'):musicThemes[musicAssignments[action]]?tx('music.'+musicAssignments[action]):'',get muted(){return muted},getVolume:()=>volume,get available(){return !!(window.AudioContext||window.webkitAudioContext)}};
+ return {hi,isQuiet:action=>quiet.has(action),setSfx,get sfxReady(){return Object.keys(sfxBuf).length},play,stop,setMuted,setCharacter,setVolume,setMusic,ui,musicFor:action=>quiet.has(action)?tx('music.quiet'):musicThemes[musicAssignments[action]]?tx('music.'+musicAssignments[action]):'',get muted(){return muted},getVolume:()=>volume,get available(){return !!(window.AudioContext||window.webkitAudioContext)}};
 })();

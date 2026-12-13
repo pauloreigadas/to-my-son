@@ -9,13 +9,14 @@
  const W = k => window.PoggI18n.word(k);
  const t = (key, vars) => window.PoggI18n.t(key, vars);
  const names = k => W(k).toUpperCase();
- let timers = [], keyHandler = null;
+ let timers = [], keyHandler = null; const hooks = [];
  const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
  function stop() {
   timers.forEach(clearTimeout); timers = [];
   if (keyHandler) { document.removeEventListener('keydown', keyHandler); keyHandler = null; }
   document.body.classList.remove('guessing');
   X.setTemp(null);
+  hooks.forEach(f => f());
  }
  const head = (title, sub, extra = '') => `<div class="v3-head"><button class="v3-ghost v3-back" id="gmBack" type="button">← ${t('ui.allgames')}</button><b>${title}</b><span>${sub || ''}</span>${extra}</div>`;
  const wire = () => { $('gmBack')?.addEventListener('click', () => { stop(); hub(); }); };
@@ -229,12 +230,12 @@
      <div class="v3-foot"><button class="v3-ghost" id="gmBk" type="button">⌫ ${t('g.spell.back')}</button><button class="v3-ghost" id="gmHt" type="button">💡 ${t('g.spell.hint')}</button><button class="v3-ghost" id="gmWa" type="button">↻ ${t('feel.watch')}</button><span id="gmMsg" role="status"></span></div>`; wire();
     panel.querySelectorAll('[data-t]').forEach(b => b.onclick = () => place(+b.dataset.t));
     $('gmBk').onclick = () => { put.pop(); draw(); };
-    $('gmHt').onclick = () => { const need = goal[put.length]; const t = tiles.find(x => x.ch === need && !put.some(p => p.idx === x.idx)); if (t) { hints++; place(t.idx); } };
+    $('gmHt').onclick = () => { const need = goal[put.length]; const tile = tiles.find(x => x.ch === need && !put.some(p => p.idx === x.idx)); if (tile) { hints++; place(tile.idx); } };
     $('gmWa').onclick = () => basePlay(key);
    };
    const place = idx => {
-    const t = tiles.find(x => x.idx === idx); if (!t || put.some(p => p.idx === idx) || put.length >= goal.length) return;
-    put.push(t); draw();
+    const tile = tiles.find(x => x.idx === idx); if (!tile || put.some(p => p.idx === idx) || put.length >= goal.length) return;
+    put.push(tile); draw();
     if (put.length === goal.length) {
      if (put.map(p => p.ch).join('') === goal) { document.body.classList.remove('guessing'); const g = Math.max(2, 5 - hints); score++; addCoins(g); confetti(26); audio()?.ui('chime');
       panel.querySelector('.v3-foot').innerHTML = `<span class="v3-result ok">✅ ${A[key].icon} ${names(key)}! +${g} ${COIN}</span><button class="go" id="gmNx" type="button">${i >= 5 ? t('guess.results') : t('guess.next') + ' ▶'}</button>`; hints = 0;
@@ -247,7 +248,7 @@
    keyHandler = e => {
     if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
     if (e.key === 'Backspace') { put.pop(); draw(); return; }
-    if (/^[a-z]$/i.test(e.key)) { const t = tiles.find(x => x.ch === e.key.toLowerCase() && !put.some(p => p.idx === x.idx)); if (t) place(t.idx); }
+    if (/^[a-z]$/i.test(e.key)) { const tile = tiles.find(x => x.ch === e.key.toLowerCase() && !put.some(p => p.idx === x.idx)); if (tile) place(tile.idx); }
    };
    document.addEventListener('keydown', keyHandler);
    draw();
@@ -256,5 +257,6 @@
  }
  register({id: 'spell', icon: '🔤', title: t('g.spell.title'), desc: t('g.spell.desc'), start: spellMenu});
 
- window.PoggGames = {list, stop};
+ // arcade.js (V4) reuses the helpers; onStop adds its own cleanup (loops, listeners)
+ window.PoggGames = {list, stop, register, onStop: f => hooks.push(f), head, wire, levelPicker, finish, LV};
 })();

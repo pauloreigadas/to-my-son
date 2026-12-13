@@ -209,3 +209,43 @@ button.v3-wallet{display:inline-flex;align-items:center;gap:7px;border:0;cursor:
 .v3-bundle .buy.no{filter:grayscale(.6);opacity:.8}.v3-bundle .need{font:700 11px 'DM Sans',sans-serif;opacity:.7}.v3-bundle .ok{font:800 13px 'DM Sans',sans-serif;color:#2f8f5b;font-style:normal}
 .arcade .v3-bundle{background:linear-gradient(160deg,#1c2457,#131943);border-color:var(--line);color:#fff;box-shadow:none}
 .arcade .v3-bundle .bh i{background:#ffffff12}.arcade .v3-bundle .ba button{background:#ffffff0d;border-color:#2e3a7a}.arcade .v3-bundle .ba button:hover{background:#22d3ee1a}.arcade .v3-bundle.bought{border-color:#2f8f5b}
+
+/* shop mirror: the playing friend, small, wearing what is being tried on */
+.v3-tryrow{display:flex;align-items:center;gap:14px;margin:4px 0 12px}
+.v3-tryrow .v3-shophint{margin:0!important;flex:1}
+.v3-mirror{flex:none;width:118px;height:148px;border-radius:20px;background:radial-gradient(circle at 50% 40%,#fff,#f1ecff);border:2px solid #e4dcff;display:grid;place-items:center;overflow:hidden}
+.v3-mirror svg{height:142px;width:auto}
+.v3-mirror.trying{border-color:#a78bfa;box-shadow:0 0 0 4px #a78bfa33}
+.v3-mirror.trying svg{animation:v3Mir .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes v3Mir{from{transform:scale(.88) translateY(6px)}}
+.arcade .v3-mirror{background:radial-gradient(circle at 50% 40%,#2a3474,#151b45);border-color:#3b4690}
+.arcade .v3-mirror.trying{border-color:#22d3ee;box-shadow:0 0 0 4px #22d3ee33}
+@media(prefers-reduced-motion:reduce){.v3-mirror.trying svg{animation:none}}
+/* ---- Store dialog, compact: slim header row, one-line tabs, friend preview fixed while the items scroll ---- */
+.v3-shop[open]{display:flex;flex-direction:column;height:min(820px,calc(100dvh - 40px));overflow:hidden;padding:16px 18px 0}
+.v3-shopbar{flex:none;display:flex;align-items:center;gap:10px}
+.v3-shopbar h2{margin:0;flex:1;font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v3-shopbar .v3-wallet{padding:6px 12px;font-size:15px;gap:6px}
+.v3-shopbar .v2-close{position:static;flex:none}
+.v3-shop .v3-tabs{flex:none;margin:12px 0 12px;overflow-x:auto;scrollbar-width:none}
+.v3-shop .v3-tabs button{padding:8px 10px;font-size:13px;white-space:nowrap}
+.v3-shopbody{flex:1;min-height:0;display:grid;grid-template-columns:clamp(150px,24%,200px) minmax(0,1fr);gap:16px}
+.v3-shopbody.solo{grid-template-columns:minmax(0,1fr)}
+.v3-shopmain{min-height:0;overflow-y:auto;padding:2px 6px 18px 2px;scrollbar-width:thin}
+.v3-shop .v3-mirror{width:auto;height:auto;align-self:start;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px 14px;text-align:center;color:#3b2f7a}
+.v3-shop .v3-mirart svg{height:clamp(150px,34vh,250px);width:auto;display:block}
+.v3-shop .v3-mirror b{font:800 14px 'DM Sans',sans-serif}
+.v3-shop .v3-mirror small{font:700 11px 'DM Sans',sans-serif;opacity:.65}
+.v3-shop .v3-mirror.trying .v3-mirart svg{animation:v3Mir .45s cubic-bezier(.3,1.5,.5,1)}
+.v3-shop .v3-mirror.trying svg{animation:none}
+.arcade .v3-shop .v3-mirror{color:#fff}
+.v3-shop .v3-fchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 0 10px;padding:2px 0 4px}.v3-shop .v3-fchips>*{flex:none}
+@media(max-width:640px){
+ .v3-shopbody{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px}
+ .v3-shop .v3-mirror{flex-direction:row;justify-content:center;gap:12px;padding:6px 12px;align-self:stretch}
+ .v3-shop .v3-mirart svg{height:110px}
+ .v3-shop .v3-mirror b{font-size:15px}
+ .v3-shopbar .v3-wallet b{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.v3-shop .v3-mirror.trying .v3-mirart svg{animation:none}}
+.v3-shop{max-width:none}

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Render scenes at chosen moments (manual animation clock) in headless Chrome and tile them into one PNG for review.
-usage: python3 tools/contact_sheet.py out.png astronaut,alien,ufo .25,.5,.75
+usage: [POGG_CHAR=milo] python3 tools/contact_sheet.py out.png astronaut,alien,ufo .25,.5,.75
 Every Store bundle is treated as owned, V4 is used (Pogg on the left). Needs Google Chrome on macOS."""
 import os,subprocess,sys,tempfile,json
 from concurrent.futures import ThreadPoolExecutor
@@ -12,7 +12,8 @@ page=open(os.path.join(DIST,'v4.html')).read()
 bundles=json.dumps([b for b in __import__('re').findall(r"id: '([a-z]+)'",open(os.path.join(DIST,'bundles.js')).read())])
 def shot(job):
     k,f=job;name='%s_%s'%(k,f.replace('.',''))
-    pre='<head><base href="file://%s/"><script>window.__e=[];window.onerror=function(m,s,l){window.__e.push(m+"@"+(s||"").split("/").pop()+":"+l)};localStorage.setItem("pogg-v3-welcomed","1");localStorage.setItem("pogg-v2-sound",JSON.stringify({vol:0,music:false}));localStorage.setItem("pogg-v2-bundles",%s);localStorage.setItem("pogg-v4-classic","1");window.__q=[];window.__t=0;window.requestAnimationFrame=function(f){__q.push(f);return __q.length};window.cancelAnimationFrame=function(){};performance.now=function(){return window.__t};</script>'%(DIST,json.dumps(bundles))
+    pre='<head><base href="file://%s/"><script>window.__e=[];window.onerror=function(m,s,l){window.__e.push(m+"@"+(s||"").split("/").pop()+":"+l)};localStorage.setItem("pogg-v3-welcomed","1");localStorage.setItem("pogg-character","@@CHAR@@");localStorage.setItem("pogg-v2-sound",JSON.stringify({vol:0,music:false}));localStorage.setItem("pogg-v2-bundles",%s);localStorage.setItem("pogg-v4-classic","1");localStorage.setItem("pogg-character",%s);window.__q=[];window.__t=0;window.requestAnimationFrame=function(f){__q.push(f);return __q.length};window.cancelAnimationFrame=function(){};performance.now=function(){return window.__t};</script>'%(DIST,json.dumps(bundles),json.dumps(os.environ.get("POGG_CHAR","pogg")))
+    pre=pre.replace("@@CHAR@@",os.environ.get("POGG_CHAR","pogg"))
     js='<script>setTimeout(function(){var c=document.getElementById("chooseCharacter");c&&c.click();window.__t=0;play("%s");var end=PoggScenes.durations["%s"]*%s;while(window.__t<end){window.__t+=33;var q=window.__q.splice(0);q.forEach(function(f){f(window.__t)})}},500);</script></body>'%(k,k,f)
     html=os.path.join(tmp,name+'.html');open(html,'w').write(page.replace('<head>',pre,1).replace('</body>',js))
     png=os.path.join(tmp,name+'.png')

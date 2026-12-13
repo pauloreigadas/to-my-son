@@ -81,11 +81,12 @@ window.PoggFace = (() => {
   const head = $('headRig'), actor = $('actor');
   if (!name || !X[name] || !head || !actor) return;
   // tag the baseline mouth/brows so they can be hidden while the expression is shown
-  const base = ['M70 110Q115 138', 'M91 122', 'M72 111Q116 138', 'M105 128Q117 138', 'M80 49Q93 43'];
+  const base = ['M70 110Q115 138', 'M91 122', 'M72 111Q116 138', 'M105 128Q117 138', 'M99 125Q117 141', 'M82 128Q117 152', 'M90 120Q117 134', 'M84 122Q117 142', 'M91 118Q117 131', 'M86 118Q117 132', 'M88 116Q117 129', 'M92 136Q117 149', 'M95 137Q117 150', 'M111 142H123', 'M98 141Q117 152', 'M112 145H122', 'M95 149Q117 163', 'M111 155H123', 'M80 49Q93 43'];
   head.querySelectorAll('path').forEach(p => { const d = p.getAttribute('d') || ''; if (base.some(b => d.startsWith(b))) p.classList.add('pf-hide'); });
   layer = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   layer.id = 'pfFace'; layer.setAttribute('class', 'pf');
   layer.innerHTML = X[name](geometry());
+  const hs = $('headScale'), turned = $('faceTurn'), off = window.PoggCharacters?.current?.pf || [0, 0]; if (turned) layer.setAttribute('transform', ((hs && hs.getAttribute('transform')) || '') + ' ' + (turned.getAttribute('transform') || '') + ` translate(${off[0]} ${off[1]})`);
   head.append(layer);
   actor.dataset.face = name;
  }

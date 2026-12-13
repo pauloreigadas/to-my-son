@@ -49,7 +49,7 @@ for(const id of ['actionWord','musicMood'])assert.equal(html.split('id="'+id+'"'
 assert(html.indexOf('id="actionWord"')<html.indexOf('class="scene"'),'Action label must be outside the scene');
 console.log('PASS: '+TOTAL+' soundtrack assignments and a separate action-label row.');
 
-for(const who of ['pogg','milo','luna','pip','ziggy']){audio.setCharacter(who);for(const k of ['wave','laugh','dog','cat','shout','sing','yawn','sneeze','dino','karate','kite','think']){const b=sources.length;audio.play(k,scenes.durations[k],scenes.cues[k]);assert(sources.length>b,who+' '+k);audio.stop();}}
+for(const who of ['pogg','milo','luna','pip','ziggy','log','nate','nat','zeca','otto','dessa','paul']){audio.setCharacter(who);for(const k of ['wave','laugh','dog','cat','shout','sing','yawn','sneeze','dino','karate','kite','think']){const b=sources.length;audio.play(k,scenes.durations[k],scenes.cues[k]);assert(sources.length>b,who+' '+k);audio.stop();}}
 audio.setCharacter('pogg');
 console.log('PASS: cute vocal synth plays for all five characters without invalid audio parameters.');
 
