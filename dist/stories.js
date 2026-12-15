@@ -123,26 +123,41 @@
   const canvas = (pg, cls = '') => `<div class="pg ${cls}">${scene(pg)}</div>`;
 
   /* ---------- library ---------- */
+  const pagesOf = n => n === 1 ? T('st.onepage') : T('st.pages', {n});
   function library() {
     editing = null;
-    const tpl = Object.keys(S.TEMPLATES).map(id => { const p = S.TEMPLATES[id].find(q => !S.TRANSPORT.includes(q[0]));
-      return `<button type="button" class="st-card st-tpl" data-tpl="${id}"><div class="st-thumb">${canvas(S.page(hero, p[0], p[1], p[2]))}</div><b>${esc(T('tpl.' + id + '.title'))}</b><small>${T('st.pages', {n: S.TEMPLATES[id].length})}</small></button>`; }).join('');
-    const mine = stories.slice().sort((a, b) => b.updated - a.updated).map(s => `<div class="st-card st-mine"><div class="st-thumb">${canvas(s.pages[0])}</div><b>${esc(s.title)}</b><small>${T('st.pages', {n: s.pages.length})}</small>
-      <div class="st-acts"><button type="button" data-edit="${s.id}">✏️ ${T('st.edit')}</button><button type="button" data-read="${s.id}">📖 ${T('st.read')}</button><button type="button" data-print="${s.id}">🖨️ ${T('st.print')}</button><button type="button" class="del" data-del="${s.id}" aria-label="${T('st.delete')}">🗑️</button></div></div>`).join('');
-    app.innerHTML = `<header class="st-top"><a class="st-back" href="v4.html">← ${T('st.back')}</a><h1>🧩 ${T('st.title')}</h1></header>
-      <p class="st-sub">${T('st.sub')}</p>
-      <section class="st-who"><h2>${T('st.who')}</h2><div class="st-friends">${C.catalog.map(c => `<button type="button" data-hero="${c.id}" aria-pressed="${c.id === hero}" aria-label="${c.name}">${C.art(c, 'h-' + c.id + '-')}<span>${c.name}</span></button>`).join('')}</div></section>
-      <section><h2>${T('st.templates')}</h2><div class="st-grid"><button type="button" class="st-card st-blank" id="stNew"><div class="st-thumb st-plus">＋</div><b>${T('st.new')}</b></button>${tpl}</div></section>
-      <section><h2>${T('st.mine')}</h2>${mine ? `<div class="st-grid">${mine}</div>` : `<p class="st-empty">${T('st.empty')}</p>`}</section>
+    const mine = stories.slice().sort((a, b) => b.updated - a.updated).map(s => `<article class="st-card st-mine">
+      <button type="button" class="st-thumb" data-edit="${s.id}" aria-label="${T('st.edit')}: ${esc(s.title)}">${canvas(s.pages[0])}</button><b>${esc(s.title)}</b><small>${pagesOf(s.pages.length)}</small>
+      <div class="st-acts"><button type="button" class="st-go" data-read="${s.id}">📖 ${T('st.read')}</button><button type="button" data-edit="${s.id}" aria-label="${T('st.edit')}" title="${T('st.edit')}">✏️</button><button type="button" data-print="${s.id}" aria-label="${T('st.print')}" title="${T('st.print')}">🖨️</button><button type="button" class="del" data-del="${s.id}" aria-label="${T('st.delete')}" title="${T('st.delete')}">🗑️</button></div></article>`).join('');
+    app.innerHTML = `<header class="st-top st-libtop"><a class="st-back" href="v4.html">🏠 ${T('st.back')}</a><div class="st-head"><h1>🧩 ${T('st.title')}</h1><p class="st-sub">${T('st.sub')}</p></div></header>
+      ${mine ? `<section><h2>${T('st.mine')}</h2><div class="st-grid">${mine}</div></section>` : ''}
+      <section class="st-make"><h2>${T('st.make')}</h2>
+        <p class="st-hint2">${T('st.templates')}</p><div class="st-grid" id="stStarts"></div></section>
       <p class="st-tipline">💡 ${T('st.tip')}</p>`;
-    app.querySelectorAll('[data-hero]').forEach(b => b.onclick = () => { hero = b.dataset.hero; library(); });
-    $('stNew').onclick = () => { const s = S.blank(hero, T('st.untitled')); stories.push(s); save(); edit(s.id); };
-    app.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => { const s = S.fromTemplate(b.dataset.tpl, hero, T); stories.push(s); save(); edit(s.id); });
+    drawStarts();
     app.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => edit(b.dataset.edit));
     app.querySelectorAll('[data-read]').forEach(b => b.onclick = () => read(find(b.dataset.read)));
     app.querySelectorAll('[data-print]').forEach(b => b.onclick = () => print(find(b.dataset.print)));
     app.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { if (confirm(T('st.confirmdel'))) { stories = stories.filter(s => s.id !== b.dataset.del); save(); library(); } });
     window.scrollTo(0, 0);
+  }
+  // blank + ready-made starts, drawn with the chosen friend; each thumbnail shows the story's main place (not home, travel or the waiting room)
+  function drawStarts() {
+    const box = $('stStarts');
+    box.innerHTML = `<button type="button" class="st-card st-blank" id="stNew"><div class="st-thumb st-plus">＋</div><b>${T('st.new')}</b></button>` + Object.keys(S.TEMPLATES).map(id => {
+      const ps = S.TEMPLATES[id], p = ps.find(q => !S.TRANSPORT.includes(q[0]) && q[0] !== 'home' && q[0] !== 'waiting') || ps[0];
+      return `<button type="button" class="st-card st-tpl" data-tpl="${id}"><div class="st-thumb">${canvas(S.page(hero, p[0], null, p[2]))}</div><b>${esc(T('tpl.' + id + '.title'))}</b><small>${pagesOf(ps.length)}</small></button>`; }).join('');
+    $('stNew').onclick = () => pickFriend(h => S.blank(h, T('st.untitled')));
+    box.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => pickFriend(h => S.fromTemplate(b.dataset.tpl, h, T)));
+  }
+  // after choosing how to start: who is the story about? the friend picked makes the story and opens it
+  const picker = document.createElement('dialog'); picker.className = 'st-pick'; document.body.append(picker);
+  function pickFriend(make) {
+    picker.innerHTML = `<button type="button" class="st-x" aria-label="${T('st.close')}">×</button><h2>${T('st.who')}</h2>
+      <div class="st-pickgrid">${C.catalog.map(c => `<button type="button" data-hero="${c.id}" aria-pressed="${c.id === hero}">${C.art(c, 'k-' + c.id + '-')}<span>${c.name}</span></button>`).join('')}</div>`;
+    picker.querySelector('.st-x').onclick = () => picker.close();
+    picker.querySelectorAll('[data-hero]').forEach(b => b.onclick = () => { hero = b.dataset.hero; picker.close(); const s = make(hero); stories.push(s); save(); edit(s.id); });
+    picker.showModal(); picker.querySelector('[aria-pressed=true]')?.focus();
   }
   const find = id => stories.find(s => s.id === id);
 

@@ -31,11 +31,6 @@ h2{font-size:18px;margin:22px 0 10px}
 .si-feel small{font:700 4.6cqh 'DM Sans',sans-serif;color:#3b4a4f}
 
 /* library */
-.st-friends{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin}
-.st-friends button{flex:none;display:grid;justify-items:center;width:84px;padding:6px 4px;border-radius:16px;border:2px solid transparent;background:#fff;box-shadow:0 2px 8px #0000000d}
-.st-friends svg{height:84px;width:auto}
-.st-friends span{font-weight:700;font-size:13px}
-.st-friends [aria-pressed=true]{border-color:#5b8def;background:#eef4ff}
 .st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
 .st-card{display:grid;gap:4px;align-content:start;text-align:left;padding:10px;border-radius:18px;border:1px solid #e6e1d4;background:#fff;box-shadow:0 3px 12px #0000000d}
 .st-card b{font-family:Fredoka,sans-serif;font-weight:600;font-size:17px;line-height:1.2;margin-top:4px}
@@ -45,6 +40,32 @@ button.st-card:hover{border-color:#5b8def}
 .st-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .st-acts button{padding:6px 10px;border-radius:999px;border:1px solid #ddd8cb;background:#faf8f2;font-size:13px;font-weight:700}
 .st-acts .del{margin-left:auto}
+
+/* library v2: my stories first, then "make a new story" in two numbered steps */
+.st-libtop{align-items:flex-start;padding-bottom:14px;border-bottom:1px solid #e6e1d4}
+.st-head{flex:1;min-width:240px}.st-head .st-sub{margin-top:2px}
+.st-libtop .st-back{margin-top:4px}
+.st-make{margin-top:26px;padding:4px 20px 20px;border-radius:22px;background:#fff;border:1px solid #e6e1d4;box-shadow:0 4px 18px #0000000a}
+.st-make .st-card{background:#faf8f2;box-shadow:none}
+.st-make .st-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.st-mine{position:relative}
+.st-mine .st-thumb{padding:0;border:0;background:none;border-radius:14px;cursor:pointer}
+.st-mine .st-thumb:hover .pg{outline:3px solid #5b8def;outline-offset:2px}
+.st-mine .st-acts{flex-wrap:nowrap;align-items:center}
+.st-mine .st-acts{gap:5px}.st-mine .st-acts button{min-width:36px;height:36px;padding:0 8px;font-size:15px}
+.st-mine .st-acts .st-go{flex:1;white-space:nowrap;background:#2f5fbf;border-color:#2f5fbf;color:#fff;font-size:14px}
+.st-mine .st-acts .del{margin-left:0}
+
+/* who is the story about? (opens after choosing how to start) */
+.st-hint2{margin:0 0 12px;color:#5b6a6f;font-weight:600}
+.st-pick{width:min(640px,calc(100% - 20px));max-width:none;border:0;border-radius:24px;padding:20px;background:#fffdf7}
+.st-pick::backdrop{background:#2c3a3fcc}
+.st-pick h2{margin:0 40px 14px 0;font-size:22px}
+.st-pickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.st-pickgrid button{display:grid;justify-items:center;gap:2px;padding:8px 4px;border-radius:16px;border:2px solid #ece8dd;background:#fff}
+.st-pickgrid button:hover,.st-pickgrid [aria-pressed=true]{border-color:#5b8def;background:#eef4ff}
+.st-pickgrid svg{height:88px;width:auto}
+.st-pickgrid span{font-weight:700;font-size:14px}
 
 /* editor */
 .st-edtop .st-title{flex:1;min-width:160px;padding:8px 12px;border-radius:12px;border:1px solid #d9d4c6;background:#fff;font:600 20px Fredoka,sans-serif}
