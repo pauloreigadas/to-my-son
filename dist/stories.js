@@ -11,6 +11,26 @@
     walk: ['#e6f5ff', '#c9c3b4', '🚦', '🚶'], taxi: ['#fff7d1', '#b4b6b8', '🚖', '🚕'], train: ['#e2edff', '#b9c1ca', '🏙️', '🚝'],
     boat: ['#dcf3ff', '#7fc3e0', '🌊', '⛴️'], bike: ['#e4f6ff', '#a8d49a', '🌤️', '🚲'], plane: ['#dceeff', '#c3c9d0', '☁️', '✈️']
   };
+  // a car seen from the side (front on the right): back = shadow, inside and headrests (behind the friends), front = body with window holes, so seated friends show from the chest up
+  const car = (body, dark, extra = '') => ({seats: [[.47, .773, .74], [.725, .75, .7]], belt: true,
+    back: `<ellipse cx="200" cy="276" rx="178" ry="11" fill="#0000001f"/><path d="M96 196 C108 150 124 104 142 90 Q152 82 168 82 H276 Q294 82 306 94 L352 196 Z" fill="#c5d3e6"/>
+      <rect x="152" y="104" width="66" height="54" rx="24" fill="#97aacb"/><rect x="266" y="106" width="44" height="46" rx="18" fill="#97aacb"/>`,
+    front: `${extra}<path fill-rule="evenodd" fill="${body}" stroke="${dark}" stroke-width="3" stroke-linejoin="round" d="M96 196 C108 150 124 104 142 90 Q152 82 168 82 H276 Q294 82 306 94 L352 196 Z M128 190 L148 120 Q152 104 168 104 H240 V190 Z M256 104 H284 Q296 104 302 114 L332 190 H256 Z"/>
+      <path fill="#ffffff70" d="M222 110 H234 V128 Z M262 112 H274 L262 136 Z"/>
+      <path fill="${body}" stroke="${dark}" stroke-width="3" stroke-linejoin="round" d="M22 220 Q22 196 48 192 L120 186 H350 Q378 188 382 214 V238 Q382 256 362 256 H42 Q22 256 22 240 Z"/>
+      <path d="M248 194 V250 M30 222 H374" stroke="${dark}" stroke-width="3" fill="none"/><rect x="206" y="204" width="28" height="8" rx="4" fill="${dark}"/>
+      <rect x="18" y="238" width="368" height="12" rx="6" fill="#6b7480"/><ellipse cx="372" cy="210" rx="9" ry="7" fill="#fff6c8" stroke="${dark}" stroke-width="2"/><rect x="22" y="204" width="12" height="16" rx="4" fill="#ff6b5e"/>
+      ${[110, 300].map(x => `<circle cx="${x}" cy="252" r="38" fill="${dark}"/><circle cx="${x}" cy="256" r="29" fill="#2f3438"/><circle cx="${x}" cy="256" r="15" fill="#dfe5ea"/><circle cx="${x}" cy="256" r="5" fill="#9aa4ad"/>`).join('')}`});
+  // a seat belt drawn on a seated friend (in the friend's own picture space, so it moves and turns with them; the car door hides its lower end)
+  const BELT = '<svg class="belt" viewBox="14 -52 222 404" aria-hidden="true"><path d="M178 166 L60 218" stroke="#3d4a63" stroke-width="15" stroke-linecap="round"/><path d="M178 166 L60 218" stroke="#7184a8" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 10"/></svg>';
+  // the seat nearest to a point (x, y as 0..1 of the picture), or -1 when none is close enough to snap into
+  const seatAt = (place, x, y) => { const ss = SCENES[place]?.seats || []; let best = -1, d = .14;
+    ss.forEach(([sx, sy], k) => { const e = Math.hypot(sx - x, (sy - y) * .75); if (e < d) { d = e; best = k; } }); return best; };
+  // scenes that show the action itself: the place is drawn big, the first friend sits in it (seat: x, y, size) and `front` covers the legs
+  const SCENES = {
+    car: car('#e8463b', '#c9372d'),
+    taxi: car('#f6c431', '#c99a12', '<rect x="196" y="64" width="54" height="20" rx="6" fill="#fff3b0" stroke="#c99a12" stroke-width="3"/>')
+  };
   const TRANSPORT = ['walk', 'car', 'bus', 'taxi', 'train', 'boat', 'bike', 'plane']; // shown in their own palette tab
   const FEELS = {happy: '😊', calm: '😌', proud: '🥰', excited: '🤩', surprised: '😮', worried: '😟', scared: '😨', sad: '😢', angry: '😠', frustrated: '😣', shy: '😳'};
   const HARD = ['worried', 'scared', 'sad', 'angry', 'frustrated', 'shy'];
@@ -29,7 +49,8 @@
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   // a page: a place, things placed on it (x, y as 0..1 of the picture; friends stand on y), and its words
   function page(hero, place = 'home', feel = null, props = [], extra = null) {
-    const items = [{t: 'friend', v: hero, x: .34, y: .94, s: 1, f: 1}];
+    const seat = SCENES[place]?.seats[0];
+    const items = [seat ? {t: 'friend', v: hero, x: seat[0], y: seat[1], s: seat[2], f: 1, seat: 0} : {t: 'friend', v: hero, x: .34, y: .94, s: 1, f: 1}];
     if (extra) items.push({t: 'friend', v: extra, x: .6, y: .94, s: .92, f: -1});
     if (feel) items.push({t: 'feel', v: feel, x: .14, y: .22, s: 1, f: 1});
     props.forEach((p, i) => { const [x, y] = PROP_SPOTS[i % PROP_SPOTS.length]; items.push({t: 'prop', v: p, x, y, s: 1, f: 1}); });
@@ -45,16 +66,19 @@
     return {id: uid(), title: t(`tpl.${id}.title`), friend: hero, pages, updated: Date.now()};
   }
   // words written from what is on the page: the first friend is "me", others are "with me"; a hard feeling adds a calming step
-  function suggest(pg, t, nameOf) {
-    const friends = pg.items.filter(i => i.t === 'friend'), feel = pg.items.find(i => i.t === 'feel');
-    const out = [t('story.go.' + pg.place)];
+  // a travel page names where the trip goes (the next real place, not the waiting room) and starts with "First," or "Then"
+  const DEST = p => !TRANSPORT.includes(p) && p !== 'waiting';
+  function suggest(pg, t, nameOf, pages = [pg]) {
+    const friends = pg.items.filter(i => i.t === 'friend'), feel = pg.items.find(i => i.t === 'feel'), i = pages.indexOf(pg);
+    const to = TRANSPORT.includes(pg.place) && pages.slice(i + 1).find(p => DEST(p.place))?.place;
+    const out = [to ? t(pages.slice(0, i).some(p => TRANSPORT.includes(p.place)) ? 'story.then' : 'story.first', {s: t('story.ride.' + pg.place, {to: t('story.to.' + to)})}) : t('story.go.' + pg.place)];
     friends.slice(1).forEach(f => out.push(t('story.with', {name: nameOf(f.v)})));
     if (feel) { out.push(t('story.feel.' + feel.v)); if (HARD.includes(feel.v)) out.push(t('story.cope')); }
     return out.join(' ');
   }
-  const keys = () => [...Object.keys(PLACES).flatMap(p => ['story.place.' + p, 'story.go.' + p]), ...Object.keys(FEELS).map(f => 'story.feel.' + f), 'story.cope', 'story.with',
+  const keys = () => [...Object.keys(PLACES).flatMap(p => ['story.place.' + p, 'story.go.' + p, TRANSPORT.includes(p) ? 'story.ride.' + p : DEST(p) ? 'story.to.' + p : null].filter(Boolean)), 'story.first', 'story.then', ...Object.keys(FEELS).map(f => 'story.feel.' + f), 'story.cope', 'story.with',
     ...SAYS.map(n => 'story.say.' + n), ...Object.keys(RULES).map(r => 'rule.' + r), ...Object.entries(TEMPLATES).flatMap(([id, ps]) => ['tpl.' + id + '.title', ...ps.flatMap(([pl], i) => TRANSPORT.includes(pl) ? [] : [`tpl.${id}.${i + 1}`])])];
-  window.PoggStories = {PLACES, TRANSPORT, FEELS, HARD, PROPS, SAYS, RULES, ruleList, addOwn, TEMPLATES, page, blank, fromTemplate, suggest, keys};
+  window.PoggStories = {PLACES, SCENES, BELT, seatAt, TRANSPORT, FEELS, HARD, PROPS, SAYS, RULES, ruleList, addOwn, TEMPLATES, page, blank, fromTemplate, suggest, keys};
 
   if (typeof document === 'undefined' || !document.getElementById('storyApp')) return;
 
@@ -72,25 +96,29 @@
   try { own = JSON.parse(localStorage.getItem(RKEY) || '[]'); if (!Array.isArray(own)) own = []; } catch { own = []; }
   const saveOwn = () => { try { localStorage.setItem(RKEY, JSON.stringify(own)); } catch { alert(T('st.savefail')); } };
   const rulesBar = story => { const rs = S.ruleList(story.rules, own, T);
-    return rs.length ? `<div class="st-rules"><b>${T('st.rules')}</b><ul>${rs.map(r => `<li><i>${r.icon}</i>${esc(r.text)}</li>`).join('')}</ul></div>` : ''; };
+    return rs.length ? `<div class="st-rules"><b>✋ ${T('st.rules')}</b><ul>${rs.map(r => `<li><i>${r.icon}</i>${esc(r.text)}</li>`).join('')}</ul></div>` : ''; };
   let saveTimer;
   const save = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(stories)); } catch {} }, 250); };
   let hero = (() => { try { return JSON.parse(localStorage.getItem('pogg-v2-character')) || 'pogg'; } catch { return 'pogg'; } })();
   if (!C.catalog.some(c => c.id === hero)) hero = 'pogg';
   let n = 0; // unique id prefix for every drawn friend
   const art = id => C.art(friendOf(id), `s${n++}-`);
-  const words = pg => pg.auto ? S.suggest(pg, T, nameOf) : pg.text;
+  const words = (pg, story = editing) => pg.auto ? S.suggest(pg, T, nameOf, story?.pages) : pg.text;
 
   function scene(pg) {
-    const [wall, floor, sign, thing] = S.PLACES[pg.place] || S.PLACES.home;
+    const [wall, floor, sign, thing] = S.PLACES[pg.place] || S.PLACES.home, sc = S.SCENES[pg.place];
     const back = `<svg class="pl" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true"><rect width="400" height="300" fill="${wall}"/><rect y="214" width="400" height="86" fill="${floor}"/><rect y="210" width="400" height="6" fill="#fff" opacity=".6"/>
-      <rect x="250" y="34" width="96" height="78" rx="10" fill="#fff" stroke="#00000014" stroke-width="3"/><text x="298" y="88" font-size="46" text-anchor="middle">${sign}</text><text x="352" y="268" font-size="54" text-anchor="middle">${thing}</text></svg>`;
-    return back + pg.items.map((it, i) => {
+      ${sc ? sc.back : `<rect x="250" y="34" width="96" height="78" rx="10" fill="#fff" stroke="#00000014" stroke-width="3"/><text x="298" y="88" font-size="46" text-anchor="middle">${sign}</text><text x="352" y="268" font-size="54" text-anchor="middle">${thing}</text>`}</svg>`;
+    const front = sc ? `<svg class="pl pl-front" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">${sc.front}</svg>` : '';
+    const order = pg.items.map((it, i) => [it, i]).sort((a, b) => (a[0].t !== 'friend') - (b[0].t !== 'friend')); // friends, then the front of the scene, then the rest
+    const nf = order.findIndex(([it]) => it.t !== 'friend'), at = nf < 0 ? order.length : nf;
+    return back + order.map(([it, i], k) => (k === at ? front : '') + item(it, i, sc)).join('') + (at === order.length ? front : '');
+  }
+  function item(it, i, sc) {
       const st = `left:${it.x * 100}%;top:${it.y * 100}%;--s:${it.s};--f:${it.f}`;
-      if (it.t === 'friend') return `<div class="si si-friend" data-i="${i}" style="${st}">${art(it.v)}</div>`;
+      if (it.t === 'friend') return `<div class="si si-friend" data-i="${i}" style="${st}">${art(it.v)}${sc?.belt && it.seat != null ? S.BELT : ''}</div>`;
       if (it.t === 'feel') return `<div class="si si-feel" data-i="${i}" style="${st}"><span>${S.FEELS[it.v]}</span><small>${esc(I.word(it.v))}</small></div>`;
       return `<div class="si si-prop" data-i="${i}" style="${st}">${it.v}</div>`;
-    }).join('');
   }
   const canvas = (pg, cls = '') => `<div class="pg ${cls}">${scene(pg)}</div>`;
 
@@ -224,14 +252,23 @@
   const clamp = v => Math.max(.04, Math.min(.98, v));
   function add(item, pos) {
     const pg = cur();
-    if (item.t === 'place') { pg.place = item.v; }
+    if (item.t === 'place') { pg.place = item.v; const ss = S.SCENES[item.v]?.seats;
+      pg.items.filter(i => i.t === 'friend').forEach((f, k) => { if (ss?.[k]) Object.assign(f, {x: ss[k][0], y: ss[k][1], s: ss[k][2], seat: k}); else if (f.seat != null) { delete f.seat; Object.assign(f, {y: .94, s: 1}); } }); }
     else if (item.t === 'say') { const w = T('story.say.' + item.v); pg.text = ((pg.auto ? words(pg) : pg.text) + ' ' + w).trim(); pg.auto = false; }
     else {
       if (item.t === 'friend' && !pg.items.some(i => i.t === 'friend')) editing.friend = editing.friend || item.v;
       const [x, y] = pos || (item.t === 'friend' ? [.3 + .22 * pg.items.filter(i => i.t === 'friend').length % 3, .94] : item.t === 'feel' ? [.14, .22] : [.78, .4]);
       pg.items.push({t: item.t, v: item.v, x: clamp(x), y: clamp(y), s: 1, f: 1}); sel = pg.items.length - 1;
+      if (item.t === 'friend') seatIn(pg, pg.items[sel], pos ? S.seatAt(pg.place, x, y) : (S.SCENES[pg.place]?.seats || []).findIndex((_, k) => !pg.items.some(f => f.seat === k)));
     }
     touch(); drawAll();
+  }
+  // put a friend into seat k of the page's scene (pushing out whoever sat there), or take them out of their seat when k < 0
+  function seatIn(pg, f, k) {
+    const ss = S.SCENES[pg.place]?.seats;
+    if (!ss || k < 0) { if (f.seat != null) { delete f.seat; f.s = 1; } return; }
+    pg.items.forEach(o => { if (o !== f && o.seat === k) { delete o.seat; Object.assign(o, {y: .94, s: 1}); } });
+    Object.assign(f, {x: ss[k][0], y: ss[k][1], s: ss[k][2], seat: k});
   }
   // move a placed thing; a tap selects it for the size / turn / remove buttons
   function moveItem(e, el, pg) {
@@ -240,7 +277,9 @@
     sel = i; pg.querySelectorAll('.si').forEach(s => s.classList.toggle('sel', s === el)); $('stTools').hidden = false;
     el.setPointerCapture?.(e.pointerId);
     const move = ev => { it.x = clamp(ix + (ev.clientX - x0) / r.width); it.y = clamp(iy + (ev.clientY - y0) / r.height); el.style.left = it.x * 100 + '%'; el.style.top = it.y * 100 + '%'; };
-    const up = () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); touch(); drawStrip(); if (cur().auto) drawText(); };
+    const up = () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
+      if (it.t === 'friend' && S.SCENES[cur().place]) { const was = it.seat; seatIn(cur(), it, S.seatAt(cur().place, it.x, it.y)); if (it.seat !== was) { touch(); drawAll(); return; } }
+      touch(); drawStrip(); if (cur().auto) drawText(); };
     el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   }
   function tool(name) {
@@ -259,28 +298,28 @@
   function speak(text) { if (!window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = voice; u.rate = .85; speechSynthesis.speak(u); }
   function read(story, i = -1) {
     const last = story.pages.length, end = i >= last;
-    const body = i < 0 ? cover(story) : end ? `<div class="st-end">⭐<b>${T('st.theend')}</b>⭐</div>` : `${canvas(story.pages[i])}<p class="st-words">${esc(words(story.pages[i]))}</p>${rulesBar(story)}`;
+    const body = i < 0 ? cover(story) : end ? `<div class="st-end">⭐<b>${T('st.theend')}</b>⭐</div>` : `${canvas(story.pages[i])}<p class="st-words">${esc(words(story.pages[i], story))}</p>${rulesBar(story)}`;
     reader.innerHTML = `<button type="button" class="st-x" aria-label="${T('st.close')}">×</button><div class="st-rbody">${body}</div>
       <div class="st-rnav"><button type="button" data-go="-1" aria-label="${T('st.prev')}" ${i < 0 ? 'disabled' : ''}>◀</button>
       ${i >= 0 && !end ? `<button type="button" class="st-say" aria-label="${T('st.listen')}">🔊</button>` : ''}<span>${i < 0 ? '' : end ? '' : `${i + 1} / ${last}`}</span>
       <button type="button" data-go="1" aria-label="${T('st.next')}" ${end ? 'disabled' : ''}>▶</button></div>`;
     reader.querySelector('.st-x').onclick = () => { speechSynthesis?.cancel(); reader.close(); };
     reader.querySelectorAll('[data-go]').forEach(b => b.onclick = () => read(story, i + +b.dataset.go));
-    reader.querySelector('.st-say')?.addEventListener('click', () => speak(words(story.pages[i])));
+    reader.querySelector('.st-say')?.addEventListener('click', () => speak(words(story.pages[i], story)));
     if (!reader.open) reader.showModal();
   }
   reader.addEventListener('keydown', e => { const b = reader.querySelector(e.key === 'ArrowRight' ? '[data-go="1"]' : e.key === 'ArrowLeft' ? '[data-go="-1"]' : null); if (b && !b.disabled) b.click(); });
-  const cover = story => `<div class="st-cover"><h2>${esc(story.title)}</h2><div class="st-coverart">${art(story.friend)}</div><p>${T('st.starring', {name: nameOf(story.friend)})}</p></div>`;
+  const cover = story => `<div class="st-cover"><h2>${esc(story.title)}</h2><div class="st-coverart">${art(story.friend)}</div><p>${T('st.starring', {name: nameOf(story.friend)})}</p>${rulesBar(story)}</div>`;
 
   /* ---------- print: the story as a flow of numbered steps with arrows, 4 (2x2) or 6 (3x2) on each landscape sheet ---------- */
   const sheet = document.createElement('div'); sheet.id = 'stSheet'; document.body.append(sheet);
   function print(story) {
     const ps = story.pages, per = ps.length <= 4 ? 4 : 6, c = per / 2, sheets = Math.ceil(ps.length / per);
     const step = (pg, i) => { const j = i % per, more = i < ps.length - 1; // ➜ to the next step in the row; a new row starts with a ➜ on its left
-      const w = words(pg), size = w.length > 170 ? ' xlong' : w.length > 95 ? ' long' : ''; // long captions get smaller type so the sheet still fits one page
+      const w = words(pg, story), size = w.length > 170 ? ' xlong' : w.length > 95 ? ' long' : ''; // long captions get smaller type so the sheet still fits one page
       return `<div class="fs${size}${more && (j + 1) % c ? ' to-r' : ''}${j && j % c === 0 ? ' from' : ''}"><b class="fn">${i + 1}</b>${canvas(pg)}<p>${esc(w)}</p></div>`; };
     sheet.innerHTML = Array.from({length: sheets}, (_, k) => `<section class="pp flow" style="--c:${c}"><h2>${esc(story.title)}${sheets > 1 ? ` <small>${k + 1} / ${sheets}</small>` : ''}</h2>
-      <div class="fg">${ps.slice(k * per, k * per + per).map((pg, j) => step(pg, k * per + j)).join('')}</div>${rulesBar(story)}</section>`).join('');
+      ${rulesBar(story)}<div class="fg">${ps.slice(k * per, k * per + per).map((pg, j) => step(pg, k * per + j)).join('')}</div></section>`).join('');
     document.title = story.title;
     setTimeout(() => window.print(), 50);
   }

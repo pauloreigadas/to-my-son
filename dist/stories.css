@@ -20,6 +20,8 @@ h2{font-size:18px;margin:22px 0 10px}
 /* the picture: a 4:3 box; sizes inside follow its height (cqh) so thumbnails, editor, reader and print match */
 .pg{position:relative;aspect-ratio:4/3;width:100%;overflow:hidden;border-radius:14px;container-type:size;background:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
 .pg .pl{position:absolute;inset:0;width:100%;height:100%}
+.pg .pl-front{pointer-events:none}
+.si-friend .belt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .si{position:absolute;transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:50% 50%}
 .si-friend{height:calc(64cqh*var(--s,1));aspect-ratio:222/404;transform:translate(-50%,-100%) scaleX(var(--f,1));transform-origin:50% 100%}
 .si-friend svg{width:100%;height:100%;display:block;overflow:visible}
@@ -106,11 +108,14 @@ button.st-card:hover{border-color:#5b8def}
 .st-end b{font:600 46px Fredoka,sans-serif}
 
 /* rules: one list, each story shows the ones it picked */
-.st-rules{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 12px;border-radius:14px;background:#fff6dd;border:2px solid #f1d58a}
-.st-rules b{font:600 15px Fredoka,sans-serif;color:#7a5a12}
-.st-rules ul{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
-.st-rules li{display:flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:#fff;font-weight:600;font-size:14px}
-.st-rules i{font-style:normal}
+.st-rules{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;border-radius:16px;background:#fff1d6;border:3px solid #f0a020}
+.st-rules b{font:600 19px Fredoka,sans-serif;color:#9a5a00;white-space:nowrap}
+.st-rules ul{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.st-rules li{display:flex;align-items:center;gap:7px;padding:5px 14px 5px 8px;border-radius:999px;background:#fff;border:2px solid #f6cf86;font:600 16px Fredoka,sans-serif}
+.st-rules i{font-style:normal;font-size:24px;line-height:1}
+.st-cover .st-rules{flex-direction:column;align-items:stretch;max-width:620px;width:100%;margin-top:6px;text-align:left}
+.st-cover .st-rules ul{flex-direction:column}.st-cover .st-rules li{font-size:20px;padding:8px 16px 8px 10px}.st-cover .st-rules i{font-size:32px}
+.st-cover:has(.st-rules) .st-coverart svg{height:min(26dvh,200px)}
 .st-reader .st-rules{justify-content:center;margin-top:8px}
 .st-items.st-k-rules{grid-template-columns:1fr}
 .st-rule{position:relative}
@@ -146,7 +151,7 @@ button.st-card:hover{border-color:#5b8def}
  .fn{position:absolute;z-index:1;left:-3mm;top:-3mm;display:grid;place-items:center;width:10mm;height:10mm;border-radius:50%;background:#2f5fbf;color:#fff;font:700 15pt Fredoka,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .pp.flow:has(.st-rules) .fg{row-gap:6mm}.pp.flow:has(.st-rules) .fs{width:min(64mm,calc(210mm / var(--c)))}.pp.flow:has(.st-rules) .fs p{font-size:11.5pt}.pp.flow:has(.st-rules) .fs.to-r::after,.pp.flow:has(.st-rules) .fs.from::before{top:22mm}
  .pp.flow .fs.long p{font-size:10.5pt;line-height:1.2}.pp.flow .fs.xlong p{font-size:8.5pt;line-height:1.15}
- .pp .st-rules{flex-wrap:nowrap;padding:2mm 4mm;border-width:1px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pp .st-rules li{font-size:11pt;padding:1mm 3mm}.pp .st-rules b{font-size:12pt;white-space:nowrap}
+ .pp .st-rules{flex-wrap:nowrap;padding:2mm 4mm;border-width:2.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pp .st-rules li{font-size:12.5pt;padding:1mm 3.5mm 1mm 2mm}.pp .st-rules i{font-size:17pt}.pp .st-rules b{font-size:15pt}
  .fs.to-r::after,.fs.from::before{position:absolute;color:#2f5fbf;font:700 24pt sans-serif;line-height:1}
  .fs.to-r::after{content:'➜';right:-12mm;top:31mm}
  .fs.from::before{content:'➜';left:-12mm;top:31mm}
