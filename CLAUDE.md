@@ -9,8 +9,12 @@ Pogg is a children's word-action game: pick/spell one of 90 action words and a s
 ## Running and testing
 
 - Play: open `START.html` (redirects to `dist/index.html`) by double-click; no server needed. Keep `START.html` and `dist/` together.
-- Test: `node tests/verify.cjs` (also `tests/i18n.cjs`, `groups.cjs`, `bundles.cjs`, `crossword.cjs`, `wordsearch.cjs`, `maze.cjs`) — plain Node + `assert`, no test runner. It loads the browser scripts into a `vm` context with stubbed `AudioContext`/`document`, so it only works while those scripts stay free of top-level DOM requirements. There is no way to run a single test; the file is one sequential script that prints `PASS:` lines.
+- Test: `node tests/verify.cjs` (also `tests/i18n.cjs`, `groups.cjs`, `bundles.cjs`, `crossword.cjs`, `wordsearch.cjs`, `maze.cjs`, `stories.cjs`) — plain Node + `assert`, no test runner. It loads the browser scripts into a `vm` context with stubbed `AudioContext`/`document`, so it only works while those scripts stay free of top-level DOM requirements. There is no way to run a single test; the file is one sequential script that prints `PASS:` lines.
 - No linter or formatter is configured. Files are hand-written, dense, often minified-style JS.
+
+## Git workflow
+
+GitHub repo `pauloreigadas/to-my-son` (public). `development` is the default branch; `qa` is for testing; `main` is production (what gets deployed). All three are protected by the ruleset "Protected branches": no deletion, no force push, changes only through pull requests (0 required approvals for now). Work on a feature branch from `development`, open a PR into `development`, then PR `development` → `qa` → `main`. Never push directly to the three protected branches. The GitHub CLI is at `~/.local/bin/gh` (no Homebrew on this Mac).
 
 ## Architecture
 
@@ -27,7 +31,7 @@ All JS is classic scripts (no modules) that communicate through `window.*` globa
 - `natural-motion.js` — `PoggMotion`: easing/keyframe `track`, IK `joint`, `stride` helpers shared by all rigs.
 - `premium.js` — `PoggScenes`: the SVG rig renderer and scene player. Owns the first ten hand-built actions (wave, hat, eat, draw, bell, stand, cook, drive, clap, swim) plus `durations` and `cues` (sound cue timings as normalized 0–1 pairs `[at, type]`) for **all 91** scenes (90 playable + `think`).
 - `backgrounds.js` + `backgrounds/<action>.svg` — `PoggBackgrounds`: one SVG per action key, labels taken from `PoggAdventures`.
-- `characters.js` — `PoggCharacters`: switches the five characters' appearance on the shared rig.
+- `characters.js` — `PoggCharacters`: switches the twelve characters' appearance on the shared rig (catalog at the top of the file).
 - `app.js` — UI wiring (spelling/picture modes, aliases like `hopping`→`jump`/`soccer`→`ball`, reduced-motion handling, `play`/`reset`). A word that is not an action or alias plays the `think` scene with a custom bubble instead of an error. Calls into the globals above with optional chaining.
 
 ### Invariants to keep when adding or changing an action
@@ -36,7 +40,7 @@ The test enforces that the same 91 keys exist in `POGG_ACTIONS`, `PoggScenes.dur
 
 ### Cache busting
 
-Every script/stylesheet reference in `dist/index.html` carries the same `?v=` tag (currently `i18n-5`; all four pages and the `START*.html` files), and the START files link the same value. Bump these when shipping changes so cached assets don't go stale.
+Every script/stylesheet reference in `dist/index.html` carries the same `?v=` tag (currently `i18n-72`; the four game pages, `stories.html` and the `START*.html` files), and the START files link the same value. Bump these when shipping changes so cached assets don't go stale.
 
 ### Checking animations visually
 
@@ -148,7 +152,7 @@ The app is aimed at autistic children. `dist/stories.html` is a separate page fo
 
 All visible text lives in `dist/i18n/en.js`, `fr.js`, `pt.js` (flat dotted keys: `word.<action>`, `alias.<action>`, `label.<action>`, `msg.<action>`, `ui.*`, `feel.<k>.*`, `item.<slot>.<id>`, `g.*`, ...). Code never contains display text: it calls `PoggI18n.t(key, {vars})` (`{name}` placeholders), `PoggI18n.word(actionKey)` for an action's name, and `PoggI18n.resolveWord(typed)` to turn what a child types (any language, accents and capitals optional, English always accepted) into an action key. Static HTML uses `data-i18n="key"` (text), `data-i18n-html="key"` (trusted markup, e.g. the hint buttons) and `data-i18n-attr="attr:key,..."`; for text next to other elements use `<i18n-t data-i18n=...>` (no CSS targets it). The language is stored in `pogg-lang`; `i18n/picker.js` adds the language switch, a segmented EN | FR | PT radio group `#langPick` (V1 header compact, V2/V3 popover and V4 Settings drawer full width) and switching reloads the page. Progress keys are not per language.
 
-Rules: add a key to all three files (`tests/i18n.cjs` checks key parity, `{placeholders}`, that typed words never collide across languages, that every action has msg/label, that Spell It has at least 10 words per level in each language, that every `data-i18n` key exists, and that no English phrase is left in `dist/*.js`; a lone word only counts when it stands alone in quotes). Scene labels keep the token `POGG` (replaced by the character's name). Keep rail/tab labels short (French and Portuguese run longer). Default player name is stored empty and shown as `Player N` translated. To add a language: new `i18n/xx.js`, register it in `core.js` `LANGS`, add the script tag to the four pages, run the tests.
+Rules: add a key to all three files (`tests/i18n.cjs` checks key parity, `{placeholders}`, that typed words never collide across languages, that every action has msg/label, that Spell It has at least 10 words per level in each language, that every `data-i18n` key exists, and that no English phrase is left in `dist/*.js`; a lone word only counts when it stands alone in quotes). Scene labels keep the token `POGG` (replaced by the character's name). Keep rail/tab labels short (French and Portuguese run longer). Default player name is stored empty and shown as `Player N` translated. To add a language: new `i18n/xx.js`, register it in `core.js` `LANGS`, add the script tag to the four game pages and `stories.html`, run the tests.
 
 ### V4 Actions panel (Classic > groups > single actions)
 
