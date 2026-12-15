@@ -79,6 +79,7 @@ button.st-card:hover{border-color:#5b8def}
 .st-pthumb{flex:none;position:relative;width:120px;padding:3px;border-radius:12px;border:3px solid transparent;background:none}
 .st-pthumb .pg{border-radius:8px}
 .st-pthumb.on{border-color:#2f5fbf}
+.st-pthumb+.st-pthumb{margin-left:14px}.st-pthumb+.st-pthumb::before{content:'➜';position:absolute;left:-20px;top:50%;transform:translateY(-50%);color:#9aaccc;font-weight:700}
 .st-pthumb span{position:absolute;left:8px;top:6px;min-width:22px;padding:0 6px;border-radius:999px;background:#2f5fbf;color:#fff;font-size:12px;font-weight:700}
 .st-pacts{display:flex;flex-wrap:wrap;gap:6px;margin-left:6px}
 .st-pacts button{padding:7px 12px;border-radius:999px;border:1px solid #d9d4c6;background:#faf8f2;font-weight:700;font-size:13px}
@@ -104,13 +105,30 @@ button.st-card:hover{border-color:#5b8def}
 .st-end{display:grid;grid-auto-flow:column;justify-content:center;align-items:center;gap:16px;padding:16dvh 0;font-size:48px}
 .st-end b{font:600 46px Fredoka,sans-serif}
 
+/* rules: one list, each story shows the ones it picked */
+.st-rules{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 12px;border-radius:14px;background:#fff6dd;border:2px solid #f1d58a}
+.st-rules b{font:600 15px Fredoka,sans-serif;color:#7a5a12}
+.st-rules ul{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.st-rules li{display:flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:#fff;font-weight:600;font-size:14px}
+.st-rules i{font-style:normal}
+.st-reader .st-rules{justify-content:center;margin-top:8px}
+.st-items.st-k-rules{grid-template-columns:1fr}
+.st-rule{position:relative}
+.st-k-rules .st-it{width:100%;grid-template-columns:auto 1fr;justify-items:start;align-items:center;gap:8px;padding:7px 10px;text-align:left}
+.st-k-rules .st-it i{font-size:22px}.st-k-rules .st-it span{font-size:13px;text-align:left}
+.st-k-rules .st-it[aria-pressed=true]{border-color:#2f5fbf;background:#eef4ff;box-shadow:inset 4px 0 #2f5fbf}
+.st-k-rules .st-it:has(+.st-rdel){padding-right:36px}
+.st-rdel{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;border:1px solid #e3d9d9;background:#fff;color:#a33;font-size:12px}
+.st-radd{display:flex;gap:6px;margin-top:4px}
+.st-radd input{flex:1;min-width:0;padding:7px 10px;border-radius:10px;border:1px solid #d9d4c6;font-size:13px}
+.st-radd button{padding:7px 10px;border-radius:10px;border:0;background:#2f5fbf;color:#fff;font-weight:700;font-size:13px;white-space:nowrap}
 #stSheet{display:none}
 @media(max-width:820px){.st-ed{grid-template-columns:minmax(0,1fr)}.st-pal{position:static;max-height:none}.st-items{grid-template-columns:repeat(4,1fr);max-height:240px}.st-items.st-k-words{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 
 /* printing: only the story, a cover and one page per sheet */
 @media print{
- @page{size:A4 portrait;margin:14mm}
+ @page{size:A4 landscape;margin:12mm}
  body{background:#fff}
  body>*{display:none!important}
  #stSheet{display:block!important}
@@ -119,5 +137,17 @@ button.st-card:hover{border-color:#5b8def}
  .pp .pg{border:1px solid #ccc;border-radius:6mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .pp .st-words{font-size:24pt;margin:0}
  .pp small{text-align:center;color:#888}
- .pp .st-cover{padding-top:20mm}.pp .st-coverart svg{height:120mm}
+ .pp.flow{gap:4mm}
+ .pp.flow h2{margin:0;font-size:18pt}.pp.flow h2 small{font-size:11pt;color:#888}
+ .fg{display:grid;grid-template-columns:repeat(var(--c),auto);justify-content:center;column-gap:14mm;row-gap:9mm;padding:3mm 0 0 14mm}
+ .fs{position:relative;width:min(84mm,calc(250mm / var(--c)));break-inside:avoid}
+ .fs .pg{width:100%}
+ .fs p{margin:2mm 0 0;font:500 12.5pt/1.3 Fredoka,sans-serif;text-align:center}
+ .fn{position:absolute;z-index:1;left:-3mm;top:-3mm;display:grid;place-items:center;width:10mm;height:10mm;border-radius:50%;background:#2f5fbf;color:#fff;font:700 15pt Fredoka,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .pp.flow:has(.st-rules) .fg{row-gap:6mm}.pp.flow:has(.st-rules) .fs{width:min(64mm,calc(210mm / var(--c)))}.pp.flow:has(.st-rules) .fs p{font-size:11.5pt}.pp.flow:has(.st-rules) .fs.to-r::after,.pp.flow:has(.st-rules) .fs.from::before{top:22mm}
+ .pp.flow .fs.long p{font-size:10.5pt;line-height:1.2}.pp.flow .fs.xlong p{font-size:8.5pt;line-height:1.15}
+ .pp .st-rules{flex-wrap:nowrap;padding:2mm 4mm;border-width:1px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pp .st-rules li{font-size:11pt;padding:1mm 3mm}.pp .st-rules b{font-size:12pt;white-space:nowrap}
+ .fs.to-r::after,.fs.from::before{position:absolute;color:#2f5fbf;font:700 24pt sans-serif;line-height:1}
+ .fs.to-r::after{content:'➜';right:-12mm;top:31mm}
+ .fs.from::before{content:'➜';left:-12mm;top:31mm}
 }

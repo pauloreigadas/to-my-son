@@ -7,18 +7,23 @@
     school: ['#fff4cf', '#c9b48f', '🔤', '📚'], park: ['#d9f0ff', '#9fd08a', '☀️', '🌳'], shop: ['#f3f7e3', '#cfd6c0', '🏷️', '🛒'],
     doctor: ['#e8f6ee', '#c4d8cc', '🩺', '🧸'], dentist: ['#e3f4f7', '#c9d9de', '🦷', '🪥'], haircut: ['#fde8ef', '#d8c3c9', '🪞', '💈'],
     car: ['#dff1ff', '#a9b3bd', '🛣️', '🚗'], bus: ['#e8f1ff', '#b3bcc6', '🚏', '🚌'], party: ['#fff0f6', '#e2c9a8', '🎉', '🎈'],
-    restaurant: ['#fff3e6', '#d7b896', '🍽️', '🍝']
+    restaurant: ['#fff3e6', '#d7b896', '🍽️', '🍝'], waiting: ['#f0f4ee', '#cfd6cc', '🕒', '🪑'],
+    walk: ['#e6f5ff', '#c9c3b4', '🚦', '🚶'], taxi: ['#fff7d1', '#b4b6b8', '🚖', '🚕'], train: ['#e2edff', '#b9c1ca', '🏙️', '🚝'],
+    boat: ['#dcf3ff', '#7fc3e0', '🌊', '⛴️'], bike: ['#e4f6ff', '#a8d49a', '🌤️', '🚲'], plane: ['#dceeff', '#c3c9d0', '☁️', '✈️']
   };
+  const TRANSPORT = ['walk', 'car', 'bus', 'taxi', 'train', 'boat', 'bike', 'plane']; // shown in their own palette tab
   const FEELS = {happy: '😊', calm: '😌', proud: '🥰', excited: '🤩', surprised: '😮', worried: '😟', scared: '😨', sad: '😢', angry: '😠', frustrated: '😣', shy: '😳'};
   const HARD = ['worried', 'scared', 'sad', 'angry', 'frustrated', 'shy'];
   const PROPS = ['🎧', '🧸', '📚', '🎒', '🪥', '🦷', '✂️', '💡', '⏰', '🍎', '🥪', '🎁', '🎂', '🎈', '🧩', '🖍️', '🛁', '🚽', '👟', '🧥', '☂️', '🔊', '🤫', '✋', '👍', '⭐', '❤️', '🫂', '💊', '🩹'];
   const SAYS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-  // ready-made stories: per page [place, feeling, things, a second friend]
+  // rules a story can show on every page (not a step of the flow); the parent's own rules are {id: 'c-…', text}
+  const RULES = {hand: '👫', stay: '🧍', strangers: '🙅', dogs: '🐕', road: '🚦', seatbelt: '💺', wait: '⏳', quiet: '🤫', touch: '✋', help: '🙋'};
+  // ready-made stories: per page [place, feeling, things, a second friend]; a travel page has no fixed words, they follow the transport chosen
   const TEMPLATES = {
-    dentist: [['home', null, ['🪥']], ['dentist', null, ['🧸', '📚']], ['dentist', 'worried', ['💡']], ['dentist', 'calm', ['🦷']], ['home', 'proud', ['⭐']]],
-    haircut: [['haircut', null, []], ['haircut', null, ['🧥']], ['haircut', 'worried', ['✂️', '🔊']], ['haircut', 'calm', ['🎧']], ['home', 'happy', ['⭐']]],
-    school: [['home', null, ['🎒']], ['school', 'worried', []], ['school', null, [], 'milo'], ['school', null, ['📚', '🖍️']], ['home', 'proud', ['⭐']]],
-    party: [['party', 'excited', ['🎁']], ['party', 'surprised', ['🎈', '🔊']], ['party', 'calm', ['🎧']], ['party', null, ['🎂'], 'luna'], ['home', 'happy', ['⭐']]]
+    dentist: [['home', null, ['🪥']], ['car', null, []], ['waiting', null, ['🧸', '📚']], ['dentist', 'worried', ['💡']], ['dentist', 'calm', ['🦷']], ['home', 'proud', ['⭐']]],
+    haircut: [['haircut', null, []], ['car', null, []], ['haircut', null, ['🧥']], ['haircut', 'worried', ['✂️', '🔊']], ['haircut', 'calm', ['🎧']], ['home', 'happy', ['⭐']]],
+    school: [['home', null, ['🎒']], ['bus', null, ['🎒']], ['school', 'worried', []], ['school', null, [], 'milo'], ['school', null, ['📚', '🖍️']], ['home', 'proud', ['⭐']]],
+    party: [['party', 'excited', ['🎁']], ['car', null, ['🎁']], ['party', 'surprised', ['🎈', '🔊']], ['party', 'calm', ['🎧']], ['party', null, ['🎂'], 'luna'], ['home', 'happy', ['⭐']]]
   };
   const PROP_SPOTS = [[.8, .56], [.62, .56], [.48, .2]]; // clear of the wall sign (right, top) and the floor thing (bottom right)
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -30,9 +35,13 @@
     props.forEach((p, i) => { const [x, y] = PROP_SPOTS[i % PROP_SPOTS.length]; items.push({t: 'prop', v: p, x, y, s: 1, f: 1}); });
     return {place, items, text: '', auto: true};
   }
+  // the rules a story picked, in order, skipping ids no longer in the list (an own rule deleted later)
+  const ruleList = (ids, own, t) => (ids || []).map(id => RULES[id] ? {id, icon: RULES[id], text: t('rule.' + id), own: false}
+    : (r => r && {id, icon: '⭐', text: r.text, own: true})(own.find(r => r.id === id))).filter(Boolean);
+  const addOwn = (own, text) => (text = String(text).trim()) ? {id: 'c-' + uid(), text} : null;
   const blank = (hero, title) => ({id: uid(), title, friend: hero, pages: [page(hero)], updated: Date.now()});
   function fromTemplate(id, hero, t) {
-    const pages = TEMPLATES[id].map(([pl, fe, pr, ex], i) => Object.assign(page(hero, pl, fe, pr, ex && ex !== hero ? ex : null), {text: t(`tpl.${id}.${i + 1}`), auto: false}));
+    const pages = TEMPLATES[id].map(([pl, fe, pr, ex], i) => Object.assign(page(hero, pl, fe, pr, ex && ex !== hero ? ex : null), TRANSPORT.includes(pl) ? {} : {text: t(`tpl.${id}.${i + 1}`), auto: false}));
     return {id: uid(), title: t(`tpl.${id}.title`), friend: hero, pages, updated: Date.now()};
   }
   // words written from what is on the page: the first friend is "me", others are "with me"; a hard feeling adds a calming step
@@ -44,8 +53,8 @@
     return out.join(' ');
   }
   const keys = () => [...Object.keys(PLACES).flatMap(p => ['story.place.' + p, 'story.go.' + p]), ...Object.keys(FEELS).map(f => 'story.feel.' + f), 'story.cope', 'story.with',
-    ...SAYS.map(n => 'story.say.' + n), ...Object.entries(TEMPLATES).flatMap(([id, ps]) => ['tpl.' + id + '.title', ...ps.map((_, i) => `tpl.${id}.${i + 1}`)])];
-  window.PoggStories = {PLACES, FEELS, HARD, PROPS, SAYS, TEMPLATES, page, blank, fromTemplate, suggest, keys};
+    ...SAYS.map(n => 'story.say.' + n), ...Object.keys(RULES).map(r => 'rule.' + r), ...Object.entries(TEMPLATES).flatMap(([id, ps]) => ['tpl.' + id + '.title', ...ps.flatMap(([pl], i) => TRANSPORT.includes(pl) ? [] : [`tpl.${id}.${i + 1}`])])];
+  window.PoggStories = {PLACES, TRANSPORT, FEELS, HARD, PROPS, SAYS, RULES, ruleList, addOwn, TEMPLATES, page, blank, fromTemplate, suggest, keys};
 
   if (typeof document === 'undefined' || !document.getElementById('storyApp')) return;
 
@@ -58,6 +67,12 @@
   const KEY = 'pogg-v2-stories';
   let stories = [];
   try { stories = JSON.parse(localStorage.getItem(KEY) || '[]'); if (!Array.isArray(stories)) stories = []; } catch { stories = []; }
+  const RKEY = 'pogg-v2-rules'; // the parent's own rules, shared by every story of this player
+  let own = [];
+  try { own = JSON.parse(localStorage.getItem(RKEY) || '[]'); if (!Array.isArray(own)) own = []; } catch { own = []; }
+  const saveOwn = () => { try { localStorage.setItem(RKEY, JSON.stringify(own)); } catch { alert(T('st.savefail')); } };
+  const rulesBar = story => { const rs = S.ruleList(story.rules, own, T);
+    return rs.length ? `<div class="st-rules"><b>${T('st.rules')}</b><ul>${rs.map(r => `<li><i>${r.icon}</i>${esc(r.text)}</li>`).join('')}</ul></div>` : ''; };
   let saveTimer;
   const save = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(stories)); } catch {} }, 250); };
   let hero = (() => { try { return JSON.parse(localStorage.getItem('pogg-v2-character')) || 'pogg'; } catch { return 'pogg'; } })();
@@ -82,7 +97,7 @@
   /* ---------- library ---------- */
   function library() {
     editing = null;
-    const tpl = Object.keys(S.TEMPLATES).map(id => { const p = S.TEMPLATES[id][0];
+    const tpl = Object.keys(S.TEMPLATES).map(id => { const p = S.TEMPLATES[id].find(q => !S.TRANSPORT.includes(q[0]));
       return `<button type="button" class="st-card st-tpl" data-tpl="${id}"><div class="st-thumb">${canvas(S.page(hero, p[0], p[1], p[2]))}</div><b>${esc(T('tpl.' + id + '.title'))}</b><small>${T('st.pages', {n: S.TEMPLATES[id].length})}</small></button>`; }).join('');
     const mine = stories.slice().sort((a, b) => b.updated - a.updated).map(s => `<div class="st-card st-mine"><div class="st-thumb">${canvas(s.pages[0])}</div><b>${esc(s.title)}</b><small>${T('st.pages', {n: s.pages.length})}</small>
       <div class="st-acts"><button type="button" data-edit="${s.id}">✏️ ${T('st.edit')}</button><button type="button" data-read="${s.id}">📖 ${T('st.read')}</button><button type="button" data-print="${s.id}">🖨️ ${T('st.print')}</button><button type="button" class="del" data-del="${s.id}" aria-label="${T('st.delete')}">🗑️</button></div></div>`).join('');
@@ -113,10 +128,10 @@
       <input id="stTitle" class="st-title" aria-label="${T('st.titlelabel')}" value="${esc(editing.title)}" maxlength="60">
       <button type="button" class="st-btn" id="stRead">📖 ${T('st.read')}</button><button type="button" class="st-btn" id="stPrint">🖨️ ${T('st.print')}</button></header>
       <div class="st-ed">
-        <aside class="st-pal"><div class="st-tabs" role="tablist">${['friends', 'places', 'feelings', 'things', 'words'].map(k => `<button type="button" role="tab" data-tab="${k}">${T('st.tab.' + k)}</button>`).join('')}</div>
+        <aside class="st-pal"><div class="st-tabs" role="tablist">${['friends', 'places', 'transport', 'feelings', 'things', 'words', 'rules'].map(k => `<button type="button" role="tab" data-tab="${k}">${T('st.tab.' + k)}</button>`).join('')}</div>
           <p class="st-hint">${T('st.drag')}</p><div class="st-items" id="stItems"></div></aside>
         <main class="st-main"><div class="st-stage" id="stStage"></div>
-          <div class="st-tools" id="stTools" hidden><button type="button" data-tool="smaller" aria-label="${T('st.smaller')}">➖</button><button type="button" data-tool="bigger" aria-label="${T('st.bigger')}">➕</button><button type="button" data-tool="flip" aria-label="${T('st.flip')}">↔️</button><button type="button" data-tool="remove" aria-label="${T('st.remove')}">🗑️</button></div>
+          <div class="st-tools" id="stTools" hidden><button type="button" data-tool="smaller" aria-label="${T('st.smaller')}">➖</button><button type="button" data-tool="bigger" aria-label="${T('st.bigger')}">➕</button><button type="button" data-tool="flip" aria-label="${T('st.flip')}">↔️</button><button type="button" data-tool="remove" aria-label="${T('st.remove')}">🗑️</button></div><div id="stRules"></div>
           <label class="st-cap"><span>${T('st.caption')}</span><textarea id="stText" rows="3"></textarea></label><button type="button" class="st-sug" id="stSuggest">✨ ${T('st.suggest')}</button></main>
       </div>
       <nav class="st-strip" id="stStrip"></nav>`;
@@ -130,7 +145,7 @@
     app.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => tool(b.dataset.tool));
     drawPalette(); drawAll(); window.scrollTo(0, 0);
   }
-  function drawAll() { drawStage(); drawText(); drawStrip(); }
+  function drawAll() { drawStage(); drawText(); drawStrip(); $('stRules').innerHTML = rulesBar(editing); }
   function drawText() { $('stText').value = words(cur()); }
   function drawStage() {
     const st = $('stStage'); st.innerHTML = canvas(cur(), 'edit');
@@ -158,14 +173,30 @@
   function drawPalette() {
     app.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
     const box = $('stItems');
+    app.querySelector('.st-hint').textContent = T(tab === 'rules' ? 'st.ruleshint' : 'st.drag');
+    if (tab === 'rules') return drawRules(box);
     const list = tab === 'friends' ? C.catalog.map(c => ({t: 'friend', v: c.id, html: C.art(c, 'p-' + c.id + '-'), label: c.name}))
-      : tab === 'places' ? Object.entries(S.PLACES).map(([id, p]) => ({t: 'place', v: id, html: `<i style="background:${p[0]}">${p[3]}</i>`, label: T('story.place.' + id)}))
+      : tab === 'places' || tab === 'transport' ? Object.entries(S.PLACES).filter(([id]) => S.TRANSPORT.includes(id) === (tab === 'transport')).map(([id, p]) => ({t: 'place', v: id, html: `<i style="background:${p[0]}">${p[3]}</i>`, label: T('story.place.' + id)}))
       : tab === 'feelings' ? Object.entries(S.FEELS).map(([id, e]) => ({t: 'feel', v: id, html: `<i>${e}</i>`, label: I.word(id)}))
       : tab === 'things' ? S.PROPS.map(p => ({t: 'prop', v: p, html: `<i>${p}</i>`, label: ''}))
       : S.SAYS.map(n => ({t: 'say', v: n, html: '', label: T('story.say.' + n)}));
-    box.className = 'st-items st-k-' + tab;
+    box.className = 'st-items st-k-' + (tab === 'transport' ? 'places' : tab);
     box.innerHTML = list.map((x, i) => `<button type="button" class="st-it" data-k="${i}" ${x.label ? `aria-label="${esc(x.label)}"` : ''}>${x.html}${x.label ? `<span>${esc(x.label)}</span>` : ''}</button>`).join('');
     box.querySelectorAll('.st-it').forEach(b => b.addEventListener('pointerdown', e => dragNew(e, b, list[+b.dataset.k])));
+  }
+
+  // the rules tab: every rule in the list is a switch for this story; the parent can add and delete their own
+  function drawRules(box) {
+    const on = new Set(editing.rules || []), all = [...Object.keys(S.RULES), ...own.map(r => r.id)];
+    box.className = 'st-items st-k-rules';
+    box.innerHTML = S.ruleList(all, own, T).map(r => `<div class="st-rule"><button type="button" class="st-it" data-rule="${esc(r.id)}" aria-pressed="${on.has(r.id)}"><i>${r.icon}</i><span>${esc(r.text)}</span></button>${r.own ? `<button type="button" class="st-rdel" data-rdel="${esc(r.id)}" aria-label="${T('st.ruledel')}">✕</button>` : ''}</div>`).join('')
+      + `<form class="st-radd"><input id="stRuleNew" maxlength="80" placeholder="${T('st.rulenew')}" aria-label="${T('st.rulenew')}"><button type="submit">＋ ${T('st.ruleadd')}</button></form>`;
+    const done = () => { touch(); drawRules(box); $('stRules').innerHTML = rulesBar(editing); };
+    box.querySelectorAll('[data-rule]').forEach(b => b.onclick = () => { const id = b.dataset.rule, rs = editing.rules || []; editing.rules = on.has(id) ? rs.filter(k => k !== id) : [...rs, id]; done(); }); // keep the order picked
+    box.querySelectorAll('[data-rdel]').forEach(b => b.onclick = () => { if (!confirm(T('st.ruledelq'))) return; const id = b.dataset.rdel;
+      own = own.filter(r => r.id !== id); saveOwn(); stories.forEach(s => { if (s.rules) s.rules = s.rules.filter(k => k !== id); }); done(); });
+    box.querySelector('form').onsubmit = e => { e.preventDefault(); const r = S.addOwn(own, $('stRuleNew').value); if (!r) return;
+      own.push(r); saveOwn(); editing.rules = [...(editing.rules || []), r.id]; done(); $('stRuleNew').focus(); };
   }
 
   /* drag from the palette (pointer events, so touch screens work too); a tap adds it in a default spot */
@@ -228,7 +259,7 @@
   function speak(text) { if (!window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = voice; u.rate = .85; speechSynthesis.speak(u); }
   function read(story, i = -1) {
     const last = story.pages.length, end = i >= last;
-    const body = i < 0 ? cover(story) : end ? `<div class="st-end">⭐<b>${T('st.theend')}</b>⭐</div>` : `${canvas(story.pages[i])}<p class="st-words">${esc(words(story.pages[i]))}</p>`;
+    const body = i < 0 ? cover(story) : end ? `<div class="st-end">⭐<b>${T('st.theend')}</b>⭐</div>` : `${canvas(story.pages[i])}<p class="st-words">${esc(words(story.pages[i]))}</p>${rulesBar(story)}`;
     reader.innerHTML = `<button type="button" class="st-x" aria-label="${T('st.close')}">×</button><div class="st-rbody">${body}</div>
       <div class="st-rnav"><button type="button" data-go="-1" aria-label="${T('st.prev')}" ${i < 0 ? 'disabled' : ''}>◀</button>
       ${i >= 0 && !end ? `<button type="button" class="st-say" aria-label="${T('st.listen')}">🔊</button>` : ''}<span>${i < 0 ? '' : end ? '' : `${i + 1} / ${last}`}</span>
@@ -241,10 +272,15 @@
   reader.addEventListener('keydown', e => { const b = reader.querySelector(e.key === 'ArrowRight' ? '[data-go="1"]' : e.key === 'ArrowLeft' ? '[data-go="-1"]' : null); if (b && !b.disabled) b.click(); });
   const cover = story => `<div class="st-cover"><h2>${esc(story.title)}</h2><div class="st-coverart">${art(story.friend)}</div><p>${T('st.starring', {name: nameOf(story.friend)})}</p></div>`;
 
-  /* ---------- print: a cover and one page per sheet ---------- */
+  /* ---------- print: the story as a flow of numbered steps with arrows, 4 (2x2) or 6 (3x2) on each landscape sheet ---------- */
   const sheet = document.createElement('div'); sheet.id = 'stSheet'; document.body.append(sheet);
   function print(story) {
-    sheet.innerHTML = `<section class="pp">${cover(story)}</section>` + story.pages.map((pg, i) => `<section class="pp">${canvas(pg)}<p class="st-words">${esc(words(pg))}</p><small>${i + 1}</small></section>`).join('');
+    const ps = story.pages, per = ps.length <= 4 ? 4 : 6, c = per / 2, sheets = Math.ceil(ps.length / per);
+    const step = (pg, i) => { const j = i % per, more = i < ps.length - 1; // ➜ to the next step in the row; a new row starts with a ➜ on its left
+      const w = words(pg), size = w.length > 170 ? ' xlong' : w.length > 95 ? ' long' : ''; // long captions get smaller type so the sheet still fits one page
+      return `<div class="fs${size}${more && (j + 1) % c ? ' to-r' : ''}${j && j % c === 0 ? ' from' : ''}"><b class="fn">${i + 1}</b>${canvas(pg)}<p>${esc(w)}</p></div>`; };
+    sheet.innerHTML = Array.from({length: sheets}, (_, k) => `<section class="pp flow" style="--c:${c}"><h2>${esc(story.title)}${sheets > 1 ? ` <small>${k + 1} / ${sheets}</small>` : ''}</h2>
+      <div class="fg">${ps.slice(k * per, k * per + per).map((pg, j) => step(pg, k * per + j)).join('')}</div>${rulesBar(story)}</section>`).join('');
     document.title = story.title;
     setTimeout(() => window.print(), 50);
   }
