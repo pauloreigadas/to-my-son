@@ -47,6 +47,7 @@ assert.equal(S.suggest(S.page('pogg'), t, name), 'I am at home.');
 const own = [{id: 'c-1', text: 'I keep my shoes on.'}];
 assert.deepEqual(S.ruleList(['dogs', 'gone', 'c-1'], own, t).map(r => r.text), [L.en['rule.dogs'], 'I keep my shoes on.'], 'deleted rules drop out, order kept');
 assert.equal(S.ruleList(undefined, own, t).length, 0, 'old stories have no rules');
+assert.deepEqual(S.ruleList(['dogs', 'hand'], own, t).map(r => r.no), [true, false], '"no" rules are marked for the red no-sign');
 assert.equal(S.addOwn(own, '   '), null, 'a blank rule is not added');
 const nr = S.addOwn(own, ' Hi ');
 assert(nr.id.startsWith('c-') && nr.text === 'Hi');
