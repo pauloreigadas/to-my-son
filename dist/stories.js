@@ -7,7 +7,7 @@
     school: ['#fff4cf', '#c9b48f', '🔤', '📚'], park: ['#d9f0ff', '#9fd08a', '☀️', '🌳'], shop: ['#f3f7e3', '#cfd6c0', '🏷️', '🛒'],
     doctor: ['#e8f6ee', '#c4d8cc', '🩺', '🧸'], dentist: ['#e3f4f7', '#c9d9de', '🦷', '🪥'], haircut: ['#fde8ef', '#d8c3c9', '🪞', '💈'],
     car: ['#dff1ff', '#a9b3bd', '🛣️', '🚗'], bus: ['#e8f1ff', '#b3bcc6', '🚏', '🚌'], party: ['#fff0f6', '#e2c9a8', '🎉', '🎈'],
-    restaurant: ['#fff3e6', '#d7b896', '🍽️', '🍝'], waiting: ['#f0f4ee', '#cfd6cc', '🕒', '🪑'],
+    restaurant: ['#fff3e6', '#d7b896', '🍽️', '🍝'], library: ['#f4efe6', '#c8a77e', '📚', '🪑'], libdesk: ['#f4efe6', '#c8a77e', '📚', '🖥️'], waiting: ['#f0f4ee', '#cfd6cc', '🕒', '🪑'],
     walk: ['#e6f5ff', '#c9c3b4', '🚦', '🚶'], taxi: ['#fff7d1', '#b4b6b8', '🚖', '🚕'], train: ['#e2edff', '#b9c1ca', '🏙️', '🚝'],
     boat: ['#dcf3ff', '#7fc3e0', '🌊', '⛴️'], bike: ['#e4f6ff', '#a8d49a', '🌤️', '🚲'], plane: ['#dceeff', '#c3c9d0', '☁️', '✈️']
   };
@@ -26,15 +26,26 @@
   // the seat nearest to a point (x, y as 0..1 of the picture), or -1 when none is close enough to snap into
   const seatAt = (place, x, y) => { const ss = SCENES[place]?.seats || []; let best = -1, d = .14;
     ss.forEach(([sx, sy], k) => { const e = Math.hypot(sx - x, (sy - y) * .75); if (e < d) { d = e; best = k; } }); return best; };
+  // library bookshelves full of coloured books (drawn, not an emoji sign), from x0 to x1 on the wall
+  function shelves(x0, x1) {
+    const W = [10, 14, 8, 12, 16, 9, 13, 11, 15, 10], H = [30, 26, 33, 28, 31, 25, 32, 29], C = ['#e8574b', '#4f8fd8', '#f2b33d', '#5bb77a', '#9b6fd1', '#f08a4b', '#3fb3b3', '#d9607f'];
+    let out = `<rect x="${x0}" y="26" width="${x1 - x0}" height="188" rx="6" fill="#a8774f"/><rect x="${x0 + 8}" y="34" width="${x1 - x0 - 16}" height="172" fill="#6e4a2f"/>`, n = 0;
+    for (let row = 0; row < 4; row++) { const base = 76 + row * 43; out += `<rect x="${x0}" y="${base}" width="${x1 - x0}" height="6" fill="#a8774f"/>`;
+      for (let x = x0 + 12; ; n++) { const w = W[n % W.length], h = H[(n * 3) % H.length]; if (x + w > x1 - 12) break; out += `<rect x="${x}" y="${base - h}" width="${w}" height="${h}" rx="1.5" fill="${C[(n * 5) % C.length]}"/>`; x += w + 1.5; } }
+    return out;
+  }
+  const DESK = '<rect x="214" y="150" width="172" height="108" rx="6" fill="#b98a5e"/><rect x="206" y="140" width="188" height="16" rx="5" fill="#d7a878"/><rect x="246" y="176" width="70" height="12" rx="4" fill="#3b2a1d"/><path d="M281 196 v22 m-10 -10 l10 10 l10 -10" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="330" y="100" width="48" height="34" rx="4" fill="#3d4a63"/><rect x="335" y="105" width="38" height="24" rx="2" fill="#a9d4f5"/><rect x="350" y="134" width="8" height="8" fill="#3d4a63"/>';
   // scenes that show the action itself: the place is drawn big, the first friend sits in it (seat: x, y, size) and `front` covers the legs
   const SCENES = {
     car: car('#e8463b', '#c9372d'),
+    library: {back: shelves(20, 380)},
+    libdesk: {back: shelves(20, 196) + DESK},
     taxi: car('#f6c431', '#c99a12', '<rect x="196" y="64" width="54" height="20" rx="6" fill="#fff3b0" stroke="#c99a12" stroke-width="3"/>')
   };
   const TRANSPORT = ['walk', 'car', 'bus', 'taxi', 'train', 'boat', 'bike', 'plane']; // shown in their own palette tab
   const FEELS = {happy: '😊', calm: '😌', proud: '🥰', excited: '🤩', surprised: '😮', worried: '😟', scared: '😨', sad: '😢', angry: '😠', frustrated: '😣', shy: '😳'};
   const HARD = ['worried', 'scared', 'sad', 'angry', 'frustrated', 'shy'];
-  const PROPS = ['🎧', '🧸', '📚', '🎒', '🪥', '🦷', '✂️', '💡', '⏰', '🍎', '🥪', '🎁', '🎂', '🎈', '🧩', '🖍️', '🛁', '🚽', '👟', '🧥', '☂️', '🔊', '🤫', '✋', '👍', '⭐', '❤️', '🫂', '💊', '🩹'];
+  const PROPS = ['🎮', '📖', '💳', '🎧', '🧸', '📚', '🎒', '🪥', '🦷', '✂️', '💡', '⏰', '🍎', '🥪', '🎁', '🎂', '🎈', '🧩', '🖍️', '🛁', '🚽', '👟', '🧥', '☂️', '🔊', '🤫', '✋', '👍', '⭐', '❤️', '🫂', '💊', '🩹'];
   const SAYS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   // rules a story can show on every page (not a step of the flow); the parent's own rules are {id: 'c-…', text}
   const NO = ['strangers', 'dogs']; // "no" rules get a red no-sign over their picture
@@ -44,13 +55,15 @@
     dentist: [['home', null, ['🪥']], ['car', null, []], ['waiting', null, ['🧸', '📚']], ['dentist', 'worried', ['💡']], ['dentist', 'calm', ['🦷']], ['home', 'proud', ['⭐']]],
     haircut: [['haircut', null, []], ['car', null, []], ['haircut', null, ['🧥']], ['haircut', 'worried', ['✂️', '🔊']], ['haircut', 'calm', ['🎧']], ['home', 'happy', ['⭐']]],
     school: [['home', null, ['🎒']], ['bus', null, ['🎒']], ['school', 'worried', []], ['school', null, [], 'milo'], ['school', null, ['📚', '🖍️']], ['home', 'proud', ['⭐']]],
+    library: [['home', null, ['📚', '🎧']], ['car', null, []], ['libdesk', null, ['📚', '🎮']], ['library', 'calm', ['🎧']], ['library', null, ['📖', '🎮']], ['libdesk', 'happy', ['💳', '📚']]],
     party: [['party', 'excited', ['🎁']], ['car', null, ['🎁']], ['party', 'surprised', ['🎈', '🔊']], ['party', 'calm', ['🎧']], ['party', null, ['🎂'], 'luna'], ['home', 'happy', ['⭐']]]
   };
+  const TPL_RULES = {library: ['quiet', 'stay']}; // rules a ready-made story starts with
   const PROP_SPOTS = [[.8, .56], [.62, .56], [.48, .2]]; // clear of the wall sign (right, top) and the floor thing (bottom right)
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   // a page: a place, things placed on it (x, y as 0..1 of the picture; friends stand on y), and its words
   function page(hero, place = 'home', feel = null, props = [], extra = null) {
-    const seat = SCENES[place]?.seats[0];
+    const seat = SCENES[place]?.seats?.[0];
     const items = [seat ? {t: 'friend', v: hero, x: seat[0], y: seat[1], s: seat[2], f: 1, seat: 0} : {t: 'friend', v: hero, x: .34, y: .94, s: 1, f: 1}];
     if (extra) items.push({t: 'friend', v: extra, x: .6, y: .94, s: .92, f: -1});
     if (feel) items.push({t: 'feel', v: feel, x: .14, y: .22, s: 1, f: 1});
@@ -64,11 +77,11 @@
   const blank = (hero, title) => ({id: uid(), title, friend: hero, pages: [page(hero)], updated: Date.now()});
   function fromTemplate(id, hero, t) {
     const pages = TEMPLATES[id].map(([pl, fe, pr, ex], i) => Object.assign(page(hero, pl, fe, pr, ex && ex !== hero ? ex : null), TRANSPORT.includes(pl) ? {} : {text: t(`tpl.${id}.${i + 1}`), auto: false}));
-    return {id: uid(), title: t(`tpl.${id}.title`), friend: hero, pages, updated: Date.now()};
+    return Object.assign({id: uid(), title: t(`tpl.${id}.title`), friend: hero, pages, updated: Date.now()}, TPL_RULES[id] ? {rules: [...TPL_RULES[id]]} : {});
   }
   // words written from what is on the page: the first friend is "me", others are "with me"; a hard feeling adds a calming step
   // a travel page names where the trip goes (the next real place, not the waiting room) and starts with "First," or "Then"
-  const DEST = p => !TRANSPORT.includes(p) && p !== 'waiting';
+  const DEST = p => !TRANSPORT.includes(p) && p !== 'waiting' && p !== 'libdesk'; // trips end at a real place: skip the waiting room and the library desk
   function suggest(pg, t, nameOf, pages = [pg]) {
     const friends = pg.items.filter(i => i.t === 'friend'), feel = pg.items.find(i => i.t === 'feel'), i = pages.indexOf(pg);
     const to = TRANSPORT.includes(pg.place) && pages.slice(i + 1).find(p => DEST(p.place))?.place;
@@ -97,7 +110,7 @@
   try { own = JSON.parse(localStorage.getItem(RKEY) || '[]'); if (!Array.isArray(own)) own = []; } catch { own = []; }
   const saveOwn = () => { try { localStorage.setItem(RKEY, JSON.stringify(own)); } catch { alert(T('st.savefail')); } };
   const rulesBar = story => { const rs = S.ruleList(story.rules, own, T);
-    return rs.length ? `<div class="st-rules"><b>✋ ${T('st.rules')}</b><ul>${rs.map(r => `<li${r.no ? ' class="no"' : ''}><i>${r.icon}</i><span>${esc(r.text)}</span></li>`).join('')}</ul></div>` : ''; };
+    return rs.length ? `<div class="st-rules${rs.length > 4 ? ' many' : ''}"><b>✋ ${T('st.rules')}</b><ul>${rs.map(r => `<li${r.no ? ' class="no"' : ''}><i>${r.icon}</i><span>${esc(r.text)}</span></li>`).join('')}</ul></div>` : ''; };
   let saveTimer;
   const save = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(stories)); } catch {} }, 250); };
   let hero = (() => { try { return JSON.parse(localStorage.getItem('pogg-v2-character')) || 'pogg'; } catch { return 'pogg'; } })();
@@ -110,7 +123,7 @@
     const [wall, floor, sign, thing] = S.PLACES[pg.place] || S.PLACES.home, sc = S.SCENES[pg.place];
     const back = `<svg class="pl" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true"><rect width="400" height="300" fill="${wall}"/><rect y="214" width="400" height="86" fill="${floor}"/><rect y="210" width="400" height="6" fill="#fff" opacity=".6"/>
       ${sc ? sc.back : `<rect x="250" y="34" width="96" height="78" rx="10" fill="#fff" stroke="#00000014" stroke-width="3"/><text x="298" y="88" font-size="46" text-anchor="middle">${sign}</text><text x="352" y="268" font-size="54" text-anchor="middle">${thing}</text>`}</svg>`;
-    const front = sc ? `<svg class="pl pl-front" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">${sc.front}</svg>` : '';
+    const front = sc?.front ? `<svg class="pl pl-front" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">${sc.front}</svg>` : '';
     const order = pg.items.map((it, i) => [it, i]).sort((a, b) => (a[0].t !== 'friend') - (b[0].t !== 'friend')); // friends, then the front of the scene, then the rest
     const nf = order.findIndex(([it]) => it.t !== 'friend'), at = nf < 0 ? order.length : nf;
     return back + order.map(([it, i], k) => (k === at ? front : '') + item(it, i, sc)).join('') + (at === order.length ? front : '');
@@ -119,7 +132,7 @@
       const st = `left:${it.x * 100}%;top:${it.y * 100}%;--s:${it.s};--f:${it.f}`;
       if (it.t === 'friend') return `<div class="si si-friend" data-i="${i}" style="${st}">${art(it.v)}${sc?.belt && it.seat != null ? S.BELT : ''}</div>`;
       if (it.t === 'feel') return `<div class="si si-feel" data-i="${i}" style="${st}"><span>${S.FEELS[it.v]}</span><small>${esc(I.word(it.v))}</small></div>`;
-      return `<div class="si si-prop" data-i="${i}" style="${st}">${it.v}</div>`;
+      return `<div class="si si-prop${sc && !sc.seats ? ' on-art' : ''}" data-i="${i}" style="${st}">${it.v}</div>`; // a white disc keeps it readable on drawn scenery
   }
   const canvas = (pg, cls = '') => `<div class="pg ${cls}">${scene(pg)}</div>`;
 
@@ -166,30 +179,34 @@
   let editing = null, at = 0, sel = -1, tab = 'friends';
   const cur = () => editing.pages[at];
   const touch = () => { editing.updated = Date.now(); save(); };
+  const TABS = {friends: '👫', places: '🏠', transport: '🚗', feelings: '😊', things: '🧸', words: '💬', rules: '✋'};
+  // editor: title bar, the steps as a flow on top, then the side panel (icon tabs) beside the picture with its words right under it
   function edit(id) {
     editing = find(id); at = 0; sel = -1;
     app.innerHTML = `<header class="st-top st-edtop"><button type="button" class="st-back" id="stLib">← ${T('st.stories')}</button>
       <input id="stTitle" class="st-title" aria-label="${T('st.titlelabel')}" value="${esc(editing.title)}" maxlength="60">
-      <button type="button" class="st-btn" id="stRead">📖 ${T('st.read')}</button><button type="button" class="st-btn" id="stPrint">🖨️ ${T('st.print')}</button></header>
+      <button type="button" class="st-rulesbtn" id="stRulesBtn"></button><button type="button" class="st-btn" id="stRead">📖 ${T('st.read')}</button><button type="button" class="st-btn" id="stPrint">🖨️ ${T('st.print')}</button></header>
+      <nav class="st-strip" id="stStrip"></nav>
       <div class="st-ed">
-        <aside class="st-pal"><div class="st-tabs" role="tablist">${['friends', 'places', 'transport', 'feelings', 'things', 'words', 'rules'].map(k => `<button type="button" role="tab" data-tab="${k}">${T('st.tab.' + k)}</button>`).join('')}</div>
-          <p class="st-hint">${T('st.drag')}</p><div class="st-items" id="stItems"></div></aside>
-        <main class="st-main"><div class="st-stage" id="stStage"></div>
-          <div class="st-tools" id="stTools" hidden><button type="button" data-tool="smaller" aria-label="${T('st.smaller')}">➖</button><button type="button" data-tool="bigger" aria-label="${T('st.bigger')}">➕</button><button type="button" data-tool="flip" aria-label="${T('st.flip')}">↔️</button><button type="button" data-tool="remove" aria-label="${T('st.remove')}">🗑️</button></div><div id="stRules"></div>
-          <label class="st-cap"><span>${T('st.caption')}</span><textarea id="stText" rows="3"></textarea></label><button type="button" class="st-sug" id="stSuggest">✨ ${T('st.suggest')}</button></main>
-      </div>
-      <nav class="st-strip" id="stStrip"></nav>`;
+        <aside class="st-pal"><div class="st-tabs" role="tablist">${Object.entries(TABS).map(([k, ic]) => `<button type="button" role="tab" data-tab="${k}"><i>${ic}</i><span>${T('st.tab.' + k)}</span></button>`).join('')}</div>
+          <div class="st-palbody"><p class="st-hint"></p><div class="st-items" id="stItems"></div></div></aside>
+        <main class="st-main"><div class="st-stepbar"><b id="stStepN"></b><span class="st-pacts" id="stPacts"></span></div>
+          <div class="st-stagewrap"><div class="st-stage" id="stStage"></div><div class="st-tools" id="stTools" hidden><button type="button" data-tool="smaller" aria-label="${T('st.smaller')}">➖</button><button type="button" data-tool="bigger" aria-label="${T('st.bigger')}">➕</button><button type="button" data-tool="flip" aria-label="${T('st.flip')}">↔️</button><button type="button" data-tool="remove" aria-label="${T('st.remove')}">🗑️</button></div></div>
+          <div class="st-cap"><div class="st-caphead"><label for="stText">${T('st.caption')}</label><button type="button" class="st-sug" id="stSuggest">✨ ${T('st.suggest')}</button></div><textarea id="stText" rows="2"></textarea></div></main>
+      </div>`;
     $('stLib').onclick = library;
     $('stTitle').oninput = e => { editing.title = e.target.value || T('st.untitled'); touch(); };
     $('stRead').onclick = () => read(editing);
     $('stPrint').onclick = () => print(editing);
+    $('stRulesBtn').onclick = () => { tab = 'rules'; drawPalette(); app.querySelector('.st-pal').scrollIntoView({block: 'nearest', behavior: 'smooth'}); };
     $('stText').oninput = e => { cur().text = e.target.value; cur().auto = false; touch(); drawStrip(); };
     $('stSuggest').onclick = () => { cur().auto = true; touch(); drawText(); drawStrip(); };
     app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; drawPalette(); });
     app.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => tool(b.dataset.tool));
     drawPalette(); drawAll(); window.scrollTo(0, 0);
   }
-  function drawAll() { drawStage(); drawText(); drawStrip(); $('stRules').innerHTML = rulesBar(editing); }
+  const drawRulesBtn = () => { const n = S.ruleList(editing.rules, own, T).length; $('stRulesBtn').innerHTML = `✋ ${T('st.tab.rules')} <b>${n}</b>`; };
+  function drawAll() { drawStage(); drawText(); drawStrip(); drawRulesBtn(); }
   function drawText() { $('stText').value = words(cur()); }
   function drawStage() {
     const st = $('stStage'); st.innerHTML = canvas(cur(), 'edit');
@@ -199,11 +216,15 @@
     $('stTools').hidden = sel < 0;
   }
   function drawStrip() {
-    const s = $('stStrip');
+    const s = $('stStrip'), n = editing.pages.length;
     s.innerHTML = editing.pages.map((pg, i) => `<button type="button" class="st-pthumb${i === at ? ' on' : ''}" data-p="${i}" aria-label="${T('st.page', {n: i + 1})}" aria-current="${i === at}">${canvas(pg)}<span>${i + 1}</span></button>`).join('')
-      + `<div class="st-pacts"><button type="button" data-pa="add">＋ ${T('st.addpage')}</button><button type="button" data-pa="dup">⧉ ${T('st.duppage')}</button><button type="button" data-pa="left" aria-label="${T('st.left')}">◀</button><button type="button" data-pa="right" aria-label="${T('st.right')}">▶</button><button type="button" data-pa="del" aria-label="${T('st.delpage')}" ${editing.pages.length < 2 ? 'disabled' : ''}>🗑️</button></div>`;
+      + `<button type="button" class="st-addstep" data-pa="add">＋<span>${T('st.addpage')}</span></button>`;
+    $('stStepN').textContent = `${T('st.page', {n: at + 1})} / ${n}`;
+    $('stPacts').innerHTML = [['dup', '⧉', 'st.duppage', false], ['left', '◀', 'st.left', at === 0], ['right', '▶', 'st.right', at === n - 1], ['del', '🗑️', 'st.delpage', n < 2]]
+      .map(([k, ic, lab, off]) => `<button type="button" data-pa="${k}" aria-label="${T(lab)}" title="${T(lab)}" ${off ? 'disabled' : ''}>${ic}</button>`).join('');
     s.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { at = +b.dataset.p; sel = -1; drawAll(); });
-    s.querySelectorAll('[data-pa]').forEach(b => b.onclick = () => pageAct(b.dataset.pa));
+    app.querySelectorAll('[data-pa]').forEach(b => b.onclick = () => pageAct(b.dataset.pa));
+    s.querySelector('.on')?.scrollIntoView({block: 'nearest', inline: 'nearest'});
   }
   function pageAct(a) {
     const ps = editing.pages;
@@ -235,7 +256,7 @@
     box.className = 'st-items st-k-rules';
     box.innerHTML = S.ruleList(all, own, T).map(r => `<div class="st-rule"><button type="button" class="st-it" data-rule="${esc(r.id)}" aria-pressed="${on.has(r.id)}"><i>${r.icon}</i><span>${esc(r.text)}</span></button>${r.own ? `<button type="button" class="st-rdel" data-rdel="${esc(r.id)}" aria-label="${T('st.ruledel')}">✕</button>` : ''}</div>`).join('')
       + `<form class="st-radd"><input id="stRuleNew" maxlength="80" placeholder="${T('st.rulenew')}" aria-label="${T('st.rulenew')}"><button type="submit">＋ ${T('st.ruleadd')}</button></form>`;
-    const done = () => { touch(); drawRules(box); $('stRules').innerHTML = rulesBar(editing); };
+    const done = () => { touch(); drawRules(box); drawRulesBtn(); };
     box.querySelectorAll('[data-rule]').forEach(b => b.onclick = () => { const id = b.dataset.rule, rs = editing.rules || []; editing.rules = on.has(id) ? rs.filter(k => k !== id) : [...rs, id]; done(); }); // keep the order picked
     box.querySelectorAll('[data-rdel]').forEach(b => b.onclick = () => { if (!confirm(T('st.ruledelq'))) return; const id = b.dataset.rdel;
       own = own.filter(r => r.id !== id); saveOwn(); stories.forEach(s => { if (s.rules) s.rules = s.rules.filter(k => k !== id); }); done(); });
