@@ -83,6 +83,21 @@
   quick('👕', T('ui.wardrobe'), T('ui.wardrobe'), q('.v3-wardbtn'));
   /* daily */
   panel('daily', '📅', T('rail.daily'), T('rail.daily.title'), top, $('v2Daily'));
+  /* parents: social stories on their own page, behind a hold-to-open gate so children do not wander in */
+  const gate = el('dialog', 'v4-gate', `<h2>👪 ${T('gate.title')}</h2><p>${T('gate.hold')}</p><button type="button" class="v4-hold"><i></i><span>${T('gate.btn')}</span></button><button type="button" class="v2-close" aria-label="${T('ui.close')}">×</button>`);
+  document.body.append(gate);
+  const hold = gate.querySelector('.v4-hold'); let holdT;
+  const holdStart = e => { e.preventDefault(); hold.classList.add('on'); clearTimeout(holdT); holdT = setTimeout(() => { location.href = 'stories.html'; }, 2000); };
+  const holdStop = () => { hold.classList.remove('on'); clearTimeout(holdT); };
+  hold.addEventListener('pointerdown', holdStart); ['pointerup', 'pointerleave', 'pointercancel'].forEach(k => hold.addEventListener(k, holdStop));
+  hold.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) holdStart(e); });
+  hold.addEventListener('keyup', holdStop);
+  gate.querySelector('.v2-close').onclick = () => gate.close();
+  gate.addEventListener('close', holdStop);
+  gate.onclick = e => { if (e.target === gate) gate.close(); };
+  const parentsBtn = el('button', 'v4-rb', `<i aria-hidden="true">👪</i><span>${T('rail.parents')}</span>`); parentsBtn.type = 'button'; parentsBtn.title = T('rail.parents.title');
+  parentsBtn.onclick = () => { closeFly(); gate.showModal(); };
+  bottom.append(parentsBtn);
   /* settings */
   const set = store.get('pogg-v2-sound', {vol: .6, music: true});
   const theme = store.get('pogg-v2-theme', 'arcade');
