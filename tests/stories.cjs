@@ -11,7 +11,7 @@ for (const lang of ['en', 'fr', 'pt']) for (const k of S.keys()) assert(typeof L
 console.log(`PASS: all ${S.keys().length} story texts exist in English, French and Portuguese.`);
 
 S.TRANSPORT.forEach(k => assert(S.PLACES[k], `transport ${k} is not a place`));
-Object.entries(S.SCENES).forEach(([k, sc]) => { assert(S.PLACES[k], `scene ${k} is not a place`); const f = S.page('nat', k).items[0];
+Object.entries(S.SCENES).filter(([, sc]) => sc.seats).forEach(([k, sc]) => { assert(S.PLACES[k], `scene ${k} is not a place`); const f = S.page('nat', k).items[0];
   assert.deepEqual([f.x, f.y, f.s, f.seat], [...sc.seats[0], 0], `${k}: the friend starts in the back seat`);
   sc.seats.forEach(([x, y], i) => { assert.equal(S.seatAt(k, x + .03, y - .03), i, `${k}: dropping near seat ${i} snaps into it`); });
   assert.equal(S.seatAt(k, .1, .3), -1, `${k}: far from every seat stays standing`); });
@@ -58,6 +58,10 @@ assert.equal(S.suggest(den[1], t, name, den), 'First, we get in the car and driv
 const back = [...den, S.page('pogg', 'bus'), S.page('pogg', 'home')];
 assert.equal(S.suggest(back[6], t, name, back), 'Then we take the bus home.', 'a later trip starts with Then');
 assert.equal(S.suggest(S.page('pogg', 'taxi'), t, name), 'I ride in a taxi.', 'a trip with nowhere after it keeps the plain sentence');
+const lib = S.fromTemplate('library', 'pogg', t);
+assert.deepEqual(lib.rules, ['quiet', 'stay'], 'the library story starts with its rules');
+assert.equal(S.suggest(lib.pages[1], t, name, lib.pages), 'First, we get in the car and drive to the library.', 'the trip goes to the library, not to its desk');
+Object.keys(S.SCENES).forEach(k => assert(S.PLACES[k], `scene ${k} is not a place`));
 console.log('PASS: travel pages say First / Then and where the trip goes.');
 const b = S.blank('nate', 'X');
 assert(b.id && b.pages.length === 1 && b.friend === 'nate');
