@@ -37,7 +37,8 @@
   const PROPS = ['🎧', '🧸', '📚', '🎒', '🪥', '🦷', '✂️', '💡', '⏰', '🍎', '🥪', '🎁', '🎂', '🎈', '🧩', '🖍️', '🛁', '🚽', '👟', '🧥', '☂️', '🔊', '🤫', '✋', '👍', '⭐', '❤️', '🫂', '💊', '🩹'];
   const SAYS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   // rules a story can show on every page (not a step of the flow); the parent's own rules are {id: 'c-…', text}
-  const RULES = {hand: '👫', stay: '🧍', strangers: '🙅', dogs: '🐕', road: '🚦', seatbelt: '💺', wait: '⏳', quiet: '🤫', touch: '✋', help: '🙋'};
+  const NO = ['strangers', 'dogs']; // "no" rules get a red no-sign over their picture
+  const RULES = {hand: '👫', stay: '🧍', strangers: '🗣️', dogs: '🐕', road: '🚦', seatbelt: '💺', wait: '⏳', quiet: '🤫', touch: '✋', help: '🙋'};
   // ready-made stories: per page [place, feeling, things, a second friend]; a travel page has no fixed words, they follow the transport chosen
   const TEMPLATES = {
     dentist: [['home', null, ['🪥']], ['car', null, []], ['waiting', null, ['🧸', '📚']], ['dentist', 'worried', ['💡']], ['dentist', 'calm', ['🦷']], ['home', 'proud', ['⭐']]],
@@ -57,7 +58,7 @@
     return {place, items, text: '', auto: true};
   }
   // the rules a story picked, in order, skipping ids no longer in the list (an own rule deleted later)
-  const ruleList = (ids, own, t) => (ids || []).map(id => RULES[id] ? {id, icon: RULES[id], text: t('rule.' + id), own: false}
+  const ruleList = (ids, own, t) => (ids || []).map(id => RULES[id] ? {id, icon: RULES[id], text: t('rule.' + id), own: false, no: NO.includes(id)}
     : (r => r && {id, icon: '⭐', text: r.text, own: true})(own.find(r => r.id === id))).filter(Boolean);
   const addOwn = (own, text) => (text = String(text).trim()) ? {id: 'c-' + uid(), text} : null;
   const blank = (hero, title) => ({id: uid(), title, friend: hero, pages: [page(hero)], updated: Date.now()});
@@ -96,7 +97,7 @@
   try { own = JSON.parse(localStorage.getItem(RKEY) || '[]'); if (!Array.isArray(own)) own = []; } catch { own = []; }
   const saveOwn = () => { try { localStorage.setItem(RKEY, JSON.stringify(own)); } catch { alert(T('st.savefail')); } };
   const rulesBar = story => { const rs = S.ruleList(story.rules, own, T);
-    return rs.length ? `<div class="st-rules"><b>✋ ${T('st.rules')}</b><ul>${rs.map(r => `<li><i>${r.icon}</i>${esc(r.text)}</li>`).join('')}</ul></div>` : ''; };
+    return rs.length ? `<div class="st-rules"><b>✋ ${T('st.rules')}</b><ul>${rs.map(r => `<li${r.no ? ' class="no"' : ''}><i>${r.icon}</i><span>${esc(r.text)}</span></li>`).join('')}</ul></div>` : ''; };
   let saveTimer;
   const save = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(stories)); } catch {} }, 250); };
   let hero = (() => { try { return JSON.parse(localStorage.getItem('pogg-v2-character')) || 'pogg'; } catch { return 'pogg'; } })();
