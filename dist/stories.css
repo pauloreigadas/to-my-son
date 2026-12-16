@@ -71,8 +71,6 @@ button.st-card:hover{border-color:#5b8def}
 /* editor: title bar, steps strip, then side panel (icon tabs) + picture with its words */
 .st-edtop .st-title{flex:1;min-width:160px;padding:8px 12px;border-radius:12px;border:1px solid #d9d4c6;background:#fff;font:600 20px Fredoka,sans-serif}
 .st-btn{padding:9px 16px;border-radius:999px;border:0;background:#2f5fbf;color:#fff;font-weight:700}
-.st-rulesbtn{padding:8px 14px;border-radius:999px;border:2px solid #f0a020;background:#fff1d6;color:#9a5a00;font-weight:700}
-.st-rulesbtn b{display:inline-grid;place-items:center;min-width:22px;height:22px;margin-left:4px;border-radius:999px;background:#f0a020;color:#fff;font-size:12px}
 .st-strip{display:flex;gap:6px;align-items:center;overflow-x:auto;margin-top:12px;padding:8px 10px;border-radius:16px;background:#fff;border:1px solid #e6e1d4;scrollbar-width:thin}
 .st-pthumb{flex:none;position:relative;width:104px;padding:2px;border-radius:11px;border:3px solid transparent;background:none}
 .st-pthumb .pg{border-radius:7px}
@@ -141,24 +139,18 @@ button.st-card:hover{border-color:#5b8def}
 .st-end{display:grid;grid-auto-flow:column;justify-content:center;align-items:center;gap:16px;padding:16dvh 0;font-size:48px}
 .st-end b{font:600 46px Fredoka,sans-serif}
 
-/* rules: one list, each story shows the ones it picked */
-.st-rules{padding:10px 12px 12px;border-radius:18px;background:#fff1d6;border:3px solid #f0a020}
-.st-rules b{display:block;margin:0 0 8px 2px;font:600 20px Fredoka,sans-serif;color:#9a5a00}
-.st-rules ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin:0;padding:0;list-style:none}
-/* a rule = a big card: picture on top, short words below */
-.st-rules li{display:grid;justify-items:center;align-content:start;gap:6px;padding:12px 8px 10px;border-radius:16px;background:#fff;border:3px solid #f6cf86;text-align:center;font:600 15px/1.2 Fredoka,sans-serif}
-.st-rules i{position:relative;font-style:normal;font-size:44px;line-height:1}
-.st-rules li.no i::after{content:'';position:absolute;inset:-7px;border:5px solid #e0342b;border-radius:50%;background:linear-gradient(to top right,transparent calc(50% - 2.5px),#e0342b calc(50% - 2.5px),#e0342b calc(50% + 2.5px),transparent calc(50% + 2.5px));-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.st-rules li.no{border-color:#f3a39d}
-.st-cover .st-rules{max-width:720px;width:100%;margin-top:6px}
-.st-cover .st-rules ul{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.st-cover .st-rules li{font-size:18px}.st-cover .st-rules i{font-size:56px}
-.st-cover:has(.st-rules) .st-coverart svg{height:min(22dvh,170px)}
-.st-reader .st-rules{justify-content:center;margin-top:8px}
+/* a rule = a road-sign sticker: blue disc = do this, red ring and slash = don't; white die-cut edge, a little tilt, words underneath */
+.sg{--w:17cqh;--t:1cqh;position:relative;display:grid;place-items:center;width:var(--w);aspect-ratio:1;box-sizing:border-box;border-radius:50%;background:#1f5fbf;border:calc(var(--t)*1.3) solid #fff;box-shadow:0 calc(var(--t)*.7) calc(var(--t)*2) #0004;transform:rotate(-6deg);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sg i{font-style:normal;font-size:calc(var(--w)*.5);line-height:1}
+.sg.no{background:#fff;box-shadow:inset 0 0 0 calc(var(--t)*1.8) #e0342b,0 calc(var(--t)*.7) calc(var(--t)*2) #0004}
+.sg.no::after{content:'';position:absolute;inset:0;border-radius:50%;background:linear-gradient(to top right,transparent calc(50% - var(--t)),#e0342b calc(50% - var(--t)) calc(50% + var(--t)),transparent calc(50% + var(--t)))}
+.si-rule{display:grid;justify-items:center;gap:.6cqh}
+.si-rule small{max-width:24cqh;padding:.6cqh 1.6cqh;border-radius:3cqh;background:#fff;box-shadow:0 .5cqh 1.4cqh #0003;font:700 3.2cqh/1.15 'DM Sans',sans-serif;color:#3b4a4f;text-align:center}
+.st-it .sg{--w:40px;--t:2.5px}.st-ghost .sg{--w:56px;--t:3.5px}
 .st-items.st-k-rules{grid-template-columns:1fr}
 .st-rule{position:relative}
 .st-k-rules .st-it{width:100%;grid-template-columns:auto 1fr;justify-items:start;align-items:center;gap:8px;padding:7px 10px;text-align:left}
 .st-k-rules .st-it i{font-size:22px}.st-k-rules .st-it span{font-size:13px;text-align:left}
-.st-k-rules .st-it[aria-pressed=true]{border-color:#2f5fbf;background:#eef4ff;box-shadow:inset 4px 0 #2f5fbf}
 .st-k-rules .st-it:has(+.st-rdel){padding-right:36px}
 .st-rdel{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;border:1px solid #e3d9d9;background:#fff;color:#a33;font-size:12px}
 .st-radd{display:flex;gap:6px;margin-top:4px}
@@ -186,12 +178,10 @@ button.st-card:hover{border-color:#5b8def}
  .fs .pg{width:100%}
  .fs p{margin:2mm 0 0;font:500 12.5pt/1.3 Fredoka,sans-serif;text-align:center}
  .fn{position:absolute;z-index:1;left:-3mm;top:-3mm;display:grid;place-items:center;width:10mm;height:10mm;border-radius:50%;background:#2f5fbf;color:#fff;font:700 15pt Fredoka,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- .pp.flow:has(.st-rules) .fg{row-gap:6mm}.pp.flow:has(.st-rules) .fs{width:min(62mm,calc(200mm / var(--c)))}.pp.flow:has(.st-rules) .fs p{font-size:11.5pt}.pp.flow:has(.st-rules) .fs.to-r::after,.pp.flow:has(.st-rules) .fs.from::before{top:22mm}
  .pp.flow .fs.long p{font-size:10.5pt;line-height:1.2}.pp.flow .fs.xlong p{font-size:8.5pt;line-height:1.15}
- .pp.flow:has(.st-rules){grid-template-columns:44mm 1fr;column-gap:6mm;align-items:start}.pp.flow:has(.st-rules) h2{grid-column:1/-1}
- .pp .st-rules{padding:2.5mm;border-width:2.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pp .st-rules b{font-size:14pt;margin-bottom:2mm}
- .pp .st-rules ul{grid-template-columns:1fr;gap:2.5mm}.pp .st-rules.many ul{gap:1.5mm}.pp .st-rules.many li{padding:1.2mm 1.5mm;gap:.6mm;font-size:8.5pt}.pp .st-rules.many i{font-size:15pt}.pp .st-rules.many b{font-size:12pt;margin-bottom:1.5mm}.pp .st-rules li{padding:2.5mm 2mm;gap:1.5mm;font-size:10.5pt;border-width:2px}.pp .st-rules i{font-size:24pt}.pp .st-rules li.no i::after{inset:-1.5mm;border-width:1mm}
  .fs.to-r::after,.fs.from::before{position:absolute;color:#2f5fbf;font:700 24pt sans-serif;line-height:1}
  .fs.to-r::after{content:'➜';right:-12mm;top:31mm}
  .fs.from::before{content:'➜';left:-12mm;top:31mm}
 }
+/* calm tools: a green rounded-square "I can" sticker, tilted the other way, so it never looks like a rule */
+.sg.tool{border-radius:24%;background:#2e9e5b;transform:rotate(5deg)}
