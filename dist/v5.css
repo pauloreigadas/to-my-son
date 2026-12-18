@@ -1,14 +1,24 @@
 /* Pogg V5: V4 plus Fluent 3D icons and scene picture cards. */
 .v5-ic{width:1.2em;height:1.2em;vertical-align:-.25em;object-fit:contain;-webkit-user-drag:none;user-select:none}
-/* picture cards: the action's own scene behind a big 3D icon, the word on a pill */
-.v5 .card.v5-card{background:var(--scene) center 70%/cover,#cfe3b8;color:#fff;isolation:isolate}
-.v5 .card.v5-card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0000 45%,#0000004d);pointer-events:none}
-.v5 .card.v5-card.is-new::after{z-index:1;background:linear-gradient(115deg,transparent 35%,#ffffff88 50%,transparent 65%)}
-.v5 .card.v5-card span .v5-ic{width:1.45em;height:1.45em;filter:drop-shadow(0 4px 5px #0006);transition:transform .2s}
-.v5 .card.v5-card:hover span .v5-ic{transform:scale(1.08) rotate(-4deg)}
-.v5 .card.v5-card b{display:inline-block;padding:3px 9px;border-radius:99px;background:#ffffffe6;color:#24342a;box-shadow:0 2px 6px #0003}
-.v5 .card.v5-card[aria-pressed=true]{box-shadow:0 0 0 3px #60864f,0 6px 16px #0003}
-.v5.arcade .card.v5-card{border-color:#ffffff33}
-.v5.arcade .card.v5-card b{background:#0c1023d9;color:#fff;box-shadow:0 0 0 1px #ffffff26}
-.v5.arcade .card.v5-card[aria-pressed=true]{box-shadow:0 0 0 3px var(--neon3),0 0 20px #a3e63566}
-@media(prefers-reduced-motion:reduce){.v5 .card.v5-card span .v5-ic{transition:none}}
+/* picture cards: one frame for all (like a polaroid): the scene softly faded in a window, the icon on the same
+   round frosted plate at a fixed size, the word in a calm strip below; badges sit in the window's corners */
+.v5 .card.v5-card{display:flex;flex-direction:column;gap:0;padding:6px!important;background:#fff;border:1px solid #e3e8da;color:#24342a;box-shadow:0 2px 8px #3a4a2a14}
+.v5 .card.v5-card>span:not([class]){position:relative;flex:1;min-height:76px;margin:0;border-radius:13px;display:grid;place-items:center;font-size:inherit;
+  background:linear-gradient(#ffffff73,#ffffff59),var(--scene) center 72%/cover,#e8efdc;overflow:hidden}
+.v5 .card.v5-card>span:not([class]) .v5-ic{width:58px;height:58px;padding:9px;box-sizing:border-box;border-radius:50%;background:#ffffffd9;box-shadow:0 3px 10px #2a3a2a26,inset 0 0 0 1px #ffffff;transition:transform .2s}
+.v5 .card.v5-card:hover>span:not([class]) .v5-ic{transform:scale(1.07)}
+.v5 .card.v5-card b{display:block;height:28px;line-height:30px;font-size:12px;letter-spacing:1.1px;color:inherit;background:none;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v5 .card.v5-card .quiet-badge,.v5 .card.v5-card.tried::before{bottom:40px;z-index:2}
+.v5 .card.v5-card .quiet-badge{left:12px}.v5 .card.v5-card.tried::before{right:12px}
+.v5 .card.v5-card .fav{top:10px;left:12px;z-index:2}.v5 .card.v5-card .new-badge{top:10px;right:10px}
+.v5 .card.v5-card:hover{border-color:#b9cfa4;box-shadow:0 8px 18px #3a4a2a24}
+.v5 .card.v5-card[aria-pressed=true]{border-color:#60864f;box-shadow:0 0 0 3px #60864f55}
+.v5 .card.v5-card.is-new{background:#fff;border-color:#e8c35a}
+.v5 .card.v5-card.is-new::after{z-index:1;border-radius:inherit}
+.v5.arcade .card.v5-card{background:#182052;border-color:#2c3778;color:#fff;box-shadow:0 2px 10px #0006}
+.v5.arcade .card.v5-card>span:not([class]){background:linear-gradient(#10173f66,#10173f80),var(--scene) center 72%/cover,#1c2457}
+.v5.arcade .card.v5-card>span:not([class]) .v5-ic{background:#ffffffe0;box-shadow:0 0 0 3px #ffffff1f,0 4px 12px #0007}
+.v5.arcade .card.v5-card:hover{border-color:var(--neon1);box-shadow:0 0 16px #22d3ee44}
+.v5.arcade .card.v5-card[aria-pressed=true]{border-color:var(--neon3);box-shadow:0 0 0 2px var(--neon3),0 0 18px #a3e63555}
+.v5.arcade .card.v5-card.is-new{background:#182052;border-color:#fde047}
+@media(prefers-reduced-motion:reduce){.v5 .card.v5-card>span:not([class]) .v5-ic{transition:none}}
