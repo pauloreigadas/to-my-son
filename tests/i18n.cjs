@@ -30,7 +30,7 @@ const CORE=['i18n/core.js'];
 }
 // --- Task 2: every page loads the core and the three language files before the app scripts ---
 {
- for(const page of ['index.html','v2.html','v3.html','v4.html']){
+ for(const page of ['index.html','v2.html','v3.html','v4.html','v5.html']){
   const h=fs.readFileSync(dist+page,'utf8');
   const at=s=>h.indexOf('src="'+s);
   assert(at('i18n/core.js')>0,page+' must load i18n/core.js');
@@ -117,7 +117,7 @@ const CORE=['i18n/core.js'];
 {
  const fs=require('fs');
  const D=load(['i18n/en.js','i18n/fr.js','i18n/pt.js','i18n/core.js']).POGG_I18N;
- for(const f of ['index','v2','v3','v4']){
+ for(const f of ['index','v2','v3','v4','v5']){
   const html=fs.readFileSync('dist/'+f+'.html','utf8');
   const keys=new Set();
   for(const m of html.matchAll(/data-i18n(?:-html)?="([^"]+)"/g))keys.add(m[1]);
