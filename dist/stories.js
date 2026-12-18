@@ -1,6 +1,7 @@
 /* stories.html: parents build picture stories with Pogg and friends, read them with the child and print them.
    The first part is pure data and helpers (tests/stories.cjs loads it without a DOM); the page code only runs on stories.html. */
 (() => {
+  const HOME = /[?&]from=v5\.html/.test(globalThis.location?.search || '') ? 'v5.html' : 'v4.html'; // back to the version that opened the parents' area
   // places: wall and floor colours, a framed sign on the wall and one thing on the floor
   const PLACES = {
     home: ['#fdf1dc', '#d9b98f', '🖼️', '🛋️'], kitchen: ['#fff6e0', '#d9c3a0', '🍳', '🍽️'], bedroom: ['#e6e4fb', '#c7b7a0', '🌙', '🛏️'], bathroom: ['#e1f3f6', '#b9d3d8', '🫧', '🛁'],
@@ -302,7 +303,7 @@
     const mine = stories.slice().sort((a, b) => b.updated - a.updated).map(s => `<article class="st-card st-mine">
       <button type="button" class="st-thumb" data-edit="${s.id}" aria-label="${T('st.edit')}: ${esc(s.title)}">${canvas(s.pages[0])}</button><b>${esc(s.title)}</b><small>${pagesOf(s.pages.length)}</small>
       <div class="st-acts"><button type="button" class="st-go" data-read="${s.id}">📖 ${T('st.read')}</button><button type="button" data-edit="${s.id}" aria-label="${T('st.edit')}" title="${T('st.edit')}">✏️</button><button type="button" data-print="${s.id}" aria-label="${T('st.print')}" title="${T('st.print')}">🖨️</button><button type="button" class="del" data-del="${s.id}" aria-label="${T('st.delete')}" title="${T('st.delete')}">🗑️</button></div></article>`).join('');
-    app.innerHTML = `<header class="st-top st-libtop"><a class="st-back" href="v4.html">🏠 ${T('st.back')}</a><div class="st-head"><h1>🧩 ${T('st.title')}</h1><p class="st-sub">${T('st.sub')}</p></div></header>
+    app.innerHTML = `<header class="st-top st-libtop"><a class="st-back" href="${HOME}">🏠 ${T('st.back')}</a><div class="st-head"><h1>🧩 ${T('st.title')}</h1><p class="st-sub">${T('st.sub')}</p></div></header>
       ${mine ? `<section><h2>${T('st.mine')}</h2><div class="st-grid">${mine}</div></section>` : ''}
       <section class="st-make"><h2>${T('st.make')}</h2>
         <p class="st-hint2">${T('st.templates')}</p><div class="st-grid" id="stStarts"></div></section>

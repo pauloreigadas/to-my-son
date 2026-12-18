@@ -22,7 +22,7 @@
 
   /* ---- rail: logo, play modes ---- */
   const logo = q('.logo'); logo.querySelector('.v2-badge')?.remove();
-  logo.setAttribute('href', location.pathname.split('/').pop() || 'v4.html'); // the P is a home link: it restarts V4 (it pointed at the folder's index, which is V1 when opened from a file)
+  logo.setAttribute('href', location.pathname.split('/').pop() || 'v4.html'); // the P is a home link: it restarts this version, V4 or V5 (it pointed at the folder's index, which is V1 when opened from a file)
   rail.append(logo);
   // The four play modes become a tab bar on top of the bottom panel, where their content appears.
   const modes = q('.modes'); modes.classList.add('v4-tabs'); q('.controls').prepend(modes);
@@ -87,7 +87,7 @@
   const gate = el('dialog', 'v4-gate', `<h2>👪 ${T('gate.title')}</h2><p>${T('gate.hold')}</p><button type="button" class="v4-hold"><i></i><span>${T('gate.btn')}</span></button><button type="button" class="v2-close" aria-label="${T('ui.close')}">×</button>`);
   document.body.append(gate);
   const hold = gate.querySelector('.v4-hold'); let holdT;
-  const holdStart = e => { e.preventDefault(); hold.classList.add('on'); clearTimeout(holdT); holdT = setTimeout(() => { location.href = 'stories.html'; }, 2000); };
+  const holdStart = e => { e.preventDefault(); hold.classList.add('on'); clearTimeout(holdT); holdT = setTimeout(() => { location.href = 'stories.html?from=' + (location.pathname.split('/').pop() || 'v4.html'); }, 2000); };
   const holdStop = () => { hold.classList.remove('on'); clearTimeout(holdT); };
   hold.addEventListener('pointerdown', holdStart); ['pointerup', 'pointerleave', 'pointercancel'].forEach(k => hold.addEventListener(k, holdStop));
   hold.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) holdStart(e); });

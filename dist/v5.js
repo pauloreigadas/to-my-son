@@ -3,7 +3,8 @@
    other file changes. The scene itself keeps its emoji (props and effects are sized as text there). */
 (() => {
   const I = window.PoggIcons; if (!I) return;
-  const SKIP = '.scene, input, textarea, select, option, svg, script, style, [contenteditable]';
+  // menus, category chips/tabs and the catch-game arena mix action emoji with others: keep them all flat there, so each place stays consistent
+  const SKIP = '.scene, .v4-rail, .v4-tabs, .v2-chips, .v2-spages, .gm-arena, input, textarea, select, option, svg, script, style, [contenteditable]';
   const img = m => { const i = document.createElement('img'); i.className = 'v5-ic'; i.src = m.src; i.alt = m.emoji; i.draggable = false; return i; };
   const swapText = n => {
     const p = n.parentElement; if (!p || p.closest(SKIP)) return;

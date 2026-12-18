@@ -17,3 +17,6 @@ console.log('PASS: text splits into text and pictures.');
 ctx.window.PoggIcons.re.lastIndex = 0; ctx.window.PoggIcons.re.test('👶 Babies');
 assert.equal(split('👶 Babies').length, 2, 'split ignores a search position left on the shared regex (the sticker book hung on this)');
 console.log('PASS: split always starts at the beginning.');
+assert.deepEqual(split('👨‍🍳 chef'), ['👨‍🍳 chef'], 'an icon inside another ZWJ sequence stays text (no stray parts)');
+assert.deepEqual(split('👋🏽'), ['👋🏽'], 'an icon with a skin tone stays text');
+console.log('PASS: icons inside other emoji sequences stay whole.');
