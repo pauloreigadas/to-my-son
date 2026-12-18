@@ -3,7 +3,7 @@
 (() => {
   // places: wall and floor colours, a framed sign on the wall and one thing on the floor
   const PLACES = {
-    home: ['#fdf1dc', '#d9b98f', '🖼️', '🛋️'], bedroom: ['#e6e4fb', '#c7b7a0', '🌙', '🛏️'], bathroom: ['#e1f3f6', '#b9d3d8', '🫧', '🛁'],
+    home: ['#fdf1dc', '#d9b98f', '🖼️', '🛋️'], kitchen: ['#fff6e0', '#d9c3a0', '🍳', '🍽️'], bedroom: ['#e6e4fb', '#c7b7a0', '🌙', '🛏️'], bathroom: ['#e1f3f6', '#b9d3d8', '🫧', '🛁'],
     school: ['#fff4cf', '#c9b48f', '🔤', '📚'], park: ['#d9f0ff', '#9fd08a', '☀️', '🌳'], shop: ['#f3f7e3', '#cfd6c0', '🏷️', '🛒'],
     doctor: ['#e8f6ee', '#c4d8cc', '🩺', '🧸'], dentist: ['#e3f4f7', '#c9d9de', '🦷', '🪥'], haircut: ['#fde8ef', '#d8c3c9', '🪞', '💈'],
     car: ['#dff1ff', '#a9b3bd', '🛣️', '🚗'], bus: ['#e8f1ff', '#b3bcc6', '🚏', '🚌'], party: ['#fff0f6', '#e2c9a8', '🎉', '🎈'],
@@ -52,7 +52,84 @@
   }
   const DESK = '<rect x="214" y="150" width="172" height="108" rx="6" fill="#b98a5e"/><rect x="206" y="140" width="188" height="16" rx="5" fill="#d7a878"/><rect x="246" y="176" width="70" height="12" rx="4" fill="#3b2a1d"/><path d="M281 196 v22 m-10 -10 l10 10 l10 -10" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="330" y="100" width="48" height="34" rx="4" fill="#3d4a63"/><rect x="335" y="105" width="38" height="24" rx="2" fill="#a9d4f5"/><rect x="350" y="134" width="8" height="8" fill="#3d4a63"/>';
   // scenes that show the action itself: the place is drawn big, the first friend sits in it (seat: x, y, size) and `front` covers the legs
+  // drawn places (flat, like the vehicles): pieces shared by several rooms
+  const win = (x, y, w, h, sky = '#bfe3ff', inside = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#fff" stroke="#c9b08a" stroke-width="3"/><rect x="${x + 7}" y="${y + 7}" width="${w - 14}" height="${h - 14}" fill="${sky}"/>${inside}<path d="M${x + w / 2} ${y + 7}V${y + h - 7}M${x + 7} ${y + h / 2}H${x + w - 7}" stroke="#fff" stroke-width="4"/>`;
+  const plant = x => `<path d="M${x - 14} 212h28l-4 28h-20Z" fill="#d9825b"/><path d="M${x} 212c-20-10-24-34-14-46c8 14 12 26 14 46c2-24 8-40 20-50c6 18-2 38-20 50" fill="#5bb77a"/>`;
+  const sheen = (x, y, w, h) => `<path d="M${x + 10} ${y + 8}h${w * .25}l-${w * .2} ${h * .5}h-${w * .12}Z" fill="#ffffff80"/>`;
+  const poster = (x, y, w, h, inner) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#fff" stroke="#00000018" stroke-width="3"/>${inner}`;
+  const chairBack = (x, c, d) => `<rect x="${x - 34}" y="150" width="68" height="78" rx="14" fill="${c}" stroke="${d}" stroke-width="3"/>`;
+  const chairSeat = (x, c, d) => `<rect x="${x - 40}" y="222" width="80" height="18" rx="8" fill="${c}" stroke="${d}" stroke-width="3"/><path d="M${x - 30} 240v34M${x + 30} 240v34" stroke="#8a96a3" stroke-width="5" stroke-linecap="round"/>`;
+  const salon = (x, back, seat, dark, metal) => ({ // a chair you sit in: back + headrest behind the friend, seat, arms and pedestal over the legs
+    back: `<rect x="${x - 42}" y="104" width="84" height="128" rx="26" fill="${back}" stroke="${dark}" stroke-width="3"/>`,
+    front: `<rect x="${x - 54}" y="222" width="108" height="26" rx="12" fill="${seat}" stroke="${dark}" stroke-width="3"/><rect x="${x - 62}" y="198" width="16" height="44" rx="7" fill="${metal}" stroke="${dark}" stroke-width="2"/><rect x="${x + 46}" y="198" width="16" height="44" rx="7" fill="${metal}" stroke="${dark}" stroke-width="2"/>
+      <rect x="${x - 10}" y="248" width="20" height="22" fill="${metal}"/><ellipse cx="${x}" cy="274" rx="46" ry="9" fill="${metal}" stroke="${dark}" stroke-width="2"/>`});
+  const DENT = salon(168, '#5bb7c9', '#6cc6d7', '#3f97a8', '#c3ccd8'), CUT = salon(180, '#3a3f46', '#4a5058', '#23272c', '#c3ccd8');
+  const PLACE_ART = {
+    home: {back: `${win(30, 36, 92, 84)}<rect x="22" y="30" width="18" height="100" rx="6" fill="#f2b33d"/><rect x="112" y="30" width="18" height="100" rx="6" fill="#f2b33d"/>
+      ${poster(290, 40, 70, 54, '<path d="M298 86l18-22 14 14 10-10 14 18Z" fill="#7cc07a"/><circle cx="342" cy="56" r="7" fill="#f6c431"/>')}<ellipse cx="200" cy="264" rx="170" ry="22" fill="#e7c58f" opacity=".7"/>
+      <rect x="246" y="130" width="146" height="72" rx="18" fill="#e98a6b" stroke="#c96a4d" stroke-width="3"/><rect x="256" y="140" width="58" height="48" rx="12" fill="#f4a988"/><rect x="322" y="140" width="58" height="48" rx="12" fill="#f4a988"/>
+      <rect x="238" y="184" width="160" height="44" rx="14" fill="#f09c7d" stroke="#c96a4d" stroke-width="3"/><rect x="228" y="164" width="26" height="68" rx="12" fill="#e98a6b" stroke="#c96a4d" stroke-width="3"/><rect x="380" y="164" width="26" height="68" rx="12" fill="#e98a6b" stroke="#c96a4d" stroke-width="3"/>
+      <path d="M248 230v12M388 230v12" stroke="#8a5a3c" stroke-width="6" stroke-linecap="round"/>${plant(24)}`},
+    bedroom: {back: `${win(96, 34, 96, 86, '#3d4a8a', '<circle cx="124" cy="62" r="12" fill="#fff3b0"/><circle cx="130" cy="57" r="11" fill="#3d4a8a"/><circle cx="168" cy="54" r="2.5" fill="#fff"/><circle cx="156" cy="96" r="2" fill="#fff"/><circle cx="114" cy="100" r="2" fill="#fff"/>')}
+      ${[[40, 50], [230, 40], [258, 92], [212, 120]].map(([x, y]) => `<path transform="translate(${x} ${y})" d="M0-8 2.4-2.4 8 0 2.4 2.4 0 8-2.4 2.4-8 0-2.4-2.4Z" fill="#f6c431"/>`).join('')}
+      <rect x="20" y="176" width="52" height="64" rx="6" fill="#b98a5e" stroke="#8a5a3c" stroke-width="3"/><path d="M28 200h36" stroke="#8a5a3c" stroke-width="3"/><path d="M34 176l6-26h12l6 26Z" fill="#ffd27a"/><rect x="44" y="150" width="4" height="10" fill="#8a5a3c"/>
+      <ellipse cx="190" cy="266" rx="120" ry="18" fill="#c8b8e8" opacity=".8"/><rect x="318" y="112" width="80" height="128" rx="22" fill="#b98a5e" stroke="#8a5a3c" stroke-width="3"/>
+      <rect x="236" y="180" width="162" height="30" rx="10" fill="#fff" stroke="#c9c3d8" stroke-width="3"/><ellipse cx="356" cy="178" rx="30" ry="13" fill="#fff" stroke="#c9c3d8" stroke-width="3"/>
+      <path d="M236 196h162v40q0 8-8 8H244q-8 0-8-8Z" fill="#7c9be8" stroke="#5a78c8" stroke-width="3"/><path d="M236 212h162" stroke="#fff" stroke-width="5" opacity=".7"/>`},
+    bathroom: {back: `<path d="${Array.from({length: 13}, (_, i) => `M${i * 32} 0V212`).join('') + Array.from({length: 7}, (_, i) => `M0 ${i * 32}H400`).join('')}" stroke="#fff" stroke-width="2" opacity=".8"/>
+      <ellipse cx="70" cy="78" rx="34" ry="42" fill="#d8f0ff" stroke="#9fc3c9" stroke-width="4"/><path d="M56 56q8-8 16-6" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <path d="M32 140h76q0 26-38 26t-38-26Z" fill="#fff" stroke="#9fc3c9" stroke-width="3"/><rect x="62" y="164" width="16" height="74" rx="4" fill="#fff" stroke="#9fc3c9" stroke-width="3"/><path d="M70 140v-12h12" stroke="#9aa4ad" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <rect x="236" y="70" width="44" height="6" rx="3" fill="#9aa4ad"/><rect x="242" y="74" width="32" height="50" rx="4" fill="#ff9fb8"/><path d="M242 110h32" stroke="#fff" stroke-width="4"/>
+      <rect x="168" y="116" width="44" height="50" rx="7" fill="#fff" stroke="#9fc3c9" stroke-width="3"/><rect x="182" y="124" width="16" height="7" rx="3" fill="#c3ccd8"/>
+      <path d="M164 174q0 32 18 42v24h16v-24q18-10 18-42Z" fill="#fff" stroke="#9fc3c9" stroke-width="3" stroke-linejoin="round"/><ellipse cx="190" cy="172" rx="28" ry="8" fill="#fff" stroke="#9fc3c9" stroke-width="3"/>
+      <rect x="136" y="150" width="6" height="18" rx="2" fill="#9aa4ad"/><circle cx="148" cy="160" r="10" fill="#fff" stroke="#c9d6dc" stroke-width="2"/><circle cx="148" cy="160" r="3" fill="#c9d6dc"/>
+      ${[[248, 160, 14], [272, 150, 18], [300, 158, 13], [330, 148, 17], [362, 156, 14]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#cfe6ee" stroke-width="2"/>`).join('')}
+      <path d="M380 150v-36h-22" stroke="#9aa4ad" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M224 164h176v52q0 26-26 26H250q-26 0-26-26Z" fill="#fff" stroke="#9fc3c9" stroke-width="3"/><path d="M244 242l-6 12M380 242l6 12" stroke="#9aa4ad" stroke-width="6" stroke-linecap="round"/>`},
+    school: {back: `<path d="M0 6Q100 26 200 6T400 6" fill="none" stroke="#c9b48f" stroke-width="2"/>${Array.from({length: 12}, (_, i) => `<path d="M${10 + i * 33} ${10 + Math.sin(i / 1.9) * 7}l12 20 12-20Z" fill="${['#e8574b', '#4f8fd8', '#f2b33d', '#5bb77a'][i % 4]}"/>`).join('')}
+      <rect x="34" y="40" width="224" height="104" rx="6" fill="#b98a5e"/><rect x="42" y="48" width="208" height="88" fill="#2f5d4a"/><rect x="60" y="138" width="172" height="8" rx="3" fill="#b98a5e"/>
+      <g fill="none" stroke="#f4f1e6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".9"><circle cx="78" cy="78" r="12"/><path d="M78 58v-6M98 78h6M78 98v6M58 78h-6M92 64l4-4M64 64l-4-4"/><path d="M128 116V92l20-16 20 16v24ZM142 116v-12h12v12"/><path d="M196 74q10-10 20 0t20 0M196 98q10-10 20 0t20 0"/></g>
+      <circle cx="320" cy="64" r="24" fill="#fff" stroke="#3d4a63" stroke-width="4"/><path d="M320 50v14l10 6" stroke="#3d4a63" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <rect x="282" y="150" width="108" height="88" rx="6" fill="#b98a5e" stroke="#8a5a3c" stroke-width="3"/><path d="M286 194h100" stroke="#8a5a3c" stroke-width="4"/>
+      ${[[292, 10, '#e8574b'], [304, 8, '#4f8fd8'], [314, 12, '#f2b33d'], [328, 9, '#5bb77a'], [340, 11, '#9b6fd1'], [354, 8, '#f08a4b'], [292, 12, '#3fb3b3'], [306, 9, '#d9607f'], [318, 13, '#4f8fd8'], [334, 10, '#e8574b']].map(([x, w, c], i) => `<rect x="${x}" y="${i < 6 ? 160 : 202}" width="${w}" height="${i < 6 ? 32 : 30}" rx="2" fill="${c}"/>`).join('')}`},
+    park: {back: `${sky}<path d="M0 214Q70 168 150 196T300 186T400 196V214Z" fill="#7cc07a"/>${[[40, 150], [124, 168]].map(([x, y]) => `<rect x="${x - 6}" y="${y}" width="12" height="${216 - y}" fill="#8a5a3c"/><circle cx="${x}" cy="${y - 22}" r="${x < 100 ? 40 : 28}" fill="#5bb77a"/>`).join('')}
+      <path d="M262 236L284 90M378 236L356 90M284 90H356" stroke="#e8574b" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M304 92v92M336 92v92" stroke="#9aa4ad" stroke-width="3"/><rect x="296" y="182" width="48" height="10" rx="4" fill="#f2b33d" stroke="#c98612" stroke-width="2"/>
+      <path d="M0 262Q200 236 400 262V300H0Z" fill="#e3d3b2"/>`},
+    shop: {back: `${[[8, 126], [262, 392]].map(([x0, x1]) => `<rect x="${x0}" y="34" width="${x1 - x0}" height="206" rx="6" fill="#c3ccd8" stroke="#9aa4ad" stroke-width="3"/>` + [80, 130, 180, 230].map((y, r) => `<rect x="${x0}" y="${y}" width="${x1 - x0}" height="8" fill="#9aa4ad"/>` + Array.from({length: Math.floor((x1 - x0 - 12) / 22)}, (_, i) => r % 2 ? `<circle cx="${x0 + 16 + i * 22}" cy="${y - 10}" r="9" fill="${['#e8574b', '#f2b33d', '#5bb77a', '#f08a4b'][(i + r) % 4]}"/>` : `<rect x="${x0 + 8 + i * 22}" y="${y - 34}" width="17" height="34" rx="3" fill="${['#4f8fd8', '#e8574b', '#f2b33d', '#9b6fd1', '#3fb3b3'][(i + r) % 5]}"/>`).join('')).join('')).join('')}
+      <rect x="150" y="20" width="96" height="30" rx="8" fill="#e8574b"/><path d="M168 35h60" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="10 8"/><path d="M198 0v20" stroke="#9aa4ad" stroke-width="3"/>`},
+    doctor: {back: `${poster(30, 30, 64, 96, [0, 1, 2, 3, 4].map(i => `<rect x="${62 - (22 - i * 4) / 2}" y="${42 + i * 16}" width="${22 - i * 4}" height="${10 - i * 1.4}" rx="2" fill="#3d4a63"/>`).join(''))}
+      <rect x="124" y="34" width="64" height="56" rx="6" fill="#fff" stroke="#c4d8cc" stroke-width="3"/><path d="M156 46v32M140 62h32" stroke="#e8574b" stroke-width="10"/>${plant(112)}
+      <rect x="232" y="176" width="166" height="30" rx="10" fill="#6cb4e4" stroke="#4a8cc4" stroke-width="3"/><rect x="232" y="178" width="166" height="10" fill="#fff" opacity=".85"/><rect x="232" y="146" width="44" height="40" rx="10" fill="#6cb4e4" stroke="#4a8cc4" stroke-width="3"/>
+      <path d="M248 206v36M382 206v36" stroke="#8a96a3" stroke-width="7" stroke-linecap="round"/><rect x="290" y="226" width="60" height="14" rx="3" fill="#c3ccd8"/>`},
+    dentist: {seats: [[.42, .82, .82]], back: `${poster(30, 30, 60, 70, '<path d="M46 46q14-8 14 2q0-10 14-2q8 8 0 22q-4 22-8 22q-3 0-6-14q-3 14-6 14q-4 0-8-22q-8-14 0-22Z" fill="#fff" stroke="#9fc3c9" stroke-width="3"/>')}
+      <rect x="22" y="150" width="70" height="88" rx="6" fill="#fff" stroke="#c9d9de" stroke-width="3"/><path d="M22 190h70M57 150v88" stroke="#c9d9de" stroke-width="3"/>
+      <path d="M296 240V60Q296 40 270 40H210" stroke="#9aa4ad" stroke-width="8" fill="none" stroke-linecap="round"/><ellipse cx="200" cy="48" rx="26" ry="14" fill="#c3ccd8" stroke="#8a96a3" stroke-width="3"/><ellipse cx="200" cy="54" rx="16" ry="6" fill="#fff6c8"/>
+      <rect x="318" y="160" width="64" height="12" rx="4" fill="#c3ccd8"/><rect x="346" y="172" width="8" height="66" fill="#9aa4ad"/>${DENT.back}`, front: DENT.front},
+    haircut: {seats: [[.45, .82, .82]], back: `<rect x="236" y="26" width="144" height="128" rx="22" fill="#b98a5e"/><rect x="246" y="36" width="124" height="108" rx="16" fill="#d8f0ff"/>${sheen(246, 36, 124, 108)}
+      <rect x="236" y="160" width="144" height="10" rx="4" fill="#b98a5e"/>${[[250, '#5bb77a'], [270, '#ff9fb8'], [292, '#4f8fd8'], [348, '#f2b33d']].map(([x, c]) => `<rect x="${x}" y="140" width="14" height="20" rx="4" fill="${c}"/>`).join('')}
+      <rect x="36" y="40" width="24" height="112" rx="12" fill="#fff" stroke="#c9b0b6" stroke-width="3"/><path d="M38 60l20 14M38 84l20 14M38 108l20 14M38 132l20 14" stroke="#e8574b" stroke-width="7"/><path d="M38 72l20 14M38 96l20 14M38 120l20 14" stroke="#4f8fd8" stroke-width="5"/>
+      <path d="M270 262l8-4M300 268l6 3M112 266l-6-4M90 258l8 2" stroke="#8a5a3c" stroke-width="3" stroke-linecap="round"/>${CUT.back}`, front: CUT.front},
+    party: {back: `${[[0, 200, 4], [200, 400, 8]].map(([a, b, o]) => `<path d="M${a} 10Q${(a + b) / 2} 56 ${b} 10" fill="none" stroke="#c9a7b8" stroke-width="2"/>` + Array.from({length: 6}, (_, i) => { const x = a + 18 + i * 30, y = 10 + Math.sin((i + .5) / 6 * Math.PI) * 30; return `<path d="M${x} ${y}l12 22 12-22Z" fill="${['#e8574b', '#f2b33d', '#4f8fd8', '#5bb77a', '#9b6fd1'][(i + o) % 5]}"/>`; }).join('')).join('')}
+      ${[[40, 110, '#e8574b'], [70, 96, '#4f8fd8'], [56, 132, '#f2b33d'], [360, 104, '#9b6fd1'], [334, 120, '#5bb77a']].map(([x, y, c]) => `<path d="M${x} ${y + 26}q-6 30 4 60" stroke="#9aa4ad" stroke-width="2" fill="none"/><ellipse cx="${x}" cy="${y}" rx="18" ry="22" fill="${c}"/><path d="M${x - 4} ${y + 21}l4 6 4-6Z" fill="${c}"/><ellipse cx="${x - 6}" cy="${y - 8}" rx="4" ry="6" fill="#fff" opacity=".5"/>`).join('')}
+      ${Array.from({length: 18}, (_, i) => `<rect x="${(i * 89) % 380 + 10}" y="${(i * 47) % 150 + 50}" width="6" height="6" rx="1" transform="rotate(${i * 37} ${(i * 89) % 380 + 13} ${(i * 47) % 150 + 53})" fill="${['#e8574b', '#f2b33d', '#4f8fd8', '#5bb77a'][i % 4]}" opacity=".7"/>`).join('')}
+      <rect x="258" y="190" width="134" height="50" rx="6" fill="#ff9fb8" stroke="#e07b98" stroke-width="3"/><path d="M258 206q16 10 33 0t34 0t33 0t34 0" fill="none" stroke="#fff" stroke-width="4"/>
+      <rect x="298" y="150" width="56" height="40" rx="6" fill="#fff4dc" stroke="#d9b98f" stroke-width="3"/><rect x="306" y="130" width="40" height="22" rx="5" fill="#ffd6e2" stroke="#d9b98f" stroke-width="3"/><path d="M298 168h56" stroke="#ff9fb8" stroke-width="5"/>
+      ${[316, 326, 336].map(x => `<rect x="${x - 2}" y="116" width="4" height="14" fill="#4f8fd8"/><ellipse cx="${x}" cy="112" rx="3" ry="5" fill="#f6c431"/>`).join('')}`},
+    kitchen: {seats: [[.3, .86, .8], [.68, .86, .8]], back: `<rect x="96" y="20" width="200" height="54" rx="6" fill="#9fd0b4" stroke="#6fae8c" stroke-width="3"/><path d="M162 20v54M230 20v54" stroke="#6fae8c" stroke-width="3"/>${[129, 196, 263].map(x => `<rect x="${x - 10}" y="60" width="20" height="5" rx="2" fill="#6fae8c"/>`).join('')}
+      <rect x="18" y="40" width="70" height="200" rx="12" fill="#f4f7fa" stroke="#b9c3cf" stroke-width="3"/><path d="M18 116h70M76 70v30M76 132v40" stroke="#b9c3cf" stroke-width="4" stroke-linecap="round"/>
+      ${win(306, 32, 80, 70)}<rect x="300" y="150" width="100" height="90" fill="#9fd0b4" stroke="#6fae8c" stroke-width="3"/><rect x="296" y="142" width="104" height="12" rx="4" fill="#e8e0d0" stroke="#c9b08a" stroke-width="2"/><path d="M314 128h40v14h-40Z" fill="#e8574b"/><path d="M354 132h16" stroke="#3d4a63" stroke-width="4" stroke-linecap="round"/>
+      ${[120, 272].map(x => `<rect x="${x - 34}" y="136" width="68" height="94" rx="12" fill="#d7a878" stroke="#b98a5e" stroke-width="3"/><path d="M${x - 20} 152h40M${x - 20} 168h40" stroke="#b98a5e" stroke-width="4"/>`).join('')}`,
+      front: `<rect x="56" y="196" width="296" height="16" rx="6" fill="#d7a878" stroke="#b98a5e" stroke-width="3"/><path d="M80 212v58M328 212v58" stroke="#b98a5e" stroke-width="10" stroke-linecap="round"/>`},
+    restaurant: {seats: [[.3, .86, .8], [.68, .86, .8]], back: `${win(152, 34, 96, 82)}${poster(40, 44, 64, 50, '<circle cx="72" cy="69" r="16" fill="#f2b33d"/><path d="M60 69h24M72 57v24" stroke="#e8574b" stroke-width="4"/>')}
+      ${[120, 272].map(x => `<path d="M${x} 0v40" stroke="#3d4a63" stroke-width="2"/><path d="M${x - 18} 56q0-16 18-16t18 16Z" fill="#f2b33d" stroke="#c98612" stroke-width="2"/><ellipse cx="${x}" cy="58" rx="8" ry="4" fill="#fff6c8"/>`).join('')}
+      ${[120, 272].map(x => `<rect x="${x - 36}" y="132" width="72" height="100" rx="16" fill="#b98a5e" stroke="#8a5a3c" stroke-width="3"/><rect x="${x - 26}" y="144" width="52" height="30" rx="8" fill="#e8574b"/>`).join('')}`,
+      front: `<rect x="56" y="196" width="296" height="14" rx="6" fill="#fff" stroke="#d7b896" stroke-width="3"/><path d="M64 208h280v52H64Z" fill="#fff"/>${Array.from({length: 7}, (_, i) => `<rect x="${72 + i * 40}" y="208" width="20" height="52" fill="#e8574b" opacity=".75"/>`).join('')}<path d="M64 260h280" stroke="#d7b896" stroke-width="3"/>
+        ${[120, 272].map(x => `<ellipse cx="${x}" cy="196" rx="30" ry="7" fill="#fff" stroke="#c3ccd8" stroke-width="3"/><ellipse cx="${x}" cy="194" rx="16" ry="4" fill="#f2b33d"/>`).join('')}<rect x="190" y="170" width="14" height="26" rx="4" fill="#cfe9f5" stroke="#9aa4ad" stroke-width="2"/>`},
+    waiting: {seats: [[.28, .84, .76], [.5, .84, .76], [.72, .84, .76]], back: `<circle cx="200" cy="58" r="26" fill="#fff" stroke="#3d4a63" stroke-width="4"/><path d="M200 42v16l11 7" stroke="#3d4a63" stroke-width="4" stroke-linecap="round" fill="none"/>
+      ${poster(40, 40, 62, 74, '<circle cx="71" cy="66" r="14" fill="#5bb77a"/><path d="M52 104q19-18 38 0" stroke="#4f8fd8" stroke-width="6" fill="none"/>')}${poster(300, 40, 62, 74, '<path d="M318 96l13-30 13 30Z" fill="#f2b33d"/><circle cx="331" cy="56" r="6" fill="#e8574b"/>')}${plant(376)}
+      ${[112, 200, 288].map(x => chairBack(x, '#5aa0d8', '#3a74a8')).join('')}`, front: [112, 200, 288].map(x => chairSeat(x, '#4a8cc4', '#3a74a8')).join('')}
+  };
   const SCENES = {
+    ...PLACE_ART,
     car: car('#e8463b', '#c9372d'),
     bus: BUS, train: TRAIN,
     // inside a plane: round windows to the sky, seat backs behind the friends, cushions and armrests over their legs
@@ -85,17 +162,22 @@
   const TRANSPORT = ['walk', 'car', 'bus', 'taxi', 'train', 'boat', 'bike', 'plane']; // shown in their own palette tab
   const FEELS = {happy: '😊', calm: '😌', proud: '🥰', excited: '🤩', surprised: '😮', worried: '😟', scared: '😨', sad: '😢', angry: '😠', frustrated: '😣', shy: '😳'};
   const HARD = ['worried', 'scared', 'sad', 'angry', 'frustrated', 'shy'];
-  const PROPS = ['🎮', '📖', '💳', '🎧', '🧸', '📚', '🎒', '🪥', '🦷', '✂️', '💡', '⏰', '🍎', '🥪', '🎁', '🎂', '🎈', '🧩', '🖍️', '🛁', '🚽', '👟', '🧥', '☂️', '🔊', '🤫', '✋', '👍', '⭐', '❤️', '🫂', '💊', '🩹'];
+  const PROPS = ['🎮', '📖', '💳', '🎧', '🧸', '📚', '🎒', '🪥', '🦷', '✂️', '💡', '⏰', '🍎', '🥪', '🎁', '🎂', '🎈', '🧩', '🖍️', '🛁', '🚽', '👟', '🧥', '☂️', '🔊', '🤫', '✋', '👍', '⭐', '❤️', '🫂', '💊', '🩹', '🧼', '💦', '💇', '👕', '🥣', '🥤', '🛏️'];
   const SAYS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   // rules a story can show on every page (not a step of the flow); the parent's own rules are {id: 'c-…', text}
   const NO = ['strangers', 'dogs']; // "no" rules get a red no-sign over their picture
   const RULES = {hand: '👫', stay: '🧍', strangers: '🗣️', dogs: '🐕', road: '🚦', seatbelt: '💺', wait: '⏳', quiet: '🤫', touch: '✋', help: '🙋'};
   // ready-made stories: per page [place, feeling, things, a second friend]; a travel page has no fixed words, they follow the transport chosen
+  // small steps of the day: [room, picture]; one tap adds a whole page with words ready (story.act.<id>)
+  const ACTS = {wake: ['bedroom', '⏰'], pee: ['bathroom', '🚽'], handwash: ['bathroom', '🧼'], face: ['bathroom', '💦'], teeth: ['bathroom', '🪥'], hair: ['bathroom', '💇'], bath: ['bathroom', '🛁'],
+    dress: ['bedroom', '👕'], breakfast: ['kitchen', '🥣'], powder: ['kitchen', '🥤'], shoes: ['home', '👟'], bag: ['home', '🎒'], sleep: ['bedroom', '🛏️']};
+  const A = a => [ACTS[a][0], null, [ACTS[a][1]], null, a]; // a template step made from an activity (no tpl.* text: its words come from the activity)
   const TEMPLATES = {
     dentist: [['home', null, ['🪥']], ['car', null, []], ['waiting', null, ['🧸', '📚']], ['dentist', 'worried', ['💡']], ['dentist', 'calm', ['🦷']], ['home', 'proud', ['⭐']]],
     haircut: [['haircut', null, []], ['car', null, []], ['haircut', null, ['🧥']], ['haircut', 'worried', ['✂️', '🔊']], ['haircut', 'calm', ['🎧']], ['home', 'happy', ['⭐']]],
     school: [['home', null, ['🎒']], ['bus', null, ['🎒']], ['school', 'worried', []], ['school', null, [], 'milo'], ['school', null, ['📚', '🖍️']], ['home', 'proud', ['⭐']]],
     library: [['home', null, ['📚', '🎧']], ['car', null, []], ['libdesk', null, ['📚', '🎮']], ['library', 'calm', ['🎧']], ['library', null, ['📖', '🎮']], ['libdesk', 'happy', ['💳', '📚']]],
+    morning: [A('wake'), A('pee'), A('handwash'), A('breakfast'), A('powder'), A('teeth'), A('face'), A('dress'), ['home', 'proud', ['⭐']]],
     party: [['party', 'excited', ['🎁']], ['car', null, ['🎁']], ['party', 'surprised', ['🎈', '🔊']], ['party', 'calm', ['🎧']], ['party', null, ['🎂'], 'luna'], ['home', 'happy', ['⭐']]]
   };
   // calm tools: things the child can do or ask for to stay regulated, drawn as green "I can" stickers (same handling as the rule signs)
@@ -106,12 +188,17 @@
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   // a page: a place, things placed on it (x, y as 0..1 of the picture; friends stand on y), and its words
   function page(hero, place = 'home', feel = null, props = [], extra = null) {
-    const seat = SCENES[place]?.seats?.[0];
+    const [seat, seat2] = SCENES[place]?.seats || [];
     const items = [seat ? {t: 'friend', v: hero, x: seat[0], y: seat[1], s: seat[2], f: 1, seat: 0} : {t: 'friend', v: hero, x: .34, y: .94, s: 1, f: 1}];
-    if (extra) items.push({t: 'friend', v: extra, x: .6, y: .94, s: .92, f: -1});
+    if (extra) items.push(seat2 ? {t: 'friend', v: extra, x: seat2[0], y: seat2[1], s: seat2[2], f: -1, seat: 1} : {t: 'friend', v: extra, x: .6, y: .94, s: .92, f: -1});
     if (feel) items.push({t: 'feel', v: feel, x: .14, y: .22, s: 1, f: 1});
     props.forEach((p, i) => { const [x, y] = PROP_SPOTS[i % PROP_SPOTS.length]; items.push({t: 'prop', v: p, x, y, s: 1, f: 1}); });
     return {place, items, text: '', auto: true};
+  }
+  // a step of the day: its room, the friend, the picture next to them (on the table when seated), and act for the words
+  function actPage(hero, a) {
+    const pg = page(hero, ACTS[a][0]), seated = pg.items[0].seat != null;
+    pg.items.push({t: 'prop', v: ACTS[a][1], x: seated ? .44 : .54, y: seated ? .6 : .52, s: 1, f: 1}); pg.act = a; return pg;
   }
   // the rules a story picked, in order, skipping ids no longer in the list (an own rule deleted later)
   const ruleList = (ids, own, t) => (ids || []).map(id => RULES[id] ? {id, icon: RULES[id], text: t('rule.' + id), own: false, no: NO.includes(id)}
@@ -119,7 +206,7 @@
   const addOwn = (own, text) => (text = String(text).trim()) ? {id: 'c-' + uid(), text} : null;
   const blank = (hero, title) => ({id: uid(), title, friend: hero, pages: [page(hero)], updated: Date.now()});
   function fromTemplate(id, hero, t) {
-    const pages = TEMPLATES[id].map(([pl, fe, pr, ex], i) => Object.assign(page(hero, pl, fe, pr, ex && ex !== hero ? ex : null), TRANSPORT.includes(pl) ? {} : {text: t(`tpl.${id}.${i + 1}`), auto: false}));
+    const pages = TEMPLATES[id].map(([pl, fe, pr, ex, act], i) => act ? actPage(hero, act) : Object.assign(page(hero, pl, fe, pr, ex && ex !== hero ? ex : null), TRANSPORT.includes(pl) ? {} : {text: t(`tpl.${id}.${i + 1}`), auto: false}));
     (TPL_RULES[id] || []).forEach(([i, r, k]) => addRule(pages[i], r, null, k));
     return {id: uid(), title: t(`tpl.${id}.title`), friend: hero, pages, updated: Date.now()};
   }
@@ -140,14 +227,14 @@
   function suggest(pg, t, nameOf, pages = [pg]) {
     const friends = pg.items.filter(i => i.t === 'friend'), feel = pg.items.find(i => i.t === 'feel'), i = pages.indexOf(pg);
     const to = TRANSPORT.includes(pg.place) && pages.slice(i + 1).find(p => DEST(p.place))?.place;
-    const out = [to ? t(pages.slice(0, i).some(p => TRANSPORT.includes(p.place)) ? 'story.then' : 'story.first', {s: t('story.ride.' + pg.place, {to: t('story.to.' + to)})}) : t('story.go.' + pg.place)];
+    const out = [pg.act ? t('story.act.' + pg.act) : to ? t(pages.slice(0, i).some(p => TRANSPORT.includes(p.place)) ? 'story.then' : 'story.first', {s: t('story.ride.' + pg.place, {to: t('story.to.' + to)})}) : t('story.go.' + pg.place)];
     friends.slice(1).forEach(f => out.push(t('story.with', {name: nameOf(f.v)})));
     if (feel) { out.push(t('story.feel.' + feel.v)); if (HARD.includes(feel.v)) out.push(t('story.cope')); }
     return out.join(' ');
   }
   const keys = () => [...Object.keys(PLACES).flatMap(p => ['story.place.' + p, 'story.go.' + p, TRANSPORT.includes(p) ? 'story.ride.' + p : DEST(p) ? 'story.to.' + p : null].filter(Boolean)), 'story.first', 'story.then', ...Object.keys(FEELS).map(f => 'story.feel.' + f), 'story.cope', 'story.with',
-    ...SAYS.map(n => 'story.say.' + n), ...Object.keys(RULES).map(r => 'rule.' + r), ...Object.keys(TOOLS).map(k => 'tool.' + k), ...Object.entries(TEMPLATES).flatMap(([id, ps]) => ['tpl.' + id + '.title', ...ps.flatMap(([pl], i) => TRANSPORT.includes(pl) ? [] : [`tpl.${id}.${i + 1}`])])];
-  window.PoggStories = {PLACES, SCENES, BELT, seatAt, TRANSPORT, FEELS, HARD, PROPS, SAYS, RULES, NO, TOOLS, ruleList, addOwn, addRule, RULE_SPOTS, migrateRules, TEMPLATES, page, blank, fromTemplate, suggest, keys};
+    ...SAYS.map(n => 'story.say.' + n), ...Object.keys(RULES).map(r => 'rule.' + r), ...Object.keys(TOOLS).map(k => 'tool.' + k), ...Object.keys(ACTS).flatMap(a => ['act.' + a, 'story.act.' + a]), ...Object.entries(TEMPLATES).flatMap(([id, ps]) => ['tpl.' + id + '.title', ...ps.flatMap(([pl, , , , act], i) => TRANSPORT.includes(pl) || act ? [] : [`tpl.${id}.${i + 1}`])])];
+  window.PoggStories = {PLACES, SCENES, BELT, seatAt, TRANSPORT, FEELS, HARD, PROPS, SAYS, RULES, NO, TOOLS, ACTS, actPage, ruleList, addOwn, addRule, RULE_SPOTS, migrateRules, TEMPLATES, page, blank, fromTemplate, suggest, keys};
 
   if (typeof document === 'undefined' || !document.getElementById('storyApp')) return;
 
@@ -251,7 +338,7 @@
   let editing = null, at = 0, sel = -1, tab = 'friends';
   const cur = () => editing.pages[at];
   const touch = () => { editing.updated = Date.now(); save(); };
-  const TABS = {friends: '👫', places: '🏠', transport: '🚗', feelings: '😊', things: '🧸', words: '💬', rules: '✋', tools: '🧘'};
+  const TABS = {friends: '👫', day: '🪥', places: '🏠', feelings: '😊', things: '🧸', help: '✋', words: '💬'}; // the places tab also holds the transport, the help tab the rules and the calm tools
   // editor: title bar, the steps as a flow on top, then the side panel (icon tabs) beside the picture with its words right under it
   function edit(id) {
     editing = find(id); at = 0; sel = -1;
@@ -261,14 +348,15 @@
       <nav class="st-strip" id="stStrip"></nav>
       <div class="st-ed">
         <aside class="st-pal"><div class="st-tabs" role="tablist">${Object.entries(TABS).map(([k, ic]) => `<button type="button" role="tab" data-tab="${k}"><i>${ic}</i><span>${T('st.tab.' + k)}</span></button>`).join('')}</div>
-          <div class="st-palbody"><p class="st-hint"></p><div class="st-items" id="stItems"></div></div></aside>
-        <main class="st-main"><div class="st-stepbar"><b id="stStepN"></b><span class="st-pacts" id="stPacts"></span></div>
+          <div class="st-palbody" id="stItems"></div></aside>
+        <main class="st-main"><div class="st-stepbar"><b id="stStepN"></b><button type="button" class="st-peek" id="stPeek">👁️ ${T('st.preview')}</button><span class="st-pacts" id="stPacts"></span></div>
           <div class="st-stagewrap"><div class="st-stage" id="stStage"></div><div class="st-tools" id="stTools" hidden><button type="button" data-tool="smaller" aria-label="${T('st.smaller')}">➖</button><button type="button" data-tool="bigger" aria-label="${T('st.bigger')}">➕</button><button type="button" data-tool="flip" aria-label="${T('st.flip')}">↔️</button><button type="button" data-tool="remove" aria-label="${T('st.remove')}">🗑️</button></div></div>
           <div class="st-cap"><div class="st-caphead"><label for="stText">${T('st.caption')}</label><button type="button" class="st-sug" id="stSuggest">✨ ${T('st.suggest')}</button></div><textarea id="stText" rows="2"></textarea></div></main>
       </div>`;
     $('stLib').onclick = library;
     $('stTitle').oninput = e => { editing.title = e.target.value || T('st.untitled'); touch(); };
     $('stRead').onclick = () => read(editing);
+    $('stPeek').onclick = () => read(editing, at); // this page as the child will see it
     $('stPrint').onclick = () => print(editing);
     $('stText').oninput = e => { cur().text = e.target.value; cur().auto = false; touch(); drawStrip(); };
     $('stSuggest').onclick = () => { cur().auto = true; touch(); drawText(); drawStrip(); };
@@ -305,22 +393,28 @@
     if (a === 'right' && at < ps.length - 1) { [ps[at + 1], ps[at]] = [ps[at], ps[at + 1]]; at++; }
     sel = -1; touch(); drawAll();
   }
+  // the palette of a tab: one or more sections [heading key, hint key, grid kind, items]
+  function sections(tab) {
+    const place = tr => Object.entries(S.PLACES).filter(([id]) => S.TRANSPORT.includes(id) === tr).map(([id, p]) => ({t: 'place', v: id, html: `<i style="background:${p[0]}">${p[3]}</i>`, label: T('story.place.' + id)}));
+    return tab === 'friends' ? [[null, 'st.drag', 'friends', FRIENDS.map(c => ({t: 'friend', v: c.id, html: c.svg || C.art(c, 'p-' + c.id + '-'), label: c.name}))]]
+      : tab === 'day' ? [[null, 'st.dayhint', 'day', Object.entries(S.ACTS).map(([id, [, icon]]) => ({t: 'act', v: id, html: `<i>${icon}</i>`, label: T('act.' + id)}))]]
+      : tab === 'places' ? [['st.tab.places', 'st.drag', 'places', place(false)], ['st.tab.transport', null, 'places', place(true)]]
+      : tab === 'feelings' ? [[null, 'st.drag', 'feelings', Object.entries(S.FEELS).map(([id, e]) => ({t: 'feel', v: id, html: `<i>${e}</i>`, label: I.word(id)}))]]
+      : tab === 'things' ? [[null, 'st.drag', 'things', S.PROPS.map(p => ({t: 'prop', v: p, html: `<i>${p}</i>`, label: ''}))]]
+      : tab === 'help' ? [['st.tab.rules', 'st.ruleshint', 'rules', S.ruleList([...Object.keys(S.RULES), ...own.map(r => r.id)], own, T).map(r => ({t: 'rule', v: r.id, html: sign(r), label: r.text, del: r.own})), true],
+        ['st.tab.tools', 'st.toolshint', 'rules', Object.entries(S.TOOLS).map(([id, icon]) => ({t: 'tool', v: id, html: sign({icon, tool: true}), label: T('tool.' + id)}))]]
+      : [[null, 'st.drag', 'words', S.SAYS.map(n => ({t: 'say', v: n, html: '', label: T('story.say.' + n)}))]];
+  }
   function drawPalette() {
+    if (!TABS[tab]) tab = 'friends';
     app.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
-    const box = $('stItems');
-    app.querySelector('.st-hint').textContent = T(tab === 'rules' ? 'st.ruleshint' : tab === 'tools' ? 'st.toolshint' : 'st.drag');
-    const list = tab === 'friends' ? FRIENDS.map(c => ({t: 'friend', v: c.id, html: c.svg || C.art(c, 'p-' + c.id + '-'), label: c.name}))
-      : tab === 'places' || tab === 'transport' ? Object.entries(S.PLACES).filter(([id]) => S.TRANSPORT.includes(id) === (tab === 'transport')).map(([id, p]) => ({t: 'place', v: id, html: `<i style="background:${p[0]}">${p[3]}</i>`, label: T('story.place.' + id)}))
-      : tab === 'feelings' ? Object.entries(S.FEELS).map(([id, e]) => ({t: 'feel', v: id, html: `<i>${e}</i>`, label: I.word(id)}))
-      : tab === 'rules' ? S.ruleList([...Object.keys(S.RULES), ...own.map(r => r.id)], own, T).map(r => ({t: 'rule', v: r.id, html: sign(r), label: r.text, del: r.own}))
-      : tab === 'tools' ? Object.entries(S.TOOLS).map(([id, icon]) => ({t: 'tool', v: id, html: sign({icon, tool: true}), label: T('tool.' + id)}))
-      : tab === 'things' ? S.PROPS.map(p => ({t: 'prop', v: p, html: `<i>${p}</i>`, label: ''}))
-      : S.SAYS.map(n => ({t: 'say', v: n, html: '', label: T('story.say.' + n)}));
-    box.className = 'st-items st-k-' + (tab === 'transport' ? 'places' : tab === 'tools' ? 'rules' : tab);
-    box.innerHTML = list.map((x, i) => (it => x.del ? `<div class="st-rule">${it}<button type="button" class="st-rdel" data-rdel="${esc(x.v)}" aria-label="${T('st.ruledel')}">✕</button></div>` : it)(`<button type="button" class="st-it" data-k="${i}" ${x.label ? `aria-label="${esc(x.label)}"` : ''}>${x.html}${x.label ? `<span>${esc(x.label)}</span>` : ''}</button>`)).join('')
-      + (tab === 'rules' ? `<form class="st-radd"><input id="stRuleNew" maxlength="80" placeholder="${T('st.rulenew')}" aria-label="${T('st.rulenew')}"><button type="submit">＋ ${T('st.ruleadd')}</button></form>` : '');
+    const box = $('stItems'), secs = sections(tab), list = secs.flatMap(sc => sc[3]);
+    let k = 0;
+    const btn = x => (it => x.del ? `<div class="st-rule">${it}<button type="button" class="st-rdel" data-rdel="${esc(x.v)}" aria-label="${T('st.ruledel')}">✕</button></div>` : it)(`<button type="button" class="st-it" data-k="${k++}" ${x.label ? `aria-label="${esc(x.label)}"` : ''}>${x.html}${x.label ? `<span>${esc(x.label)}</span>` : ''}</button>`);
+    box.innerHTML = secs.map(([head, hint, kind, items, form]) => `${head ? `<h4 class="st-sec">${T(head)}</h4>` : ''}${hint ? `<p class="st-hint">${T(hint)}</p>` : ''}<div class="st-items st-k-${kind}">${items.map(btn).join('')}</div>`
+      + (form ? `<form class="st-radd"><input id="stRuleNew" maxlength="80" placeholder="${T('st.rulenew')}" aria-label="${T('st.rulenew')}"><button type="submit">＋ ${T('st.ruleadd')}</button></form>` : '')).join('');
     box.querySelectorAll('.st-it').forEach(b => b.addEventListener('pointerdown', e => dragNew(e, b, list[+b.dataset.k])));
-    if (tab === 'rules') ownRules(box);
+    if (tab === 'help') ownRules(box);
   }
 
   // the parent's own rules: delete one (it leaves every story) or write a new one (it goes on this page)
@@ -357,6 +451,11 @@
   const clamp = v => Math.max(.04, Math.min(.98, v));
   function add(item, pos) {
     const pg = cur();
+    if (item.t === 'act') { // a step of the day becomes the next page; an untouched page is used instead of left empty
+      const np = S.actPage(editing.friend || hero, item.v), blank = pg.auto && !pg.act && pg.place === 'home' && pg.items.length === 1;
+      if (blank) editing.pages[at] = np; else editing.pages.splice(++at, 0, np);
+      sel = -1; touch(); drawAll(); return;
+    }
     if (item.t === 'place') { pg.place = item.v; const ss = S.SCENES[item.v]?.seats;
       pg.items.filter(i => i.t === 'friend').forEach((f, k) => { if (ss?.[k]) Object.assign(f, {x: ss[k][0], y: ss[k][1], s: ss[k][2], seat: k}); else if (f.seat != null) { delete f.seat; Object.assign(f, {y: .94, s: 1}); } }); }
     else if (item.t === 'say') { const w = T('story.say.' + item.v); pg.text = ((pg.auto ? words(pg) : pg.text) + ' ' + w).trim(); pg.auto = false; }

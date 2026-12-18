@@ -16,7 +16,7 @@ Object.entries(S.SCENES).filter(([, sc]) => sc.seats).forEach(([k, sc]) => { ass
   sc.seats.forEach(([x, y], i) => { assert.equal(S.seatAt(k, x + .03, y - .03), i, `${k}: dropping near seat ${i} snaps into it`); });
   assert.equal(S.seatAt(k, .1, .3), -1, `${k}: far from every seat stays standing`); });
 assert.equal(S.seatAt('home', .5, .8), -1, 'places without seats never snap');
-Object.entries(S.TEMPLATES).forEach(([id, ps]) => assert(ps.some(p => S.TRANSPORT.includes(p[0])), `${id} has a travel step`));
+Object.entries(S.TEMPLATES).forEach(([id, ps]) => assert(ps.some(p => S.TRANSPORT.includes(p[0]) || p[4]), `${id} has a travel step (routines of the day stay at home)`));
 assert(S.TEMPLATES.dentist.map(p => p[0]).join() === 'home,car,waiting,dentist,dentist,home', 'the dentist story is a flow: car, waiting room, chair, home');
 const t = (k, v = {}) => L.en[k].replace(/\{(\w+)\}/g, (_, n) => v[n]);
 for (const [id, pages] of Object.entries(S.TEMPLATES)) {
@@ -29,7 +29,8 @@ for (const [id, pages] of Object.entries(S.TEMPLATES)) {
   assert.equal(s.pages.length, pages.length);
   assert.equal(s.title, L.en[`tpl.${id}.title`]);
   s.pages.forEach((pg, i) => {
-    if (S.TRANSPORT.includes(pg.place)) assert(pg.auto && S.suggest(pg, t, () => '') === L.en['story.go.' + pg.place], 'a travel page says the chosen transport');
+    if (pg.act) assert(pg.auto && S.suggest(pg, t, () => '') === L.en['story.act.' + pg.act], 'a step of the day says the activity');
+    else if (S.TRANSPORT.includes(pg.place)) assert(pg.auto && S.suggest(pg, t, () => '') === L.en['story.go.' + pg.place], 'a travel page says the chosen transport');
     else { assert.equal(pg.text, L.en[`tpl.${id}.${i + 1}`]); assert.equal(pg.auto, false, 'template words are fixed, not suggested'); }
     assert.equal(pg.items[0].t, 'friend'); assert.equal(pg.items[0].v, 'dessa', 'the chosen friend is the child in every page');
     pg.items.forEach(it => assert(it.x > 0 && it.x < 1 && it.y > 0 && it.y <= 1, 'items sit inside the picture'));
@@ -70,7 +71,13 @@ assert(S.migrateRules(old) && !old.rules && !S.migrateRules(old), 'an old story 
 assert.deepEqual(old.pages[2].items.filter(it => it.t === 'rule').map(it => [it.v, it.x, it.y]), [['dogs', ...S.RULE_SPOTS[0]], ['hand', ...S.RULE_SPOTS[1]]], 'old rules become signs on the first real place, in free spots');
 assert.equal(S.suggest(lib.pages[1], t, name, lib.pages), 'First, we get in the car and drive to the library.', 'the trip goes to the library, not to its desk');
 Object.keys(S.SCENES).forEach(k => assert(S.PLACES[k], `scene ${k} is not a place`));
+Object.keys(S.PLACES).forEach(k => assert(S.SCENES[k], `place ${k} has no drawn scene`));
+assert.deepEqual(S.page('pogg', 'restaurant', null, [], 'luna').items.map(f => f.seat), [0, 1], 'a second friend takes the second seat');
 console.log('PASS: travel pages say First / Then and where the trip goes.');
+const mo = S.fromTemplate('morning', 'pogg', t).pages;
+assert.equal(S.suggest(mo[5], t, x => x, mo), L.en['story.act.teeth'], 'a step of the day says what I do');
+assert(mo[3].items[0].seat === 0 && mo[3].place === 'kitchen' && mo[3].items.some(i => i.v === '🥣'), 'breakfast is at the kitchen table, bowl included');
+Object.entries(S.ACTS).forEach(([a, [pl]]) => assert(S.PLACES[pl], `${a} happens in a real place`));
 const b = S.blank('nate', 'X');
 assert(b.id && b.pages.length === 1 && b.friend === 'nate');
 console.log('PASS: suggested words follow the place, the friends and the feeling.');
