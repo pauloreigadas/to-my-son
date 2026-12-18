@@ -22,7 +22,7 @@
 
   /* ---- rail: logo, play modes ---- */
   const logo = q('.logo'); logo.querySelector('.v2-badge')?.remove();
-  logo.setAttribute('href', 'v4.html'); // the P is a home link: it restarts V4 (it pointed at the folder's index, which is V1 when opened from a file)
+  logo.setAttribute('href', location.pathname.split('/').pop() || 'v4.html'); // the P is a home link: it restarts V4 (it pointed at the folder's index, which is V1 when opened from a file)
   rail.append(logo);
   // The four play modes become a tab bar on top of the bottom panel, where their content appears.
   const modes = q('.modes'); modes.classList.add('v4-tabs'); q('.controls').prepend(modes);
@@ -123,7 +123,7 @@
   paintSide();
   /* versions */
   const here = location.pathname.split('/').pop() || 'index.html';
-  const versions = [['index.html', 'V1', 'classic', 'd1'], ['v2.html', 'V2', 'arcade', 'd2'], ['v3.html', 'V3', 'ultimate', 'd3'], ['v4.html', 'V4', 'rail', 'd4']].map(([href, v, name, d]) => [href, v, T('ver.' + name), T('ver.' + d)]);
+  const versions = [['index.html', 'V1', 'classic', 'd1'], ['v2.html', 'V2', 'arcade', 'd2'], ['v3.html', 'V3', 'ultimate', 'd3'], ['v4.html', 'V4', 'rail', 'd4'], ['v5.html', 'V5', 'icons', 'd5']].map(([href, v, name, d]) => [href, v, T('ver.' + name), T('ver.' + d)]);
   const list = el('div', 'v4-versions');
   versions.forEach(([href, v, name, desc]) => { const a = el('a', 'v4-ver', `<b>${v} · ${name}</b><small>${desc}</small>`); a.href = href; if (here === href) a.setAttribute('aria-current', 'page'); list.append(a); });
   q('.vnav')?.remove();

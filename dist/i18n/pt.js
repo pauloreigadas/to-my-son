@@ -734,6 +734,8 @@ window.POGG_I18N.pt = {
  "ver.d2": "Visual de jogo escuro, figurinhas, níveis e desafio do dia.",
  "ver.d3": "Adivinhe o movimento, guarda-roupa, criador de filmes e jogadores.",
  "ver.d4": "Tudo da V3 com um palco grande e gavetas.",
+ "ver.icons": "Ícones 3D",
+ "ver.d5": "Tudo da V4 com ícones 3D e cartões que mostram cada cena.",
  "rail.menu": "Menu principal",
  "rail.me": "Eu",
  "rail.daily": "Diário",

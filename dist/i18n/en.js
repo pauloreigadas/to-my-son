@@ -734,6 +734,8 @@ window.POGG_I18N.en = {
  "ver.d2": "Dark game look, stickers, ranks and a daily challenge.",
  "ver.d3": "Guess the move, wardrobe, movie maker and players.",
  "ver.d4": "Everything from V3 with a roomy stage and drawers.",
+ "ver.icons": "3D icons",
+ "ver.d5": "Everything from V4 with 3D icons and scene picture cards.",
  "rail.menu": "Main menu",
  "rail.me": "Me",
  "rail.daily": "Daily",

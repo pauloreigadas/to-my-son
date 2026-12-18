@@ -40,7 +40,7 @@ The test enforces that the same 91 keys exist in `POGG_ACTIONS`, `PoggScenes.dur
 
 ### Cache busting
 
-Every script/stylesheet reference in `dist/index.html` carries the same `?v=` tag (currently `i18n-73`; the four game pages, `stories.html` and the `START*.html` files), and the START files link the same value. Bump these when shipping changes so cached assets don't go stale.
+Every script/stylesheet reference in `dist/index.html` carries the same `?v=` tag (currently `i18n-74`; the four game pages, `stories.html` and the `START*.html` files), and the START files link the same value. Bump these when shipping changes so cached assets don't go stale.
 
 ### Checking animations visually
 

@@ -734,6 +734,8 @@ window.POGG_I18N.fr = {
  "ver.d2": "Look de jeu sombre, vignettes, rangs et défi du jour.",
  "ver.d3": "Devine le mouvement, garde-robe, faiseur de films et joueurs.",
  "ver.d4": "Tout de la V3 avec une grande scène et des tiroirs.",
+ "ver.icons": "Icônes 3D",
+ "ver.d5": "Tout de la V4 avec des icônes 3D et des cartes qui montrent chaque scène.",
  "rail.menu": "Menu principal",
  "rail.me": "Moi",
  "rail.daily": "Défi",
