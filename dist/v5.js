@@ -1,4 +1,4 @@
-/* Pogg V5: swaps action emoji for Fluent 3D pictures (icons.js) and paints each picture card with its scene.
+/* Pogg V5: swaps action emoji for Fluent 3D pictures (icons.js) and colours each picture card by its category.
    One observer covers every place an action icon is printed (cards, stickers, daily, movie maker, games), so no
    other file changes. The scene itself keeps its emoji (props and effects are sized as text there). */
 (() => {
@@ -11,7 +11,8 @@
     const parts = I.split(n.data); if (parts.every(x => typeof x === 'string')) return; // no icon: never touch the node (no observer loop)
     n.replaceWith(...parts.map(x => typeof x === 'string' ? x : img(x)));
   };
-  const paint = c => { if (c.classList.contains('v5-card')) return; c.classList.add('v5-card'); c.style.setProperty('--scene', `url(backgrounds/${c.dataset.action}.svg)`); };
+  const catOf = {}; Object.entries(window.PoggV2?.groups || {}).forEach(([cat, words]) => (Array.isArray(words) ? words : String(words).split(' ')).forEach(w => catOf[w] = cat));
+  const paint = c => { if (c.classList.contains('v5-card')) return; c.classList.add('v5-card'); if (catOf[c.dataset.action]) c.dataset.cat = catOf[c.dataset.action]; };
   const swap = root => {
     if (root.nodeType === 3) return swapText(root);
     if (root.nodeType !== 1 || root.closest(SKIP)) return;

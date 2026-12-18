@@ -15,3 +15,5 @@
 **Wiring:** `v5.js`, `v5.css`, `START-V5.html`, V5 in `nav.js` and the V4/V5 Versions drawer (`ver.*` keys in en/fr/pt), Fluent `LICENSE` in `dist/icons/`.
 
 **Left to the builder:** card layout details (icon size, label over the scene), arcade and bright looks both readable.
+
+**Revised after review with the user:** cards no longer show the scene (it read as muddy and busy). They are candy buttons: one bright colour per category, big icon, chunky edge (option A of three mockups).
