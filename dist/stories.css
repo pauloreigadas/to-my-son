@@ -185,3 +185,15 @@ button.st-card:hover{border-color:#5b8def}
 }
 /* calm tools: a green rounded-square "I can" sticker, tilted the other way, so it never looks like a rule */
 .sg.tool{border-radius:24%;background:#2e9e5b;transform:rotate(5deg)}
+/* palette sections (Places + Getting there, Rules + Calm): the whole panel scrolls, each section has its own grid */
+.st-palbody{display:block;overflow-y:auto}
+.st-palbody .st-items{overflow:visible}
+.st-sec{margin:16px 2px 4px;font:600 15px Fredoka,sans-serif;color:#2c3a3f}.st-sec:first-child{margin-top:0}
+/* My day: steps of the day as big two-column cards; one tap adds the next page */
+.st-items.st-k-day{grid-template-columns:repeat(2,1fr)}
+.st-k-day .st-it{grid-template-columns:auto 1fr;justify-items:start;align-items:center;gap:8px;padding:8px 10px;background:#fff8e8;border-color:#f3dfb0}
+.st-k-day .st-it i{font-size:28px}.st-k-day .st-it span{font-size:12.5px;text-align:left}
+.st-k-day .st-it:hover{border-color:#f0a020;background:#fff1d6}
+/* preview: open Read mode on the page being edited */
+.st-peek{margin-right:auto;padding:6px 12px;border-radius:999px;border:1px solid #c9d6f5;background:#eef4ff;color:#2f5fbf;font-weight:700;font-size:13px}
+.st-peek:hover{background:#dfe9ff}
