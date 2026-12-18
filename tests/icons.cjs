@@ -14,3 +14,6 @@ assert.deepEqual(JSON.parse(JSON.stringify(split('✅ 🧑‍🚀 GO'))), ['✅ 
 assert.deepEqual(split('plain'), ['plain']);
 assert.equal(split('🏴‍☠️🖍️').length, 2, 'two pictures, no stray parts');
 console.log('PASS: text splits into text and pictures.');
+ctx.window.PoggIcons.re.lastIndex = 0; ctx.window.PoggIcons.re.test('👶 Babies');
+assert.equal(split('👶 Babies').length, 2, 'split ignores a search position left on the shared regex (the sticker book hung on this)');
+console.log('PASS: split always starts at the beginning.');

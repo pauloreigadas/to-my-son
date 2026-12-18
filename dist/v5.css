@@ -1,1 +1,14 @@
 /* Pogg V5: V4 plus Fluent 3D icons and scene picture cards. */
+.v5-ic{width:1.2em;height:1.2em;vertical-align:-.25em;object-fit:contain;-webkit-user-drag:none;user-select:none}
+/* picture cards: the action's own scene behind a big 3D icon, the word on a pill */
+.v5 .card.v5-card{background:var(--scene) center 70%/cover,#cfe3b8;color:#fff;isolation:isolate}
+.v5 .card.v5-card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0000 45%,#0000004d);pointer-events:none}
+.v5 .card.v5-card.is-new::after{z-index:1;background:linear-gradient(115deg,transparent 35%,#ffffff88 50%,transparent 65%)}
+.v5 .card.v5-card span .v5-ic{width:1.45em;height:1.45em;filter:drop-shadow(0 4px 5px #0006);transition:transform .2s}
+.v5 .card.v5-card:hover span .v5-ic{transform:scale(1.08) rotate(-4deg)}
+.v5 .card.v5-card b{display:inline-block;padding:3px 9px;border-radius:99px;background:#ffffffe6;color:#24342a;box-shadow:0 2px 6px #0003}
+.v5 .card.v5-card[aria-pressed=true]{box-shadow:0 0 0 3px #60864f,0 6px 16px #0003}
+.v5.arcade .card.v5-card{border-color:#ffffff33}
+.v5.arcade .card.v5-card b{background:#0c1023d9;color:#fff;box-shadow:0 0 0 1px #ffffff26}
+.v5.arcade .card.v5-card[aria-pressed=true]{box-shadow:0 0 0 3px var(--neon3),0 0 20px #a3e63566}
+@media(prefers-reduced-motion:reduce){.v5 .card.v5-card span .v5-ic{transition:none}}

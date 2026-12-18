@@ -32,7 +32,7 @@ fs.writeFileSync(path.join(dist, 'icons.js'), `/* V5: action emoji drawn as Micr
   const esc = s => s.replace(/[.*+?^\${}()|[\\]\\\\]/g, '\\\\$&');
   // longest first, so a ZWJ sequence wins over its first emoji; an optional U+FE0F follows each part
   const re = new RegExp([...have].map(h => h.split('-').map(c => esc(String.fromCodePoint(parseInt(c, 16))) + '\\uFE0F?').join('')).sort((a, b) => b.length - a.length).join('|'), 'gu');
-  const split = text => { const out = []; let at = 0; for (const m of text.matchAll(re)) { if (m.index > at) out.push(text.slice(at, m.index)); out.push({emoji: m[0], src: src(m[0])}); at = m.index + m[0].length; } if (at < text.length || !out.length) out.push(text.slice(at)); return out; };
+  const split = text => { const out = []; let at = 0; re.lastIndex = 0; /* matchAll copies lastIndex: a leftover test() position skipped the first emoji and looped the observer */ for (const m of text.matchAll(re)) { if (m.index > at) out.push(text.slice(at, m.index)); out.push({emoji: m[0], src: src(m[0])}); at = m.index + m[0].length; } if (at < text.length || !out.length) out.push(text.slice(at)); return out; };
   window.PoggIcons = {src, split, re};
 })();
 `);
