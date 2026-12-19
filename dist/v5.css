@@ -1,36 +1,42 @@
 /* Pogg V5: V4 plus Fluent 3D icons and scene picture cards. */
 .v5-ic{width:1.2em;height:1.2em;vertical-align:-.25em;object-fit:contain;-webkit-user-drag:none;user-select:none}
-/* picture cards: candy buttons. One bright colour per category (data-cat, set by v5.js from PoggV2.groups), a big
-   icon with no plate, a chunky pressable edge, the word in white. Badges: heart top-left (only when it is a favourite,
-   or on hover), done tick top-right, NEW pill top centre, no-sound mark under the heart. */
-.v5 .card.v5-card{--c:#64748b;--d:#475569;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-  padding:24px 6px 16px!important;border:0;border-radius:24px;background:var(--c);color:#fff;
-  box-shadow:inset 0 -6px 0 var(--d),0 6px 14px #0003;transition:transform .12s,box-shadow .12s}
+/* picture cards: one colour per category (data-cat, set by v5.js from PoggV2.groups), used softly so the words stay
+   readable (4.5:1) and the 3D icons stand out: bright look = pale tint + dark word in the same hue, dark look = deep tint
+   on navy + light word. --c is the category colour, --d its darker shade. Badges: heart top-left only when it is a
+   favourite (or on hover), tick top-right, NEW pill top centre (hidden once discovered), no-sound mark under the heart. */
+.v5 .card.v5-card{--c:#64748b;--d:#475569;--bg:color-mix(in oklab,var(--c) 17%,#fff);--edge:color-mix(in oklab,var(--c) 55%,#fff);--ink:color-mix(in oklab,var(--d) 72%,#000);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:24px 6px 16px!important;border:0;border-radius:24px;
+  background:var(--bg);color:var(--ink);box-shadow:inset 0 -5px 0 var(--edge),0 3px 8px #0000000f;transition:transform .12s,box-shadow .12s}
 .v5 .card.v5-card[data-cat=home]{--c:#ff8a3d;--d:#d4601a}
 .v5 .card.v5-card[data-cat=games]{--c:#1fb5a4;--d:#12887b}
 .v5 .card.v5-card[data-cat=adventure]{--c:#3b8cf0;--d:#2163c2}
-.v5 .card.v5-card[data-cat=music]{--c:#8b5cf6;--d:#6438c9}
+.v5 .card.v5-card[data-cat=music]{--c:#a35cf6;--d:#7a35cf}
 .v5 .card.v5-card[data-cat=sports]{--c:#2fbf63;--d:#1c9549}
-.v5 .card.v5-card[data-cat=animals]{--c:#f0a012;--d:#c27f08}
+.v5 .card.v5-card[data-cat=animals]{--c:#f0a012;--d:#b87604}
 .v5 .card.v5-card[data-cat=babies]{--c:#f06aac;--d:#c94589}
 .v5 .card.v5-card[data-cat=feelings]{--c:#ef4f6b;--d:#c22d49}
 .v5 .card.v5-card[data-cat=bundles]{--c:#5b5fe0;--d:#3d40b3}
-.v5 .card.v5-card:hover{transform:translateY(-3px);box-shadow:inset 0 -6px 0 var(--d),0 10px 18px #0004;background:var(--c)}
-.v5 .card.v5-card:active{transform:translateY(3px);box-shadow:inset 0 -2px 0 var(--d),0 3px 8px #0003}
+.v5.arcade .card.v5-card{--bg:color-mix(in oklab,var(--c) 24%,#151b4a);--edge:color-mix(in oklab,var(--c) 70%,#151b4a);--ink:color-mix(in oklab,var(--c) 40%,#fff);
+  border:1px solid color-mix(in oklab,var(--c) 35%,#151b4a);box-shadow:inset 0 -5px 0 var(--edge),0 4px 10px #0004}
+.v5 .card.v5-card:hover{transform:translateY(-3px);background:var(--bg);box-shadow:inset 0 -5px 0 var(--edge),0 10px 18px #0000001f}
+.v5.arcade .card.v5-card:hover{border-color:var(--c);box-shadow:inset 0 -5px 0 var(--edge),0 0 16px color-mix(in oklab,var(--c) 45%,transparent)}
+.v5 .card.v5-card:active{transform:translateY(3px);box-shadow:inset 0 -2px 0 var(--edge)}
 .v5 .card.v5-card>span:not([class]){margin:0;font-size:inherit;line-height:0}
-.v5 .card.v5-card>span:not([class]) .v5-ic{width:60px;height:60px;filter:drop-shadow(0 5px 4px #0003)}
-.v5 .card.v5-card b{font-size:13px;letter-spacing:1.3px;color:#fff;text-shadow:0 2px 0 var(--d);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.v5 .card.v5-card.is-quiet{outline:2px dashed #ffffffa6;outline-offset:-7px}
-.v5 .card.v5-card[aria-pressed=true]{outline:4px solid #24342a;outline-offset:3px;box-shadow:inset 0 -6px 0 var(--d),0 6px 14px #0003}
-.v5.arcade .card.v5-card[aria-pressed=true]{outline-color:#fff}
-.v5 .card.v5-card.is-new{background:var(--c)}
+.v5 .card.v5-card>span:not([class]) .v5-ic{width:60px;height:60px;filter:drop-shadow(0 4px 3px #0002)}
+.v5 .card.v5-card b{font-size:13px;letter-spacing:1.3px;color:var(--ink);text-shadow:none;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.v5 .card.v5-card.is-quiet{outline:2px dashed var(--edge);outline-offset:-7px}
+.v5 .card.v5-card[aria-pressed=true]{outline:4px solid var(--d);outline-offset:3px}
+.v5.arcade .card.v5-card[aria-pressed=true]{outline-color:var(--c);box-shadow:inset 0 -5px 0 var(--edge),0 0 18px color-mix(in oklab,var(--c) 50%,transparent)}
+.v5 .card.v5-card.is-new,.v5.arcade .card.v5-card.is-new{background:var(--bg)}
 .v5 .card.v5-card.is-new::after{border-radius:inherit}
-.v5 .card.v5-card .fav{top:9px;left:11px;color:#fff;z-index:2;text-shadow:0 1px 0 var(--d)}
+.v5 .card.v5-card .fav{top:9px;left:11px;color:var(--d);z-index:2;text-shadow:none}
+.v5.arcade .card.v5-card .fav{color:var(--ink)}
 .v5 .card.v5-card .fav:not(.on){opacity:0;transition:opacity .15s}
 .v5 .card.v5-card:hover .fav,.v5 .card.v5-card:focus-visible .fav{opacity:.85}
-.v5 .card.v5-card .fav.on{color:#fff;text-shadow:0 0 0 #fff,0 1px 0 var(--d)}
-.v5 .card.v5-card.tried::before{top:9px;right:10px;bottom:auto;width:22px;height:22px;background:#fff;color:var(--d);line-height:22px;box-shadow:none;z-index:2}
+.v5 .card.v5-card.tried::before{top:9px;right:10px;bottom:auto;width:22px;height:22px;background:var(--c);color:#fff;line-height:22px;box-shadow:none;z-index:2}
+.v5.arcade .card.v5-card.tried::before{color:#0f1438}
 .v5 .card.v5-card .new-badge{top:8px;left:50%;right:auto;transform:translateX(-50%);z-index:2}
 .v5 .card.v5-card.tried .new-badge{display:none} /* played it: not new to this child any more, and the tick needs the corner */
-.v5 .card.v5-card .quiet-badge{top:34px;left:9px;bottom:auto;background:#ffffffe6;box-shadow:none;z-index:2}
+.v5 .card.v5-card .quiet-badge{top:34px;left:9px;bottom:auto;background:#fff;box-shadow:0 0 0 1px var(--edge);z-index:2}
+.v5.arcade .card.v5-card .quiet-badge{background:#0f1438}
 @media(prefers-reduced-motion:reduce){.v5 .card.v5-card{transition:none}.v5 .card.v5-card:hover,.v5 .card.v5-card:active{transform:none}}
